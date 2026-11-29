@@ -1,0 +1,46 @@
+/* Theme Color — Warm Ivory Luxury | AlluKraft / WoodenMax
+   Opt-in only: load this stylesheet and add theme-warm-ivory to a container. */
+.theme-warm-ivory {
+  --theme-ivory: #F3F0E9;
+  --theme-greige: #DCD9D4;
+  --theme-stone: #C4C1BC;
+  --theme-ink: #1C1817;
+  --theme-muted: #635B50;
+  --theme-accent: #A39278;
+  --theme-gradient: linear-gradient(180deg, #F3F0E9 0%, #DCD9D4 50%, #C4C1BC 100%);
+  --theme-sans: Arial, Helvetica, sans-serif;
+  --theme-serif: Georgia, "Times New Roman", serif;
+  background: var(--theme-gradient);
+  color: var(--theme-ink);
+  font-family: var(--theme-sans);
+  line-height: 1.5;
+}
+.theme-warm-ivory .theme-brand {
+  font-family: var(--theme-sans);
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+.theme-warm-ivory .theme-heading {
+  font-family: var(--theme-sans);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.theme-warm-ivory .theme-editorial {
+  font-family: var(--theme-serif);
+  font-weight: 400;
+}
+.theme-warm-ivory .theme-tagline,
+.theme-warm-ivory .theme-label {
+  font-family: var(--theme-sans);
+  font-size: .75rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--theme-muted);
+}
+.theme-warm-ivory .theme-label { font-weight: 500; }
+.theme-warm-ivory .theme-divider {
+  width: 60px;
+  border: 0;
+  border-top: 1px solid var(--theme-accent);
+  margin: 1rem auto;
+}
