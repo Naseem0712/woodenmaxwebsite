@@ -278,7 +278,7 @@
       "children": [
         {
           "label": "All Mirror Profiles",
-          "href": "/products/mirror-profiles",
+          "href": "/products/mirror-profiles/",
           "kind": "hub"
         },
         {

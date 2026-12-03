@@ -24,7 +24,7 @@
     { slug: 'folding-systems',    label: 'Folding',    href: '/products/folding-systems'   },
     { slug: 'pergola',            label: 'Pergola',    href: '/products/pergola' },
     { slug: 'metal-louvers',      label: 'Louvers',    href: '/products/metal-louvers'     },
-    { slug: 'mirror-profiles',    label: 'Mirrors',    href: '/products/mirror-profiles'   },
+    { slug: 'mirror-profiles',    label: 'Mirrors',    href: '/products/mirror-profiles/'   },
     { slug: 'shower-partitions',  label: 'Shower',     href: '/products/shower-partitions' },
     { slug: 'elevation-cladding', label: 'Elevation',  href: '/products/elevation-cladding'},
     { slug: 'glass-elevation',    label: 'Glass',      href: '/products/glass-elevation'   },

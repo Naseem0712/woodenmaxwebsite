@@ -171,7 +171,7 @@
         { label: 'Folding Systems',    href: '/products/folding-systems'     },
         { label: 'Pergola',            href: '/products/pergola' },
         { label: 'Metal Louvers',      href: '/products/metal-louvers'       },
-        { label: 'Mirror Profiles',    href: '/products/mirror-profiles'         },
+        { label: 'Mirror Profiles',    href: '/products/mirror-profiles/'         },
         { label: 'Shower Partitions',  href: '/products/shower-partitions'   },
         { label: 'Elevation Cladding', href: '/products/elevation-cladding'  },
         { label: 'Glass Elevation',    href: '/products/glass-elevation'     },
