@@ -37,3 +37,20 @@
 .wm-page-anchor{display:block;scroll-margin-top:6rem}
 @media(max-width:730px){.wm-track-hero,.wm-track-config{grid-template-columns:1fr}.wm-track-shell{padding-top:5rem}.wm-track-drawing{min-height:9rem}}
 @media(max-width:360px){.domal-live form{grid-template-columns:1fr}}
+.wm-track-table{overflow:auto;margin:.55rem 0 1.25rem;border:1px solid #d7dee7;border-radius:8px;background:#fff}
+.wm-track-table table{width:100%;border-collapse:collapse;text-align:left;min-width:28rem}
+.wm-track-table caption{caption-side:top;padding:.65rem .9rem;text-align:left;color:#415167}
+.wm-track-table th,.wm-track-table td{padding:.55rem .8rem;border-top:1px solid #d7dee7;vertical-align:top}
+.wm-track-table thead th{background:#edf3f8;color:#102741}
+.wm-master-details h3{margin-top:1.25rem;color:#102741;font-size:1.15rem}
+.wm-package-amount{display:grid;gap:.25rem;padding:.65rem .8rem;border-radius:7px;background:#edf4fc;color:#102741}
+.wm-package-amount output{font-size:1.15rem}
+.wm-package-amount small{color:#415167}
+.wm-track-primary:disabled{opacity:.6;cursor:not-allowed}
+.wm-track-actions button{border:0;cursor:pointer;font:inherit;font-weight:700}
+.wm-track-estimate{margin-top:1.05rem;padding-top:.65rem;border-top:1px solid #d7dee7}
+.wm-track-estimate h3{color:#102741}
+.wm-track-estimate ul{padding:0;list-style:none}
+.wm-track-estimate li{display:flex;align-items:start;gap:.45rem;justify-content:space-between;padding:.55rem 0;border-bottom:1px solid #d7dee7}
+.wm-track-estimate li button{padding:.3rem .5rem;border:1px solid #94a3b8;border-radius:4px;background:#fff;color:#142133;cursor:pointer}
+.wm-track-estimate [hidden],.wm-package-amount [hidden]{display:none!important}

@@ -355,6 +355,30 @@
     }
   }
 
+  // Explicit destination selection for the fixed-series window configurator.
+  // Only formats a verified INR selling amount. No country adjustment or FX
+  // is written back to the project estimate, and no browser geolocation is used.
+  var windowMarketCurrencies = { AE:'AED', SA:'SAR', QA:'QAR', GB:'GBP', US:'USD',
+    CA:'CAD', DE:'EUR', FR:'EUR', AU:'AUD', SG:'SGD' };
+  var windowMarketFx = null;
+  global.woodenMaxWindowMarketAmount = function (amountInr, country) {
+    var amount = Number(amountInr);
+    var cc = String(country || '').toUpperCase();
+    var currency = windowMarketCurrencies[cc];
+    if (!(amount > 0) || !isFinite(amount) || !currency) return Promise.resolve(null);
+    if (!windowMarketFx) windowMarketFx = fetchJson(FX_URL).then(function (fx) {
+      if (!fx || !fx.rates) { windowMarketFx = null; return null; }
+      return fx;
+    });
+    return windowMarketFx.then(function (fx) {
+      var rate = fx && Number(fx.rates[currency]);
+      if (!(rate > 0)) return null;
+      var adjusted = amount * rate * (1 + premiumForCountry(cc));
+      return new Intl.NumberFormat(localeFor(cc, currency), { style:'currency', currency:currency,
+        maximumFractionDigits:0, minimumFractionDigits:0 }).format(adjusted);
+    });
+  };
+
   /** Live test: add ?wmPricingCountry=US or GB (ISO2). Skips session cache so IP mismatch na ho. */
   function pricingCountryOverride() {
     try {
