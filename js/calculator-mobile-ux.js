@@ -3088,7 +3088,41 @@
  * Promise that resolves whether or not the email succeeded — we
  * never want to block the PDF print on a transport failure.
  */
+ var quoteEmailLoader = null;
+
+ function ensureQuoteEmailSubmitter () {
+ if (window.EmailSubmitter && typeof window.EmailSubmitter.submit === 'function') return Promise.resolve(true);
+ if (quoteEmailLoader) return quoteEmailLoader;
+ quoteEmailLoader = new Promise(function (resolve) {
+ var script = document.createElement('script');
+ script.src = jsPathPrefix() + 'email-submitter.js';
+ var settled = false;
+ function finish (ready) {
+ if (settled) return;
+ settled = true;
+ clearTimeout(timer);
+ if (!ready) script.remove();
+ resolve(ready);
+ }
+ var timer = setTimeout(function () { finish(false); }, 7000);
+ script.onload = function () { finish(!!(window.EmailSubmitter && typeof window.EmailSubmitter.submit === 'function')); };
+ script.onerror = function () { finish(false); };
+ document.head.appendChild(script);
+ }).then(function (ready) {
+ if (!ready) quoteEmailLoader = null;
+ return ready;
+ });
+ return quoteEmailLoader;
+ }
+
  function sendLeadEmail (lead, items, intent, paymentMeta) {
+ return ensureQuoteEmailSubmitter().then(function (ready) {
+ if (!ready) return { ok: false, reason: 'Email service could not load' };
+ return sendLeadEmailReady(lead, items, intent, paymentMeta);
+ });
+ }
+
+ function sendLeadEmailReady (lead, items, intent, paymentMeta) {
  return new Promise(function (resolve) {
  if (!window.EmailSubmitter || typeof window.EmailSubmitter.submit !== 'function') {
  resolve({ ok: false, reason: 'EmailSubmitter unavailable' });
