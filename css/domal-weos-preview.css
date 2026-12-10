@@ -5,3 +5,35 @@
 .domal-live select,.domal-live input{width:100%;min-height:44px;padding:.35rem .45rem;background:#fff;color:#142133;border:1px solid #94a3b8;border-radius:5px;font:inherit}
 .domal-live-status{color:#334155;margin:.65rem 0}
 .domal-live img:not([hidden]){display:block;width:min(100%,32rem);height:auto;margin:.5rem auto}
+
+.wm-track-page{background:#f7f8fa;color:#142133}
+.wm-track-shell{max-width:1180px;margin:auto;padding:6rem clamp(1rem,4vw,2.8rem) 3rem;line-height:1.6}
+.wm-track-shell nav a,.wm-track-shell a:not(.wm-track-primary){color:#164d80;text-decoration:underline;text-underline-offset:.13em}
+.wm-track-hero,.wm-track-config{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1rem,4vw,2.4rem);align-items:center}
+.wm-track-hero{padding:2rem 0}
+.wm-track-hero h1{font-size:clamp(1.85rem,4vw,3.1rem);line-height:1.1;color:#102741;margin:.55rem 0 .8rem}
+.wm-track-hero figure,.wm-track-drawing{margin:0}
+.wm-track-hero img{width:100%;height:auto;max-height:350px;object-fit:contain;border-radius:10px;background:#edf1f5}
+.wm-track-shell figcaption{font-size:.84rem;color:#415167;margin-top:.3rem}
+.wm-track-tag{text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;font-weight:700;color:#365276}
+.wm-track-actions{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;margin-top:1rem}
+.wm-track-primary{display:inline-block;border-radius:7px;background:#15538a;color:#fff!important;padding:.6rem 1rem;font-weight:700}
+.wm-track-section{margin-block:1.5rem;scroll-margin-top:5.5rem}
+.wm-track-section h2{font-size:clamp(1.35rem,3vw,1.85rem);line-height:1.2;color:#102741;margin-bottom:.55rem}
+.wm-track-section dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem}
+.wm-track-section dl>div{padding:.75rem;border:1px solid #d7dee7;border-radius:8px;background:#fff}
+.wm-track-section dt,.wm-track-section summary{font-weight:700}
+.wm-track-section dd{margin:0}
+.wm-track-gallery{display:flex;gap:.65rem;flex-wrap:wrap;margin:.8rem 0}
+.wm-track-gallery img{width:110px;height:76px;object-fit:cover;border-radius:6px}
+.wm-track-section nav a{display:inline-block;margin:.25rem 1rem .25rem 0}
+.wm-track-section details{padding:.65rem 0;border-bottom:1px solid #d7dee7}
+.domal-live form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.domal-live fieldset{grid-column:1/-1;border:0;padding:0;margin:0}
+.domal-live legend{font-weight:600;margin:.2rem 0}
+.domal-live fieldset button{border:1px solid #8ea5bb;border-radius:6px;background:#fff;color:#102741;padding:.4rem .55rem;min-height:42px;margin:.15rem;font:inherit;cursor:pointer}
+.domal-live fieldset button[aria-pressed="true"]{background:#e5effa;border-color:#15538a}
+.wm-track-drawing{min-height:15rem;display:grid;align-content:center;text-align:center}
+.wm-page-anchor{display:block;scroll-margin-top:6rem}
+@media(max-width:730px){.wm-track-hero,.wm-track-config{grid-template-columns:1fr}.wm-track-shell{padding-top:5rem}.wm-track-drawing{min-height:9rem}}
+@media(max-width:360px){.domal-live form{grid-template-columns:1fr}}
