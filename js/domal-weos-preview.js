@@ -4,6 +4,7 @@
   if (!root) return;
   const { page, series, tracks: fixedTracks, quote, productName } = root.dataset;
   const tracks = Number(fixedTracks || 4);
+  const casement = root.dataset.family === 'casement';
   const key = page || '4-track-sliding-window-price';
   const name = productName || document.querySelector('h1').textContent.trim();
   const quoteLink = root.querySelector('[data-window-quote]');
@@ -20,13 +21,17 @@
   const store = () => window.WoodenMaxQuoteStore;
   const layout = tracks === 4 ? '4-track; panel and mesh layout to confirm' :
     `${tracks} tracks · 2 glass${tracks === 3 ? ' + 1 sliding mesh shutter' : ' · no mesh'}`;
+  const openingLabel = () => field('opening')?.selectedOptions[0]?.textContent || '';
+  const layoutLabel = () => casement ? openingLabel() + (field('extras')?.value !== 'none' ? ' · ' + chosen('extras') : '') : layout;
+  const CASEMENT_GLASS = new Set(['6mm_toughened','8mm_toughened']);
   const GLASS = new Set(['5mm_clear_toughened','6mm_toughened','8mm_toughened','10mm_toughened','lam_5_152_5','dgu_5_8_5']);
   const FINISH = new Set(['black','white','oak']);
   let timer, active, serial = 0, marketSerial = 0, blobUrl, requested = false, latest = null, waiting = false;
 
   const input = () => ({
     width: +field('width').value, height: +field('height').value, qty: +field('qty').value,
-    glass: field('glass').value, finish: field('finish').value, market: field('market').value
+    glass: field('glass').value, finish: field('finish').value, market: field('market').value,
+    ...(casement ? { opening: field('opening').value, extras: field('extras').value } : {})
   });
   function syncButtonAndQuoteLink() {
     const valid = form.checkValidity();
@@ -37,7 +42,7 @@
     if (valid) {
       const x = input();
       url.searchParams.set('text', url.searchParams.get('text') + '\n' +
-        `${x.width} × ${x.height} mm · Qty ${x.qty} · ${layout} · ${chosen('glass')} · ${chosen('finish')} · ${chosen('market')}`);
+        `${x.width} × ${x.height} mm · Qty ${x.qty} · ${layoutLabel()} · ${chosen('glass')} · ${chosen('finish')} · ${chosen('market')}`);
     }
     quoteLink.href = url.toString();
   }
@@ -64,26 +69,28 @@
     latest = null;
     waiting = false;
     setPrice(null);
-    if (!page || !form.checkValidity()) {
+    if (drawing) {
+      drawing.hidden = true;
+      drawing.removeAttribute('src');
+    }
+    if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+    if (!page || !form.checkValidity() || (casement && field('opening').value === 'custom')) {
       syncButtonAndQuoteLink();
-      status.textContent = !form.checkValidity() ? 'Enter valid opening dimensions and quantity.' : 'Add the actual four-track opening to My Estimate. Price and panel layout need a custom quote.';
+      status.textContent = !form.checkValidity() ? 'Enter valid opening dimensions and quantity.' : casement ? 'Save your custom layout to My Estimate for a matching quotation.' : 'Add the actual four-track opening to My Estimate. Price and panel layout need a custom quote.';
       return;
     }
     waiting = true;
     syncButtonAndQuoteLink();
-    drawing.hidden = true;
-    drawing.removeAttribute('src');
-    if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
     status.textContent = 'Updating window drawing and price…';
     timer = setTimeout(async () => {
       const controller = new AbortController();
       active = controller;
       const timeout = setTimeout(() => controller.abort(), 8000);
       const selection = input();
-      const directGlass = GLASS.has(selection.glass);
+      const directGlass = (casement ? CASEMENT_GLASS : GLASS).has(selection.glass);
       const directFinish = FINISH.has(selection.finish);
-      const visualOnly = !directGlass || !directFinish;
-      const { market, ...dataInput } = selection;
+      const visualOnly = !directGlass || !directFinish || (casement && selection.extras !== 'none');
+      const { market, extras, ...dataInput } = selection;
       const request = { ...dataInput, page, glass: directGlass ? selection.glass : '6mm_toughened',
         finish: directFinish ? selection.finish : 'black' };
       try {
@@ -94,12 +101,15 @@
         if (!response.ok) throw Error('Preview unavailable');
         const data = await response.json();
         if (current !== serial) return;
+        const sameLayout = casement
+          ? (data.system === 'casement' && data.opening === selection.opening && data.glassShutters === 1 && data.meshShutters === 0)
+          : (data.trackCount === tracks && data.glassShutters === 2 && data.meshShutters === tracks - 2);
         if (data.product !== series || data.widthMm !== request.width || data.heightMm !== request.height ||
-          data.quantity !== request.qty || data.trackCount !== tracks || data.glassShutters !== 2 || data.meshShutters !== tracks - 2 ||
+          data.quantity !== request.qty || !sameLayout ||
           typeof data.previewSvg !== 'string' || !data.previewSvg.includes('<svg')) throw Error('Mismatched preview');
         blobUrl = URL.createObjectURL(new Blob([data.previewSvg], { type: 'image/svg+xml' }));
         drawing.src = blobUrl;
-        drawing.alt = `${tracks}-track layout drawing for ${request.width} × ${request.height} mm`;
+        drawing.alt = `${casement ? openingLabel() : tracks + "-track"} layout drawing for ${request.width} × ${request.height} mm`;
         drawing.hidden = false;
         const isPriceForSelection = !visualOnly && data.glass === selection.glass && data.finish === selection.finish &&
           ['verified','indicative'].includes(data.priceBasis);
@@ -111,7 +121,7 @@
         setPrice(latest.amountInr);
         status.textContent = latest.amountInr
           ? [latest.basis === 'indicative' ? 'WEOS budget estimate.' : 'WEOS package amount.', ...latest.notes].join(' ')
-          : 'Layout preview only. The selected configuration still needs price confirmation.';
+          : 'Base layout preview. The selected glass, finish or add-on still needs price confirmation.';
       } catch {
         if (current === serial) status.textContent = 'Drawing or price unavailable. You can still save this configuration to My Estimate.';
       } finally {
@@ -124,7 +134,7 @@
     const item = store()?.get(store()?.getEditing());
     if (item?.weosWindow?.page !== key) return false;
     const x = item.weosWindow.selection || {};
-    ['width','height','qty','glass','finish','market'].forEach(k => { if (x[k] != null) field(k).value = x[k]; });
+    ['width','height','qty','glass','finish','market','opening','extras'].forEach(k => { if (x[k] != null && field(k)) field(k).value = x[k]; });
     return true;
   }
   function toSafeImage(svg) {
@@ -182,14 +192,15 @@
       ? actualProductUrl + '#price-calculator-aluminium-windows' : productUrl;
     const details = [
       {label:'Opening size',value:`${sel.width} × ${sel.height} mm`},
-      {label:'Window layout',value:layout},
+      {label:'Window layout',value:layoutLabel()},
       {label:'Quantity',value:String(sel.qty)},
       {label:'Extrusion',value:'6063-T6 aluminium'},
       {label:'Glass',value:chosen('glass')},
       {label:'Exterior finish',value:chosen('finish')},
       ...(latest?.specs || []),
       {label:'Price status',value:price == null ? 'Confirmation required' : latest.basis === 'indicative' ? 'WEOS budget estimate' : 'WEOS package amount'},
-      ...(latest?.notes || []).map(value => ({label:'Estimate note',value}))
+      ...(latest?.notes || []).map(value => ({label:'Estimate note',value})),
+      ...(casement && price == null && latest?.svg ? [{label:'Drawing note',value:'Base layout only; selected glass or add-ons need confirmation.'}] : [])
     ];
     const row = {
       productName:name, savedProductName:name, productType:'Aluminium Windows', category:'Aluminium Windows',
