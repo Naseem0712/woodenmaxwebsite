@@ -3,6 +3,9 @@
 (function (root) {
   'use strict';
   var W = 595.28, H = 841.89, M = 43, CW = W - 2 * M, BOTTOM = 62;
+  var WOODENMAX_URL = 'https://woodenmax.in/';
+  var ALLUKRAFT_URL = 'https://allukraft.com/';
+  var LOGO_URL = '/images/allukraft-quote-logo.png';
   var MONEY = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   var date = function (d) { return d.toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}); };
   var money = function (amount) { return 'INR ' + MONEY.format(amount); };
@@ -66,6 +69,17 @@
     var strong = await documentPdf.embedFont(pdf.StandardFonts.HelveticaBold);
     var black = pdf.rgb(.07,.09,.12), mute = pdf.rgb(.30,.34,.39);
     var border = pdf.rgb(.77,.79,.82), light = pdf.rgb(.95,.96,.97);
+    var accent = pdf.rgb(.05,.27,.50);
+    var logo = null;
+    try {
+      // Ship the official logo on WoodenMax itself. A lost asset must not block the quote.
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 2500);
+      try {
+        var response = await fetch(LOGO_URL, {signal:controller.signal});
+        if (response.ok) logo = await documentPdf.embedPng(await response.arrayBuffer());
+      } finally { clearTimeout(timer); }
+    } catch (_) { /* text lockup remains available offline */ }
     var page, y, pageTitle, count = 0;
     var scratch;
     function context () {
@@ -120,27 +134,47 @@
     function rule (at, from, width) {
       page.drawLine({start:{x:from || M,y:at},end:{x:(from || M) + (width || CW),y:at},thickness:.65,color:border});
     }
+    async function link (label, url, x, base, size, font) {
+      await ink(label, x, base, size, font, accent);
+      var width = sizeOf(label, size, font);
+      page.drawLine({start:{x:x,y:base-1.5},end:{x:x+width,y:base-1.5},thickness:.5,color:accent});
+      var annotation = documentPdf.context.obj({
+        Type:'Annot', Subtype:'Link', Rect:[x,base-3,x+width,base+size],
+        Border:[0,0,0], A:{Type:'Action',S:'URI',URI:pdf.PDFString.of(url)}
+      });
+      page.node.addAnnot(documentPdf.context.register(annotation));
+    }
     async function start (title, cover) {
       page = documentPdf.addPage([W,H]);
       pageTitle = title;
       ++count;
-      await ink('ALLUKRAFT™', M, H-50, cover ? 23 : 15, strong);
+      var brandX = M;
+      if (logo) {
+        var mark = logo.scaleToFit(cover ? 104 : 49, cover ? 62 : 27);
+        page.drawImage(logo,{x:M,y:H-(cover ? 72 : 61),width:mark.width,height:mark.height});
+        brandX += (cover ? 122 : 62);
+      }
+      await ink('ALLUKRAFT™', brandX, H-50, cover ? 22 : 15, strong);
       if (cover) {
-        await ink('Engineered Aluminium & Glass Solutions', M, H-68, 10, strong);
-        await ink('5-6-411/413, Aaghapura, Nampally, Hyderabad, Telangana 500001', M, H-84, 9, normal);
-        await ink('+91 78953 28080  |  info@allukraft.com  |  www.allukraft.com', M, H-98, 9, normal);
-        await ink('GSTIN: 36ARWPA9740L1Z3', M, H-112, 9, strong);
+        await ink('Engineered Aluminium & Glass Solutions', brandX, H-67, 10, strong);
+        await ink('The premium brand of WoodenMax Architectural Elements', brandX, H-83, 9, normal);
+        await ink('5-6-411/413, Aaghapura, Nampally, Hyderabad, Telangana 500001', brandX, H-97, 8.5, normal);
+        await ink('+91 78953 28080  |  info@allukraft.com', brandX, H-111, 9, normal);
+        await ink('GSTIN: 36ARWPA9740L1Z3', brandX, H-125, 9, strong);
+        await link('allukraft.com', ALLUKRAFT_URL, brandX, H-141, 9, strong);
+        await link('woodenmax.in', WOODENMAX_URL, brandX+83, H-141, 9, strong);
       } else {
         await ink('Quote: ' + quoteNo, W-M-160, H-46, 9, strong);
         await ink(date(now), W-M-160, H-61, 8, normal, mute);
       }
-      y = cover ? H - 134 : H - 76;
+      y = cover ? H - 154 : H - 76;
       rule(y);
       y -= 24;
       await ink(title, M, y, 15, strong);
       y -= 19;
       rule(48);
-      await ink('AlluKraft™  |  Computer-generated budget quotation  |  ' + quoteNo, M, 34, 7.5, normal, mute);
+      await ink('AlluKraft™  |  Budget quotation  |  ' + quoteNo, M, 34, 7.5, normal, mute);
+      await link('woodenmax.in', WOODENMAX_URL, W-M-133, 34, 7.5, strong);
       await ink('Page ' + count, W-M-33, 34, 7.5, normal, mute);
     }
     async function need (height) {
@@ -207,7 +241,17 @@
         if (!line.pending) subtotal += amt;
         var rowX = M + 224;
         var specLines = [];
-        var defs = (line.details || []).slice();
+        var seen = new Set();
+        var defs = (line.details || []).filter(function (entry) {
+          var label = clean(entry.label).toLowerCase();
+          var value = clean(entry.value).toLowerCase();
+          if (/^(product|category)$/.test(label)) return false;
+          if (label === 'area' && value === clean(line.area).toLowerCase()) return false;
+          var key = label + ':' + value;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
         if (line.area) defs.unshift({label:'Area / Size', value:line.area});
         defs.forEach(function (spec) {
           var label = clean(spec.label);

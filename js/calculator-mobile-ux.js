@@ -3290,7 +3290,7 @@
  function loadQuotePdfAssets () {
  if (window.PDFLib && window.AlluKraftQuotePdf) return Promise.resolve();
  if (!quotePdfAssets) {
- var version = '20261211-allukraft-quote';
+ var version = '20261211-window-quote-brand';
  quotePdfAssets = Promise.all(['vendor/pdf-lib-1.17.1.min.js', 'allukraft-quote-pdf.js'].map(function (path) {
  return new Promise(function (resolve, reject) {
  var script = document.createElement('script');
