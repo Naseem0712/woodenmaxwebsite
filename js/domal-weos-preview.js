@@ -4,13 +4,12 @@
   if (!root) return;
   const { page, series, tracks: fixedTracks, quote, productName } = root.dataset;
   const tracks = Number(fixedTracks || 4);
+  const key = page || '4-track-sliding-window-price';
+  const name = productName || document.querySelector('h1').textContent.trim();
   const quoteLink = root.querySelector('[data-window-quote]');
   const add = root.querySelector('[data-add-estimate]');
   const amount = root.querySelector('[data-package-amount]');
   const foreignAmount = root.querySelector('[data-market-amount]');
-  const list = root.querySelector('[data-estimate-items]');
-  const listStatus = root.querySelector('[data-estimate-status]');
-  const listLink = root.querySelector('[data-estimate-quote]');
   const sizes = [...root.querySelectorAll('[data-size]')];
   const form = root.querySelector('form');
   const status = root.querySelector('.domal-live-status');
@@ -18,66 +17,29 @@
   const field = name => form.elements.namedItem(name);
   const chosen = name => field(name).selectedOptions[0].textContent.split(' · ')[0];
   const format = n => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(n);
-  const STORE = 'wm_window_project_draft_v1';
-  const LIMIT = 20;
-  let timer, active, serial = 0, marketSerial = 0, blobUrl, requested = false, latest = null;
-  let memory = [];
-  const load = () => {
-    try {
-      const data = JSON.parse(localStorage.getItem(STORE) || '[]');
-      return Array.isArray(data) ? data.filter(x => x && typeof x.description === 'string').slice(0, LIMIT) : [];
-    } catch { return memory; }
-  };
-  function save(data) {
-    memory = data;
-    try { localStorage.setItem(STORE, JSON.stringify(data)); } catch {}
-  }
-  const priced = x => typeof x?.amountInr === 'number' && Number.isFinite(x.amountInr) && x.amountInr > 0;
-  function input() {
-    return { width: +field('width').value, height: +field('height').value, qty: +field('qty').value,
-      glass: field('glass').value, finish: field('finish').value };
-  }
-  function configText() {
-    const x = input();
-    const layout = tracks === 4 ? '4-track, panel/mesh plan to confirm' :
-      `${tracks}-track, 2 glass${tracks === 3 ? ' + 1 sliding mesh' : ', no mesh'}`;
-    return `${x.width} × ${x.height} mm · Qty ${x.qty} · ${layout} · ${chosen('glass')} · ${chosen('finish')}`;
-  }
-  function quoteUrl(lines) {
+  const store = () => window.WoodenMaxQuoteStore;
+  const layout = tracks === 4 ? '4-track; panel and mesh layout to confirm' :
+    `${tracks} tracks · 2 glass${tracks === 3 ? ' + 1 sliding mesh shutter' : ' · no mesh'}`;
+  const GLASS = new Set(['5mm_clear_toughened','6mm_toughened','8mm_toughened','10mm_toughened','lam_5_152_5','dgu_5_8_5']);
+  const FINISH = new Set(['black','white','oak']);
+  let timer, active, serial = 0, marketSerial = 0, blobUrl, requested = false, latest = null, waiting = false;
+
+  const input = () => ({
+    width: +field('width').value, height: +field('height').value, qty: +field('qty').value,
+    glass: field('glass').value, finish: field('finish').value, market: field('market').value
+  });
+  function syncButtonAndQuoteLink() {
+    const valid = form.checkValidity();
+    add.disabled = !valid || waiting || !store();
+    const edit = store()?.get(store()?.getEditing());
+    add.textContent = edit?.weosWindow?.page === key ? 'Update in My Estimate' : 'Add to My Estimate';
     const url = new URL(quote);
-    if (lines.length) url.searchParams.set('text', lines.join('\n'));
-    return url.toString();
-  }
-  function syncQuoteLink() {
-    add.disabled = !form.checkValidity();
-    quoteLink.href = add.disabled ? quote : quoteUrl([
-      new URL(quote).searchParams.get('text'), configText(), `Market: ${chosen('market')}`
-    ]);
-  }
-  function renderEstimate(message) {
-    const items = load();
-    list.replaceChildren();
-    listLink.hidden = !items.length;
-    if (items.length) {
-      listLink.href = quoteUrl(['Hi WoodenMax, please quote this window project:', ...items.map((item, i) => {
-        return `${i + 1}. ${item.description}`;
-      }), `Market: ${chosen('market')}`]);
+    if (valid) {
+      const x = input();
+      url.searchParams.set('text', url.searchParams.get('text') + '\n' +
+        `${x.width} × ${x.height} mm · Qty ${x.qty} · ${layout} · ${chosen('glass')} · ${chosen('finish')} · ${chosen('market')}`);
     }
-    items.forEach((item, index) => {
-      const li = document.createElement('li');
-      const line = document.createElement('span');
-      line.textContent = item.description + ' · ' + (priced(item) ? format(item.amountInr) + ' before GST' : 'Price pending');
-      const remove = document.createElement('button');
-      remove.type = 'button'; remove.textContent = 'Remove';
-      remove.setAttribute('aria-label', 'Remove window ' + (index + 1));
-      remove.addEventListener('click', () => {
-        save(load().filter((_, j) => j !== index));
-        renderEstimate('Window removed.');
-      });
-      li.append(line, remove); list.append(li);
-    });
-    const sum = items.length && items.every(priced) ? format(items.reduce((p, x) => p + x.amountInr, 0)) + ' before GST' : 'Total pending price confirmation';
-    listStatus.textContent = (message ? message + ' ' : '') + (items.length ? `${items.length} saved window line(s). ${sum}.` : 'Save windows here to request a project quote.');
+    quoteLink.href = url.toString();
   }
   async function showMarket(n) {
     const seq = ++marketSerial;
@@ -96,32 +58,33 @@
     void showMarket(n);
   }
   function schedule() {
-    syncQuoteLink();
     active?.abort();
     clearTimeout(timer);
     const current = ++serial;
     latest = null;
+    waiting = false;
     setPrice(null);
-    if (!page) {
-      status.textContent = add.disabled ? 'Enter valid opening dimensions.' : 'Save your four-track opening for a custom quote. No other track is substituted.';
+    if (!page || !form.checkValidity()) {
+      syncButtonAndQuoteLink();
+      status.textContent = !form.checkValidity() ? 'Enter valid opening dimensions and quantity.' : 'Add the actual four-track opening to My Estimate. Price and panel layout need a custom quote.';
       return;
     }
+    waiting = true;
+    syncButtonAndQuoteLink();
     drawing.hidden = true;
     drawing.removeAttribute('src');
     if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
-    if (add.disabled) { status.textContent = 'Enter valid dimensions and quantity.'; return; }
-    status.textContent = 'Updating window drawing…';
+    status.textContent = 'Updating window drawing and price…';
     timer = setTimeout(async () => {
       const controller = new AbortController();
       active = controller;
       const timeout = setTimeout(() => controller.abort(), 8000);
       const selection = input();
-      const directGlass = ['5mm_clear_toughened','6mm_toughened'].includes(selection.glass);
-      const directFinish = ['black','white'].includes(selection.finish);
+      const directGlass = GLASS.has(selection.glass);
+      const directFinish = FINISH.has(selection.finish);
       const visualOnly = !directGlass || !directFinish;
-      // Current WEOS public route can draw the track layout for these options
-      // but has not approved all glass/finish combinations for costing.
-      const request = { ...selection, page, glass: directGlass ? selection.glass : '6mm_toughened',
+      const { market, ...dataInput } = selection;
+      const request = { ...dataInput, page, glass: directGlass ? selection.glass : '6mm_toughened',
         finish: directFinish ? selection.finish : 'black' };
       try {
         const response = await fetch('https://weos.allukraft.com/api/public/woodenmax/window-preview', {
@@ -134,28 +97,66 @@
         if (data.product !== series || data.widthMm !== request.width || data.heightMm !== request.height ||
           data.quantity !== request.qty || data.trackCount !== tracks || data.glassShutters !== 2 || data.meshShutters !== tracks - 2 ||
           typeof data.previewSvg !== 'string' || !data.previewSvg.includes('<svg')) throw Error('Mismatched preview');
-        // An SVG image document is not executable page markup.
         blobUrl = URL.createObjectURL(new Blob([data.previewSvg], { type: 'image/svg+xml' }));
         drawing.src = blobUrl;
         drawing.alt = `${tracks}-track layout drawing for ${request.width} × ${request.height} mm`;
         drawing.hidden = false;
-        const n = visualOnly ? null : data.priceBeforeGst?.lineTotal;
-        latest = { amountInr: typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null };
+        const isPriceForSelection = !visualOnly && data.glass === selection.glass && data.finish === selection.finish &&
+          ['verified','indicative'].includes(data.priceBasis);
+        const n = isPriceForSelection ? data.priceBeforeGst?.lineTotal : null;
+        latest = { amountInr: typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null,
+          basis: isPriceForSelection ? data.priceBasis : 'pending', svg: data.previewSvg,
+          specs: Array.isArray(data.windowSpecs) ? data.windowSpecs : [],
+          notes: isPriceForSelection && Array.isArray(data.priceNotes) ? data.priceNotes : [] };
         setPrice(latest.amountInr);
-        status.textContent = visualOnly
-          ? 'Layout preview only. Selected glass or finish is saved as requested and must be confirmed before pricing.'
-          : latest.amountInr ? 'Verified package amount for this configuration.' : 'Layout ready. Add your configuration to the estimate to request a confirmed price.';
+        status.textContent = latest.amountInr
+          ? [latest.basis === 'indicative' ? 'WEOS budget estimate.' : 'WEOS package amount.', ...latest.notes].join(' ')
+          : 'Layout preview only. The selected configuration still needs price confirmation.';
       } catch {
-        if (current === serial) status.textContent = 'Drawing unavailable. You can still save this configuration for a quote.';
-      } finally { clearTimeout(timeout); }
+        if (current === serial) status.textContent = 'Drawing or price unavailable. You can still save this configuration to My Estimate.';
+      } finally {
+        clearTimeout(timeout);
+        if (current === serial) { waiting = false; syncButtonAndQuoteLink(); }
+      }
     }, 250);
+  }
+  function editFromStore() {
+    const item = store()?.get(store()?.getEditing());
+    if (item?.weosWindow?.page !== key) return false;
+    const x = item.weosWindow.selection || {};
+    ['width','height','qty','glass','finish','market'].forEach(k => { if (x[k] != null) field(k).value = x[k]; });
+    return true;
+  }
+  function toSafeImage(svg) {
+    if (!svg || svg.length > 65000) return '';
+    const bytes = new TextEncoder().encode(svg);
+    return 'data:image/svg+xml;base64,' + btoa(String.fromCharCode(...bytes));
+  }
+  function migrateDrafts() {
+    const s = store();
+    if (!s) return;
+    try {
+      const storageKey = 'wm_window_project_draft_v1';
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return;
+      const items = JSON.parse(raw);
+      if (!Array.isArray(items)) return;
+      items.slice(0,20).forEach((it, i) => {
+        if (!it || typeof it.description !== 'string') return;
+        const source = `wm-draft-${i}:${it.description}`;
+        if (s.list().some(row => row.weosDraftSource === source)) return;
+        s.add({ productType:'Aluminium Windows', category:'Aluminium Windows',
+          productName:it.description.split(' · ')[0], amount:'Price pending', exactAmount:0,
+          details:[{ label:'Saved configuration',value:it.description },{label:'Price status',value:'Confirmation required'}],
+          weosWindow:{basis:'pending'}, weosDraftSource:source });
+      });
+      // Only retire the old cache after every saved row is present in My Estimate.
+      if (s.list().filter(row => row.weosDraftSource).length >= items.filter(it=>it && typeof it.description==='string').length) localStorage.removeItem(storageKey);
+    } catch {}
   }
   form.addEventListener('submit', e => e.preventDefault());
   form.addEventListener('input', e => {
-    if (e.target === field('market')) {
-      syncQuoteLink(); renderEstimate(); void showMarket(latest?.amountInr);
-      return;
-    }
+    if (e.target === field('market')) { syncButtonAndQuoteLink(); void showMarket(latest?.amountInr); return; }
     requested = true;
     sizes.forEach(b => {
       const [w,h] = b.dataset.size.split(',').map(Number);
@@ -169,17 +170,44 @@
     field('width').dispatchEvent(new Event('input', { bubbles: true }));
   }));
   add.addEventListener('click', () => {
-    if (!form.checkValidity()) return;
-    const items = load();
-    if (items.length >= LIMIT) { renderEstimate('Project is full. Remove a window before adding another.'); return; }
-    items.push({ page: page || '4-track-sliding-window-price', description:
-      (productName || document.querySelector('h1').textContent.trim()) + ' · ' + configText(), amountInr: latest?.amountInr ?? null });
-    save(items); renderEstimate('Window added.');
+    const s = store();
+    if (!s || waiting || !form.checkValidity()) return;
+    const sel = input(), price = latest?.amountInr ?? null;
+    const activeEdit = s.get(s.getEditing());
+    const edit = activeEdit?.weosWindow?.page === key;
+    const productUrl = new URL('/products/aluminium-windows/' + key, location.origin).href + '#' +
+      (root.closest('[id^="price-calculator-"]')?.id || root.id || 'price-calculator-seo-4track');
+    const actualProductUrl = document.querySelector('link[rel="canonical"]')?.href;
+    const pageUrl = actualProductUrl && actualProductUrl.endsWith('/aluminium-window-price-calculator')
+      ? actualProductUrl + '#price-calculator-aluminium-windows' : productUrl;
+    const details = [
+      {label:'Opening size',value:`${sel.width} × ${sel.height} mm`},
+      {label:'Window layout',value:layout},
+      {label:'Quantity',value:String(sel.qty)},
+      {label:'Extrusion',value:'6063-T6 aluminium'},
+      {label:'Glass',value:chosen('glass')},
+      {label:'Exterior finish',value:chosen('finish')},
+      ...(latest?.specs || []),
+      {label:'Price status',value:price == null ? 'Confirmation required' : latest.basis === 'indicative' ? 'WEOS budget estimate' : 'WEOS package amount'},
+      ...(latest?.notes || []).map(value => ({label:'Estimate note',value}))
+    ];
+    const row = {
+      productName:name, savedProductName:name, productType:'Aluminium Windows', category:'Aluminium Windows',
+      productId:series || key, calculatorId:key, pageUrl, area:`${sel.width} × ${sel.height} mm`,
+      qty:sel.qty, exactAmount:price ?? 0, amount:price == null ? 'Price pending' : format(price),
+      range:{min:price ?? 0,max:price ?? 0}, details,
+      weosWindow:{page:key,selection:sel,basis:price == null ? 'pending' : latest.basis, drawing:toSafeImage(latest?.svg)}
+    };
+    if (edit) { s.update(activeEdit.itemId,row); s.clearEditing(); } else s.add(row);
+    syncButtonAndQuoteLink();
+    status.textContent = edit ? 'Window updated in My Estimate.' : 'Window added to My Estimate.';
+    window.WoodenMaxQuote?.openCart();
   });
-  window.addEventListener('storage', e => { if (e.key === STORE) renderEstimate(); });
-  renderEstimate();
-  syncQuoteLink();
-  if (page && 'IntersectionObserver' in window) {
+  document.addEventListener('wm-weos-edit-window', () => { if (editFromStore()) schedule(); });
+  migrateDrafts();
+  const editing = editFromStore();
+  syncButtonAndQuoteLink();
+  if (!editing && page && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();

@@ -63,6 +63,3 @@
   .wm-track-original-gallery > .product-image-gallery{grid-row:1;grid-column:1;margin:0;max-width:540px!important}
   .wm-track-original-gallery > div:first-child{grid-row:1;grid-column:2}
 }
-
-/* The dedicated track calculator has its own draft estimate. Do not show the unrelated legacy cart here. */
-.wm-track-page:has([data-add-estimate]) #wmGlobalQuoteCart{display:none!important}

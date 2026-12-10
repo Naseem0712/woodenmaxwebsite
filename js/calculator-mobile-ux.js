@@ -99,9 +99,31 @@
  }
 
  function itemExactAmount (it) {
+ if (it && it.weosWindow && it.weosWindow.basis === 'pending') return 0;
  if (it && typeof it.exactAmount === 'number' && it.exactAmount > 0) return it.exactAmount;
  var r = (it && it.range) || parsePriceRange((it && it.amount) || '');
  return Math.round((r.min + r.max) / 2);
+ }
+
+ function itemAmountLabel (it) {
+ return it && it.weosWindow && it.weosWindow.basis === 'pending'
+ ? 'Price pending' : fmtINR(itemExactAmount(it));
+ }
+
+ function hasWeosWindow (items) {
+ return (items || []).some(function (it) { return it && it.weosWindow; });
+ }
+
+ function hasWeosPending (items) {
+ return (items || []).some(function (it) { return it && it.weosWindow && it.weosWindow.basis === 'pending'; });
+ }
+
+ function weosWindowDrawing (it) {
+ var data = it && it.weosWindow && it.weosWindow.drawing;
+ // Use an inert image, never inject stored SVG as active markup.
+ if (typeof data !== 'string' || data.length > 100000 ||
+     !/^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+={0,2}$/.test(data)) return '';
+ return '<img class="pdf-window-drawing" src="' + data + '" alt="WEOS window elevation and plan" style="display:block;width:100%;max-width:205px;height:auto;object-fit:contain">';
  }
 
  function cleanStoredProductName (raw) {
@@ -538,6 +560,10 @@
 
  function fmtINR (n) {
  if (!n && n !== 0) return '₹0';
+ var value = Math.round(Number(n) * 100) / 100;
+ if (Number.isFinite(value) && value % 1 !== 0) {
+ return new Intl.NumberFormat('en-IN', {style:'currency', currency:'INR'}).format(value);
+ }
  // Indian grouping (… , 12,34,567)
  var s = String(Math.round(n));
  var lastThree = s.slice(-3);
@@ -981,6 +1007,7 @@
  }
 
  function cartItemQtyLabel (it) {
+ if (it && it.weosWindow && Number(it.qty) > 0) return String(it.qty);
  if (it && isMirrorCartItem(it)) {
  if (it.mirrorMeta && it.mirrorMeta.qty > 0) return String(it.mirrorMeta.qty);
  if (it.details) {
@@ -2279,7 +2306,8 @@
  if (cartItemPagePath(item) === livePagePath()) {
  closeSheet();
  showToast('info', 'Change the sizes / options below, then tap <strong>' + UI.saveSticky + '</strong> to update this line.');
- var c = getCalcContainer();
+ if (item.weosWindow) document.dispatchEvent(new CustomEvent('wm-weos-edit-window'));
+ var c = item.weosWindow ? document.querySelector('#domal-weos-preview, [data-estimate-only]') : getCalcContainer();
  if (c) setTimeout(function () { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250);
  return;
  }
@@ -2380,7 +2408,7 @@
  var html =
  '<div class="cart-actions-bar">' +
  '<div class="cart-actions-summary">' +
- '<span class="cart-actions-summary-label">Subtotal · ' + cart.length + ' item' + (cart.length === 1 ? '' : 's') + '</span>' +
+ '<span class="cart-actions-summary-label">' + (hasWeosPending(cart) ? 'Priced items subtotal' : 'Subtotal') + ' · ' + cart.length + ' item' + (cart.length === 1 ? '' : 's') + '</span>' +
  '<span class="cart-actions-summary-value">' + fmtINR(subExact) + '</span>' +
  '</div>' +
  '<div class="cart-actions-grid">';
@@ -2518,8 +2546,11 @@
  'Receipt + timeline emailed to you &amp; WoodenMax. ' +
  '<a href="/policies/gst-transport-policy" target="_blank" rel="noopener">Policy →</a></p>';
 
+ if (hasWeosWindow(cart)) {
+ html += '<p class="cart-foot-note">WEOS window amounts are budget estimates. Confirm the window specifications and price before booking.</p>';
+ } else {
  html += buildBookSlotFooterHtml();
-
+ }
  body.innerHTML = html;
  }
 
@@ -2726,6 +2757,10 @@
  }
 
  function openForm (intent, payChoice) {
+ if (intent === 'book-order' && hasWeosWindow(readCart())) {
+ showToast('warn', 'Confirm the WEOS window measurements and quotation before booking.');
+ return;
+ }
  var modal = $('#calcFormModal');
  if (!modal) return;
  var title = $('#calcFormTitle');
@@ -2892,7 +2927,7 @@
  });
  }
  if (it.category) rows.push({ label: 'Category', value: it.category });
- rows.push({ label: 'Amount', value: fmtINR(itemExactAmount(it)) });
+ rows.push({ label: 'Amount', value: itemAmountLabel(it) });
  return rows;
  }
 
@@ -2904,7 +2939,9 @@
  items.forEach(function (it) {
  subtotalExact += itemExactAmount(it);
  });
- var gstExact = Math.round(subtotalExact * 0.18);
+ subtotalExact = Math.round(subtotalExact * 100) / 100;
+ var gstExact = hasWeosWindow(items) ? Math.round(subtotalExact * 18) / 100 : Math.round(subtotalExact * 0.18);
+ var pending = hasWeosPending(items);
  var grandExact = subtotalExact + gstExact;
  var freeTransport = subtotalExact >= 1500000;
 
@@ -2955,12 +2992,12 @@
  sections.push({
  title: 'Totals',
  rows: [
- { label: 'Subtotal (calculator)', value: fmtINR(subtotalExact) },
+ { label: pending ? 'Priced items subtotal' : 'Subtotal (calculator)', value: fmtINR(subtotalExact) },
  { label: 'GST @ 18% (always extra)', value: '+ ' + fmtINR(gstExact) },
  { label: 'Transportation', value: freeTransport
  ? 'FREE (≥ ₹15 L within 1,000 km of Hyderabad)'
  : 'Extra at actuals (order < ₹15 L or > 1,000 km)' },
- { label: 'Grand total (incl. GST)', value: fmtINR(grandExact) }
+ { label: 'Grand total (incl. GST)', value: pending ? 'Awaiting pending prices' : fmtINR(grandExact) }
  ]
  });
 
@@ -3238,12 +3275,13 @@
  cart.forEach(function (it) {
  subtotalExact += itemExactAmount(it);
  });
- var gstMid = Math.round(subtotalExact * 0.18);
+ subtotalExact = Math.round(subtotalExact * 100) / 100;
+ var pending = hasWeosPending(cart);
+ var gstMid = hasWeosWindow(cart) ? Math.round(subtotalExact * 18) / 100 : Math.round(subtotalExact * 0.18);
  var grandMid = subtotalExact + gstMid;
 
  // ----- Build itemised rows -----
  var rowsHtml = cart.map(function (it, i) {
- var lineExact = itemExactAmount(it);
  var details = it.details || [];
  var specBlock = '';
  if (it.area) {
@@ -3259,6 +3297,9 @@
  } else if (it.specs && it.specs.length) {
  specBlock += '<div class="pdf-specs">' + it.specs.map(escapeHtml).join('<br>') + '</div>';
  }
+ var drawing = weosWindowDrawing(it);
+ if (drawing) specBlock = '<div style="display:grid;grid-template-columns:minmax(90px,1fr) minmax(110px,1fr);gap:8px;align-items:start">' +
+ drawing + '<div>' + specBlock + '</div></div>';
  return '<tr>' +
  '<td class="is-center">' + (i + 1) + '</td>' +
  '<td>' +
@@ -3267,7 +3308,7 @@
  specBlock +
  '</td>' +
  '<td class="is-center">' + escapeHtml(cartItemQtyLabel(it)) + '</td>' +
- '<td class="is-numeric"><strong>' + fmtINR(lineExact) + '</strong></td>' +
+ '<td class="is-numeric"><strong>' + itemAmountLabel(it) + '</strong></td>' +
  '</tr>';
  }).join('');
 
@@ -3344,14 +3385,14 @@
  // === Totals ===
  '<div class="pdf-totals">' +
  '<table class="pdf-totals-table">' +
- '<tr><td class="label">Subtotal (calculator)</td><td class="value">' + fmtINR(subtotalExact) + '</td></tr>' +
+ '<tr><td class="label">' + (pending ? 'Priced items subtotal' : 'Subtotal (calculator)') + '</td><td class="value">' + fmtINR(subtotalExact) + '</td></tr>' +
  '<tr><td class="label">GST @ 18% <span style="color:#B45309;font-weight:600">(always extra)</span></td><td class="value">' + fmtINR(gstMid) + '</td></tr>' +
  '<tr><td class="label">Transportation</td><td class="value">' +
  (grandMid >= 1500000
  ? '<span style="color:#047857;font-weight:700">FREE *</span>'
  : '<span style="color:#B45309">At actuals</span>')
  + '</td></tr>' +
- '<tr class="grand"><td class="label">Grand Total (incl. GST)</td><td class="value">' + fmtINR(grandMid) + '</td></tr>' +
+ '<tr class="grand"><td class="label">' + (pending ? 'Project total' : 'Grand Total (incl. GST)') + '</td><td class="value">' + (pending ? 'Awaiting pending prices' : fmtINR(grandMid)) + '</td></tr>' +
  '</table>' +
  '</div>' +
 
@@ -3371,7 +3412,8 @@
  '</div>' +
 
  // === Amount in words ===
- '<div class="pdf-amount-words"><strong>Amount in words:</strong> ' + numToIndianWords(grandMid) + ' (inclusive of GST · indicative).</div>' +
+ (pending ? '<p>Items marked price pending are not included in the priced subtotal.</p>' :
+ (!hasWeosWindow(cart) ? '<div class="pdf-amount-words"><strong>Amount in words:</strong> ' + numToIndianWords(grandMid) + ' (inclusive of GST · indicative).</div>' : '')) +
 
  '</section>' +
 
@@ -3995,11 +4037,11 @@
  (it.details || []).forEach(function (d) {
  lines.push(' ' + d.label + ': ' + d.value);
  });
- lines.push(' Amount: ' + fmtINR(itemExactAmount(it)));
+ lines.push(' Amount: ' + itemAmountLabel(it));
  lines.push('');
  });
  var total = cartGrandTotal(cart);
- lines.push('Subtotal: ' + fmtINR(total.exact));
+ lines.push((hasWeosPending(cart) ? 'Priced items subtotal: ' : 'Subtotal: ') + fmtINR(total.exact));
  lines.push('GST 18% extra · Transport per policy');
  lines.push('woodenmax.in');
  return lines.join('\n');
