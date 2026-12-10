@@ -1,0 +1,7 @@
+.domal-live{margin:1.25rem 0;padding:clamp(.8rem,3vw,1.4rem);border:1px solid #d7dee7;border-radius:14px;background:#fff;color:#142133}
+.domal-live h2{margin:0 0 .4rem;color:#0f2949}
+.domal-live form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:.8rem;margin:1rem 0}
+.domal-live label{display:grid;gap:.3rem;font-weight:600}
+.domal-live select,.domal-live input{width:100%;min-height:44px;padding:.35rem .45rem;background:#fff;color:#142133;border:1px solid #94a3b8;border-radius:5px;font:inherit}
+.domal-live-status{color:#334155;margin:.65rem 0}
+.domal-live img:not([hidden]){display:block;width:min(100%,32rem);height:auto;margin:.5rem auto}
