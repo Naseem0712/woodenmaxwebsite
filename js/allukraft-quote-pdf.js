@@ -1,0 +1,278 @@
+/* The customer estimate is rendered locally as a real PDF. No browser printing,
+ * network upload of customer data, or factory/cut-list information. */
+(function (root) {
+  'use strict';
+  var W = 595.28, H = 841.89, M = 43, CW = W - 2 * M, BOTTOM = 62;
+  var MONEY = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var date = function (d) { return d.toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}); };
+  var money = function (amount) { return 'INR ' + MONEY.format(amount); };
+  var clean = function (s) {
+    return String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim();
+  };
+  var paise = function (n) { return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0; };
+  var textSource = function (line) {
+    return clean(line).replace(/₹/g,'INR ').replace(/→/g,' > ').replace(/≤/g,'up to ').replace(/≥/g,'at least ');
+  };
+  var TERMS = [
+    ['Scope & final measurements', 'This is a budget estimate based on the sizes and selections entered. Final sizes, fit, specifications and scope must be approved after the site check before fabrication. If the customer approves manufacture to their own sizes, any resulting resizing or rework is quoted separately.'],
+    ['Validity & price revision', 'Prices are valid for 7 days from the quote date and may be revised at order confirmation if aluminium or glass rates change.'],
+    ['Tax', 'Line amounts are before GST. GST at 18% is calculated separately in the totals. This quotation is not a tax invoice.'],
+    ['Transport', 'Road freight is charged at actuals unless the confirmed basic order value is at least INR 15 lakh and the site is within 1,000 km by road from our Hyderabad branch. Both conditions must be met.'],
+    ['Payment', '50% advance on order confirmation, 40% before dispatch when materials are ready, and 10% after installation. Use payment details supplied with the confirmed quotation.'],
+    ['Delivery & installation', 'The standard indicative lead time is 3-4 weeks from final measurement, design approval and agreed advance. Confirm the programme and site readiness before dispatch. Installation and standard hardware, gaskets and perimeter sealant are included where applicable to the selected product unless otherwise stated.'],
+    ['Civil work & site access', 'Client scope includes ready openings, concrete, masonry, stone, tile, plaster, paint, high-rise scaffolding and electrical provisions unless explicitly quoted. Drilling into existing finishes may expose weak bonding, voids or cracks; repairs due to these existing conditions are outside the quoted scope.'],
+    ['Opening variations', 'Minor variations up to 5 mm may be accommodated where the approved installation permits. Larger differences need rectification or written approval to fabricate to the smallest verified opening. Additional civil gap filling and finishing are client scope.'],
+    ['Warranty & service', 'Standard site terms cover profile manufacturing defects for 10 years, eligible hardware for 5 years and rubber gaskets for 2 years, unless the confirmed product terms specify otherwise. Any coating warranty and service period will be stated in the confirmed quote. Glass breakage in transit or after installation is not covered under product warranty.'],
+    ['Handover & changes', 'The customer arranges safe storage and protection after signed site handover. Any later changes, accidental damage repairs or replacements require approval of the revised price and schedule.'],
+    ['Jurisdiction', 'Hyderabad jurisdiction applies.']
+  ];
+
+  function drawingPng (src) {
+    if (typeof src !== 'string' || src.length > 100000 || !/^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+={0,2}$/.test(src)) {
+      return Promise.resolve(null);
+    }
+    return new Promise(function (resolve) {
+      var img = new Image();
+      var timeout = setTimeout(function () { resolve(null); }, 2000);
+      function done (result) { clearTimeout(timeout); resolve(result); }
+      img.onerror = function () { done(null); };
+      img.onload = function () {
+        try {
+          var ratio = img.naturalWidth / img.naturalHeight;
+          if (!Number.isFinite(ratio) || ratio <= 0) return done(null);
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(960 * Math.min(1, ratio)));
+          canvas.height = Math.max(1, Math.round(canvas.width / ratio));
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          done(canvas.toDataURL('image/png'));
+        } catch (_) { done(null); }
+      };
+      img.src = src;
+    });
+  }
+
+  async function create (input, pdf) {
+    if (!input || !Array.isArray(input.lines) || !input.lines.length) throw new Error('No estimate items');
+    var lines = input.lines;
+    var customer = input.customer || {};
+    var now = input.date || new Date();
+    var quoteNo = clean(input.number);
+    var valid = date(new Date(now.getTime() + 7 * 86400000));
+    var documentPdf = await pdf.PDFDocument.create();
+    var normal = await documentPdf.embedFont(pdf.StandardFonts.Helvetica);
+    var strong = await documentPdf.embedFont(pdf.StandardFonts.HelveticaBold);
+    var black = pdf.rgb(.07,.09,.12), mute = pdf.rgb(.30,.34,.39);
+    var border = pdf.rgb(.77,.79,.82), light = pdf.rgb(.95,.96,.97);
+    var page, y, pageTitle, count = 0;
+    var scratch;
+    function context () {
+      if (!scratch) scratch = document.createElement('canvas');
+      return scratch.getContext('2d');
+    }
+    function sizeOf (str, size, font) {
+      try { return font.widthOfTextAtSize(str, size); }
+      catch (_) {
+        var ctx = context();
+        ctx.font = (font === strong ? '700 ' : '') + size + 'px sans-serif';
+        return ctx.measureText(str).width;
+      }
+    }
+    function wrap (value, width, size, font) {
+      var out = [], current = '';
+      textSource(value).split(' ').forEach(function (word) {
+        var trial = current ? current + ' ' + word : word;
+        if (sizeOf(trial, size, font) <= width) return void (current = trial);
+        if (current) out.push(current);
+        current = '';
+        Array.from(word).forEach(function (ch) {
+          if (current && sizeOf(current + ch, size, font) > width) {
+            out.push(current);
+            current = '';
+          }
+          current += ch;
+        });
+      });
+      if (current) out.push(current);
+      return out;
+    }
+    async function ink (value, x, base, size, font, colour) {
+      var str = textSource(value);
+      if (!str) return;
+      try { page.drawText(str, {x:x,y:base,size:size,font:font,color:colour || black}); }
+      catch (_) {
+        // Preserve names/addresses outside the built-in PDF font's alphabet.
+        var width = sizeOf(str, size, font) + 4;
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(width * 3);
+        canvas.height = Math.ceil(size * 5);
+        var ctx = canvas.getContext('2d');
+        ctx.scale(3, 3);
+        ctx.font = (font === strong ? '700 ' : '') + size + 'px sans-serif';
+        ctx.fillStyle = '#171b22';
+        ctx.fillText(str, 1, size);
+        var png = await documentPdf.embedPng(canvas.toDataURL('image/png'));
+        page.drawImage(png, {x:x,y:base + size - canvas.height / 3,width:canvas.width / 3,height:canvas.height / 3});
+      }
+    }
+    function rule (at, from, width) {
+      page.drawLine({start:{x:from || M,y:at},end:{x:(from || M) + (width || CW),y:at},thickness:.65,color:border});
+    }
+    async function start (title, cover) {
+      page = documentPdf.addPage([W,H]);
+      pageTitle = title;
+      ++count;
+      await ink('ALLUKRAFT™', M, H-50, cover ? 23 : 15, strong);
+      if (cover) {
+        await ink('Engineered Aluminium & Glass Solutions', M, H-68, 10, strong);
+        await ink('5-6-411/413, Aaghapura, Nampally, Hyderabad, Telangana 500001', M, H-84, 9, normal);
+        await ink('+91 78953 28080  |  info@allukraft.com  |  www.allukraft.com', M, H-98, 9, normal);
+        await ink('GSTIN: 36ARWPA9740L1Z3', M, H-112, 9, strong);
+      } else {
+        await ink('Quote: ' + quoteNo, W-M-160, H-46, 9, strong);
+        await ink(date(now), W-M-160, H-61, 8, normal, mute);
+      }
+      y = cover ? H - 134 : H - 76;
+      rule(y);
+      y -= 24;
+      await ink(title, M, y, 15, strong);
+      y -= 19;
+      rule(48);
+      await ink('AlluKraft™  |  Computer-generated budget quotation  |  ' + quoteNo, M, 34, 7.5, normal, mute);
+      await ink('Page ' + count, W-M-33, 34, 7.5, normal, mute);
+    }
+    async function need (height) {
+      if (y - height < BOTTOM) await start(pageTitle.replace(/ \(continued\)$/, '') + ' (continued)', false);
+    }
+    async function paragraph (value, opts) {
+      opts = opts || {};
+      var size = opts.size || 10, x = opts.x || M, w = opts.width || CW;
+      var font = opts.bold ? strong : normal;
+      var ls = wrap(value, w, size, font);
+      for (var i = 0; i < ls.length; i++) {
+        await need(size + 5);
+        await ink(ls[i], x, y, size, font, opts.muted ? mute : black);
+        y -= size + 4;
+      }
+    }
+
+    documentPdf.setTitle('AlluKraft™ Budget Quotation ' + quoteNo);
+    documentPdf.setAuthor('AlluKraft™');
+    await start('Budget Quotation', true);
+    await paragraph('Quote No. ' + quoteNo + '   |   Date: ' + date(now) + '   |   Valid through: ' + valid, {bold:true});
+    y -= 11;
+    await paragraph('To: ' + (clean(customer.name) || 'Customer'), {bold:true});
+    await paragraph([customer.role, customer.mobile, customer.email].map(clean).filter(Boolean).join('  |  '));
+    var location = [customer.address, customer.area, customer.city, customer.district, customer.state, customer.pincode]
+      .map(clean).filter(function (s, i, fields) { return s && fields.findIndex(function(t){ return t.toLowerCase() === s.toLowerCase(); }) === i; }).join(', ');
+    if (location) await paragraph('Project / Site: ' + location);
+    y -= 12;
+    await paragraph('Thank you for your enquiry. This estimate covers the designs, specifications and prices selected for your project.');
+    y -= 16;
+    await paragraph('Description of products', {bold:true,size:13});
+    var groups = new Map();
+    lines.forEach(function (line) {
+      var key = clean(line.category) || 'Products';
+      var group = groups.get(key) || {count:0, names:new Set(), selections:new Set()};
+      group.count++;
+      group.names.add(clean(line.name) || 'Product');
+      (line.details || []).forEach(function (d) {
+        if (/^(series|glass|finish|coating|roof|material|profile)$/i.test(clean(d.label)) && clean(d.value)) {
+          group.selections.add(clean(d.value));
+        }
+      });
+      groups.set(key,group);
+    });
+    var summary = Array.from(groups.entries());
+    for (var g = 0; g < summary.length; g++) {
+      var data = summary[g];
+      await need(36);
+      await paragraph((g + 1) + '. ' + data[0] + ' (' + data[1].count + (data[1].count === 1 ? ' configuration)' : ' configurations)'), {bold:true});
+      await paragraph(Array.from(data[1].names).join('; ') + '.');
+      var overview = Array.from(data[1].selections);
+      if (overview.length) await paragraph('Selected specifications: ' + overview.slice(0, 8).join('; ') + '.', {size:9});
+      await paragraph('See the design schedule for sizes and options per item.', {size:9,muted:true});
+      y -= 9;
+    }
+
+    var subtotal = 0, hasPending = false;
+    for (var offset = 0; offset < lines.length; offset += 2) {
+      await start('Design / Specifications / Value', false);
+      for (var j = offset; j < Math.min(offset + 2, lines.length); j++) {
+        var line = lines[j];
+        var amt = paise(line.amount);
+        hasPending = hasPending || line.pending === true;
+        if (!line.pending) subtotal += amt;
+        var rowX = M + 224;
+        var specLines = [];
+        var defs = (line.details || []).slice();
+        if (line.area) defs.unshift({label:'Area / Size', value:line.area});
+        defs.forEach(function (spec) {
+          var label = clean(spec.label);
+          var val = clean(spec.value);
+          if (val) specLines.push((label ? label + ': ' : '') + val);
+        });
+        if (!defs.length) specLines.push('See the selected calculator configuration for details.');
+        var img = await drawingPng(line.drawing);
+        var drawing = img ? await documentPdf.embedPng(img) : null;
+        var scaled = drawing ? drawing.scaleToFit(204, 171) : null;
+        var title = String(j + 1).padStart(2,'0') + '   ' + (line.name || 'Product');
+        var wrappedTitle = wrap(title, CW - 18, 11, strong);
+        var specCount = specLines.reduce(function (n,v) { return n + wrap(v, CW - 232, 9, normal).length; }, 0);
+        var expected = Math.max(scaled ? scaled.height : 35, specCount*13 + 13) + wrappedTitle.length*15 + 69;
+        await need(Math.min(300, expected));
+        page.drawRectangle({x:M,y:y-18,width:CW,height:22,color:light});
+        await ink('DESIGN', M+8,y-10,8,strong);
+        await ink('SPECIFICATIONS',rowX,y-10,8,strong);
+        y -= 32;
+        await paragraph(title, {bold:true,size:11,x:M+8,width:CW-16});
+        await paragraph('QTY: ' + (line.qty || '1') + '      AMOUNT: ' + (line.pending ? 'Price pending' : money(amt/100)), {x:M+8,width:CW-16,bold:true,size:9});
+        y -= 5;
+        var floor = y - (scaled ? scaled.height + 2 : 32);
+        if (drawing) {
+          page.drawImage(drawing,{x:M+8+(204-scaled.width)/2,y:y-scaled.height+5,width:scaled.width,height:scaled.height});
+        } else {
+          await ink('Drawing not included for this configuration', M+8,y-8,8,normal,mute);
+        }
+        var originalPage = page;
+        for (var k = 0; k < specLines.length; k++) {
+          await paragraph(specLines[k], {size:9,x:rowX,width:CW-232});
+        }
+        if (page === originalPage) y = Math.min(y, floor);
+        y -= 9;
+        rule(y);
+        y -= 22;
+      }
+    }
+
+    await need(108);
+    var gst = Math.round(subtotal * .18), total = subtotal + gst;
+    await paragraph('Totals', {bold:true,size:13});
+    await paragraph((hasPending ? 'Priced items subtotal: ' : 'Subtotal before GST: ') + money(subtotal/100));
+    await paragraph('GST (18%): ' + money(gst/100));
+    await paragraph(hasPending ? 'Project total: pending configuration prices'
+      : 'Grand total incl. GST, before applicable freight: ' + money(total/100), {bold:true});
+    if (hasPending) await paragraph('Items marked price pending are not included in the priced subtotal.', {size:9,muted:true});
+
+    await start('Terms & Conditions', false);
+    for (var t = 0; t < TERMS.length; t++) {
+      await need(36);
+      await paragraph((t + 1) + '. ' + TERMS[t][0], {size:10,bold:true});
+      await paragraph(TERMS[t][1], {size:9});
+      y -= 5;
+    }
+    await need(62);
+    y -= 15;
+    rule(y, M, 195);
+    rule(y, W-M-195, 195);
+    y -= 16;
+    await ink('For ALLUKRAFT™ / Authorised Signatory', M,y,9,strong);
+    await ink('Customer Acceptance',W-M-195,y,9,strong);
+
+    var safe = function (s) { return clean(s).replace(/[\\/:*?"<>|\u0000-\u001f\u202a-\u202e\u2066-\u2069]+/g, '-').slice(0,85).replace(/[. -]+$/g,''); };
+    return {bytes:await documentPdf.save(), filename:(safe(customer.name) || 'Customer') + ' - ' + (safe(quoteNo) || 'Estimate') + '.pdf'};
+  }
+  root.AlluKraftQuotePdf = {create:create};
+})(window);

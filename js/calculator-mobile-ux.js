@@ -7,7 +7,7 @@
  * • Add-to-Cart from the calculator (multi-item)
  * • Bottom-sheet "Quote Cart"
  * • Gated lead form modal (intent = "exact" | "export-pdf")
- * • Print-stage builder → branded WoodenMax quote PDF via window.print()
+ * • Download a locally generated AlluKraft customer quotation PDF
  *
  * The original calculator engine (js/calculator/*) is untouched —
  * we observe its output (`#calc-result-total`, `#calc-area-display`,
@@ -3285,260 +3285,127 @@
  return parts.join(' ') + ' Rupees Only';
  }
 
- function buildPrintStage (lead, items) {
- var stage = $('#calcPrintStage');
- if (!stage) return;
- var cart = collapseGrillCartLines((items && items.length) ? items : readCart())
- .map(enrichCartItemForPrint);
- if (!cart.length) return;
- stage.removeAttribute('aria-hidden');
+ var quotePdfAssets;
 
- // ----- Document meta -----
- var today = new Date();
- var dd = String(today.getDate()).padStart(2, '0');
- var mm = String(today.getMonth() + 1).padStart(2, '0');
- var yy = today.getFullYear();
- var dateStr = dd + ' ' + today.toLocaleString('en-IN', { month: 'short' }) + ' ' + yy;
- var validTill = new Date(today.getTime() + 7 * 86400000)
- .toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: '2-digit' });
- var ymd = '' + yy + mm + dd;
- var quoteNum = 'WMX/' + ymd + '/' + Math.floor(1000 + Math.random() * 9000);
-
- // ----- Totals: sum exact calculator amounts (matches on-screen row prices) -----
- var subtotalExact = 0;
- cart.forEach(function (it) {
- subtotalExact += itemExactAmount(it);
+ function loadQuotePdfAssets () {
+ if (window.PDFLib && window.AlluKraftQuotePdf) return Promise.resolve();
+ if (!quotePdfAssets) {
+ var version = '20261211-allukraft-quote';
+ quotePdfAssets = Promise.all(['vendor/pdf-lib-1.17.1.min.js', 'allukraft-quote-pdf.js'].map(function (path) {
+ return new Promise(function (resolve, reject) {
+ var script = document.createElement('script');
+ script.src = jsPathPrefix() + path + '?v=' + version;
+ var timer = setTimeout(function () {
+ script.remove();
+ reject(new Error('PDF module load timeout'));
+ }, 12000);
+ script.onload = function () { clearTimeout(timer); resolve(); };
+ script.onerror = function () { clearTimeout(timer); script.remove(); reject(new Error('PDF module load failed')); };
+ document.head.appendChild(script);
  });
- subtotalExact = Math.round(subtotalExact * 100) / 100;
- var pending = hasWeosPending(cart);
- var gstMid = hasWeosWindow(cart) ? Math.round(subtotalExact * 18) / 100 : Math.round(subtotalExact * 0.18);
- var grandMid = subtotalExact + gstMid;
-
- // ----- Build itemised rows -----
- var rowsHtml = cart.map(function (it, i) {
- var details = it.details || [];
- var specBlock = '';
- if (it.area) {
- var areaLbl = it.category === 'Glass Railing' ? 'Run length:' : 'Area / size:';
- specBlock += '<div class="pdf-spec-line"><strong>' + areaLbl + '</strong> ' + escapeHtml(it.area) + '</div>';
+ })).then(function () {
+ if (!window.PDFLib || !window.AlluKraftQuotePdf) throw new Error('PDF module missing');
+ }).catch(function (err) {
+ quotePdfAssets = null;
+ throw err;
+ });
  }
- if (details.length) {
- specBlock += '<table class="pdf-spec-mini"><tbody>' +
- details.map(function (d) {
- return '<tr><td class="pdf-spec-k">' + escapeHtml(d.label) + '</td><td class="pdf-spec-v">' + escapeHtml(d.value) + '</td></tr>';
- }).join('') +
- '</tbody></table>';
- } else if (it.specs && it.specs.length) {
- specBlock += '<div class="pdf-specs">' + it.specs.map(escapeHtml).join('<br>') + '</div>';
+ return quotePdfAssets;
  }
- var drawing = weosWindowDrawing(it);
- if (drawing) specBlock = '<div style="display:grid;grid-template-columns:minmax(90px,1fr) minmax(110px,1fr);gap:8px;align-items:start">' +
- drawing + '<div>' + specBlock + '</div></div>';
- return '<tr>' +
- '<td class="is-center">' + (i + 1) + '</td>' +
- '<td>' +
- '<div class="pdf-row-title">' + escapeHtml(displayProductName(it)) + '</div>' +
- (it.category ? '<div class="pdf-row-cat">' + escapeHtml(it.category) + '</div>' : '') +
- specBlock +
- '</td>' +
- '<td class="is-center">' + escapeHtml(cartItemQtyLabel(it)) + '</td>' +
- '<td class="is-numeric"><strong>' + itemAmountLabel(it) + '</strong></td>' +
- '</tr>';
- }).join('');
 
- var logoImg = brandLogoUrl();
- var founderImg = pdfAssetUrl('images/Founder-Naseem.webp');
+ function openQuoteDownload (result) {
+ var url = URL.createObjectURL(new Blob([result.bytes], { type: 'application/pdf' }));
+ var dialog = document.createElement('dialog');
+ dialog.setAttribute('aria-labelledby', 'wmPdfReadyTitle');
+ dialog.style.cssText = 'box-sizing:border-box;width:min(90vw,440px);padding:24px;border:1px solid #cbd5e1;border-radius:16px;color:#0f172a;background:white;text-align:left;z-index:10002;';
+ dialog.innerHTML = '<h2 id="wmPdfReadyTitle" style="margin:0 0 8px;font-size:21px">Your quote is ready</h2>' +
+ '<p style="margin:0 0 19px">Save the AlluKraft™ quotation with all items in this estimate.</p>' +
+ '<a data-pdf-download style="display:inline-block;margin:0 12px 12px 0;padding:10px 16px;background:#0f172a;border-radius:8px;color:#fff;font-weight:700">Save PDF</a>' +
+ '<button type="button" style="padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:#0f172a">Close</button>';
+ var anchor = dialog.querySelector('[data-pdf-download]');
+ anchor.href = url;
+ anchor.download = result.filename;
+ // Safari can open the PDF viewer instead of saving to Downloads.
+ anchor.target = '_blank';
+ anchor.rel = 'noopener';
+ function release () {
+ dialog.remove();
+ setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+ }
+ dialog.addEventListener('close', release, {once:true});
+ dialog.querySelector('button').addEventListener('click', function () {
+ if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+ else release();
+ });
+ document.body.appendChild(dialog);
+ if (typeof dialog.showModal === 'function') dialog.showModal();
+ else {
+ dialog.style.position = 'fixed';
+ dialog.style.top = '20%';
+ dialog.setAttribute('open', '');
+ dialog.setAttribute('role', 'dialog');
+ }
+ anchor.focus();
+ }
 
- // ----- Render -----
- stage.innerHTML =
- '<div class="pdf-doc">' +
-
- '<section class="pdf-block pdf-block--quote">' +
-
- // === Header ===
- '<div class="pdf-header">' +
- '<div class="pdf-brand-block">' +
- '<div class="pdf-brand-mark">' +
- '<img class="pdf-brand-logo" src="' + escapeHtml(logoImg) + '" alt="WoodenMax" width="120" height="40">' +
- '</div>' +
- '<div class="pdf-brand-text">' +
- '<strong>WoodenMax</strong>' +
- '<span class="pdf-tagline">Premium Aluminium Windows · Facade · Shower Partitions · Pergolas</span>' +
- '<span class="pdf-addr">Manufacturing &amp; HO: 5-6-411/413, Aaghapura, Nampally, Hyderabad 500001<br>' +
- '+91 78953 28080 · info@woodenmax.com · www.woodenmax.in</span>' +
- '</div>' +
- '</div>' +
- '<div class="pdf-meta-block">' +
- '<div class="pdf-meta-doctype">Budget Quotation</div>' +
- '<div class="pdf-meta-table">' +
- '<div class="row"><span class="label">Quote No.</span><span class="value">' + quoteNum + '</span></div>' +
- '<div class="row"><span class="label">Date</span><span class="value">' + dateStr + '</span></div>' +
- '<div class="row"><span class="label">Valid Till</span><span class="value">' + validTill + '</span></div>' +
- '<div class="row"><span class="label">GSTIN</span><span class="value">36ARWPA9740L1Z3</span></div>' +
- '</div>' +
- '</div>' +
- '</div>' +
-
- // === Parties (Bill To + Site) ===
- '<div class="pdf-parties">' +
- '<div class="pdf-party">' +
- '<h2>Bill To</h2>' +
- '<div class="pdf-party-row"><span class="v">' + escapeHtml(lead.name || '—') + '</span></div>' +
- '<div class="pdf-party-row"><span class="k">Mobile:</span> <span class="v">' + escapeHtml(lead.mobile || '—') + '</span></div>' +
- '<div class="pdf-party-row"><span class="k">Email:</span> <span class="v">' + escapeHtml(lead.email || '—') + '</span></div>' +
- '<div class="pdf-party-row"><span class="k">Profile:</span> <span class="v">' + escapeHtml(lead.role || '—') + '</span></div>' +
- '</div>' +
- '<div class="pdf-party">' +
- '<h2>Project / Site Address</h2>' +
- (lead.address ? '<div class="pdf-party-row"><span class="k">Address:</span> <span class="v">' + escapeHtml(lead.address) + '</span></div>' : '') +
- (lead.area ? '<div class="pdf-party-row"><span class="k">Area:</span> <span class="v">' + escapeHtml(lead.area) + '</span></div>' : '') +
- '<div class="pdf-party-row"><span class="k">City:</span> <span class="v">' + escapeHtml(lead.district || lead.city || '—') + '</span></div>' +
- (lead.district && lead.city && String(lead.city).toLowerCase() !== String(lead.district).toLowerCase() && !/\(\d{6}\)/.test(String(lead.city || ''))
- ? '<div class="pdf-party-row"><span class="k">Locality:</span> <span class="v">' + escapeHtml(lead.city) + '</span></div>'
- : '') +
- (lead.state ? '<div class="pdf-party-row"><span class="k">State:</span> <span class="v">' + escapeHtml(lead.state) + '</span></div>' : '') +
- (lead.pincode ? '<div class="pdf-party-row"><span class="k">PIN:</span> <span class="v">' + escapeHtml(lead.pincode) + '</span></div>' : '') +
- '<div class="pdf-party-row"><span class="k">Items:</span> <span class="v">' + cart.length + ' configuration' + (cart.length > 1 ? 's' : '') + '</span></div>' +
- '<div class="pdf-party-row"><span class="k">Site visit:</span> <span class="v">Scheduled · final approval on site</span></div>' +
- '<div class="pdf-party-row"><span class="k">Lead time:</span> <span class="v">3–4 weeks from approval</span></div>' +
- '</div>' +
- '</div>' +
-
- // === Itemised quote table ===
- '<h3 class="pdf-section-title">Itemised Estimate (Calculator)</h3>' +
- '<table class="pdf-table">' +
- '<thead><tr>' +
- '<th class="is-center" style="width:5%">#</th>' +
- '<th style="width:58%">Item &amp; Specifications</th>' +
- '<th class="is-center" style="width:10%">Qty</th>' +
- '<th class="is-numeric" style="width:27%">Amount (₹)</th>' +
- '</tr></thead>' +
- '<tbody>' + rowsHtml + '</tbody>' +
- '</table>' +
-
- // === Totals ===
- '<div class="pdf-totals">' +
- '<table class="pdf-totals-table">' +
- '<tr><td class="label">' + (pending ? 'Priced items subtotal' : 'Subtotal (calculator)') + '</td><td class="value">' + fmtINR(subtotalExact) + '</td></tr>' +
- '<tr><td class="label">GST @ 18% <span style="color:#B45309;font-weight:600">(always extra)</span></td><td class="value">' + fmtINR(gstMid) + '</td></tr>' +
- '<tr><td class="label">Transportation</td><td class="value">' +
- (grandMid >= 1500000
- ? '<span style="color:#047857;font-weight:700">FREE *</span>'
- : '<span style="color:#B45309">At actuals</span>')
- + '</td></tr>' +
- '<tr class="grand"><td class="label">' + (pending ? 'Project total' : 'Grand Total (incl. GST)') + '</td><td class="value">' + (pending ? 'Awaiting pending prices' : fmtINR(grandMid)) + '</td></tr>' +
- '</table>' +
- '</div>' +
-
- // === GST + Transport policy notice (always shown) ===
- '<div class="pdf-policy-notice">' +
- '<div class="pdf-policy-row">' +
- '<strong>GST:</strong> 18% is <strong>always extra</strong> on the basic value above. Quoted prices are pre-tax unless explicitly noted.' +
- '</div>' +
- '<div class="pdf-policy-row">' +
- '<strong>Transportation:</strong> ' +
- (grandMid >= 1500000
- ? '<strong style="color:#047857">FREE</strong> for this order — value is above the &#8377;15 Lakh threshold. ' +
- 'Applicable only if the site is within <strong>1000 km</strong> by road from the Hyderabad branch. Beyond 1000 km the actual freight cost will be added at confirmation.'
- : '<strong>Extra at actuals</strong> for this order. Charged at confirmation based on actual road freight from the Hyderabad branch. ' +
- 'Transport becomes <strong style="color:#047857">FREE</strong> when (a) order value is &#8805; <strong>&#8377;15 Lakh</strong> AND (b) the delivery site is within <strong>1000 km</strong> by road from the Hyderabad branch.') +
- '</div>' +
- '</div>' +
-
- // === Amount in words ===
- (pending ? '<p>Items marked price pending are not included in the priced subtotal.</p>' :
- (!hasWeosWindow(cart) ? '<div class="pdf-amount-words"><strong>Amount in words:</strong> ' + numToIndianWords(grandMid) + ' (inclusive of GST · indicative).</div>' : '')) +
-
- '</section>' +
-
- '<section class="pdf-block pdf-block--legal">' +
-
- // === Terms + Bank ===
- '<div class="pdf-grid-2">' +
- '<div class="pdf-card">' +
- '<h3>Terms &amp; Conditions</h3>' +
- '<ol class="pdf-terms-list">' +
- '<li>This is a <strong>budgetary estimate</strong> from calculator inputs. After <strong>site visit</strong>, <strong>final site approval</strong> is taken on site by our technical team; only then is a binding quotation issued.</li>' +
- '<li><strong>Calculator sizes:</strong> If the customer places the order using sizes entered in this calculator, supply will be for those exact sizes only. If actual site openings differ from calculator inputs, WoodenMax is <strong>not responsible</strong> for resizing, rework, or extra cost.</li>' +
- '<li>Prices are valid for <strong>7 days</strong> from the date above (valid till ' + escapeHtml(validTill) + ') and are subject to revision based on actual aluminium &amp; glass market rates at order time.</li>' +
- '<li><strong>GST @ 18% is always extra</strong> on the basic value. All quoted prices in this document are pre-tax unless explicitly marked "incl. GST".</li>' +
- '<li><strong>Transportation policy:</strong> Delivery is <strong>FREE</strong> when both conditions are met &mdash; (a) total order value &#8805; <strong>&#8377;15 Lakh</strong> (basic, pre-tax), AND (b) the delivery site is within <strong>1,000 km by road</strong> from our Hyderabad branch. For orders below either threshold, road freight is charged at actuals at the time of confirmation.</li>' +
- '<li>Payment terms: <strong>50% advance</strong> with order confirmation, <strong>40%</strong> before dispatch from factory, <strong>10%</strong> on installation completion.</li>' +
- '<li>Standard lead time is <strong>3&ndash;4 weeks</strong> from final measurement &amp; advance receipt; expedited delivery available on request.</li>' +
- '<li>Installation, hardware (handles, locks, rollers), EPDM gaskets and silicone sealant are included unless otherwise noted.</li>' +
- '<li>Civil work (chipping, plastering, painting around the opening), high-rise scaffolding, electrical points and motorisation power supply are <strong>not included</strong>.</li>' +
- '<li>Warranty: <strong>10 years</strong> on aluminium profile against manufacturing defects, <strong>5 years</strong> on hardware, <strong>2 years</strong> on rubber gaskets. Glass breakage in transit or post-installation is not covered.</li>' +
- '<li>Jurisdiction: All disputes are subject to <strong>Hyderabad jurisdiction</strong> only.</li>' +
- '</ol>' +
- '</div>' +
- '<div class="pdf-card">' +
- '<h3>Payment Details</h3>' +
- '<div class="pdf-bank-row"><span class="k">Account Name</span><span class="v">WoodenMax Architectural Elements</span></div>' +
- '<div class="pdf-bank-row"><span class="k">Bank</span><span class="v">HDFC Bank</span></div>' +
- '<div class="pdf-bank-row"><span class="k">Account No.</span><span class="v">50200092938110</span></div>' +
- '<div class="pdf-bank-row"><span class="k">IFSC</span><span class="v">HDFC0001996</span></div>' +
- '<div class="pdf-bank-row"><span class="k">Branch</span><span class="v">Nampally, Hyderabad</span></div>' +
- '<div class="pdf-bank-row"><span class="k">UPI</span><span class="v">' + escapeHtml(COMPANY_UPI_ID) + '</span></div>' +
- '<div class="pdf-bank-row"><span class="k">GSTIN</span><span class="v">36ARWPA9740L1Z3</span></div>' +
- '<div class="pdf-bank-row"><span class="k">PAN</span><span class="v">ARWPA9740L</span></div>' +
- '<h3 style="margin-top:8pt">Contact Sales</h3>' +
- '<div class="pdf-bank-row"><span class="k">Phone</span><span class="v">+91 78953 28080</span></div>' +
- '<div class="pdf-bank-row"><span class="k">Email</span><span class="v">info@woodenmax.com</span></div>' +
- '<div class="pdf-bank-row"><span class="k">Web</span><span class="v">woodenmax.in</span></div>' +
- '</div>' +
- '</div>' +
-
- '</section>' +
-
- '<section class="pdf-block pdf-block--closing">' +
-
- // === Signatures ===
- '<div class="pdf-signatures">' +
- '<div class="pdf-sign-box">' +
- '<strong>Customer Acceptance</strong>' +
- 'Signature, Name &amp; Date' +
- '</div>' +
- '<div class="pdf-sign-box" style="text-align:right">' +
- '<strong>For WoodenMax Architectural Elements</strong>' +
- 'Authorised Signatory' +
- '</div>' +
- '</div>' +
-
- // === EEAT trust strip ===
- '<div class="pdf-eeat">' +
- '<div class="pdf-eeat-title">Why WoodenMax — Manufacturer, Not a Reseller</div>' +
- '<div class="pdf-eeat-grid">' +
- '<div class="pdf-eeat-item"><strong>Own Factory</strong><span>In-house CNC fabrication &amp; powder coating in Hyderabad — full control on quality &amp; lead time.</span></div>' +
- '<div class="pdf-eeat-item"><strong>10+ Years · 1,000+ Projects</strong><span>Operating since 2014 from Hyderabad — currently 10–12 live projects across India, managed in-house with our family + partner crews.</span></div>' +
- '<div class="pdf-eeat-item"><strong>Premium Systems</strong><span>Genuine 1.5–2.0 mm profiles, 5–13.52 mm DGU/lami glass, German hardware &amp; EPDM seals.</span></div>' +
- '<div class="pdf-eeat-item"><strong>Warranty &amp; Service</strong><span>10-yr profile, 5-yr hardware, 2-yr gasket warranty with pan-India service network.</span></div>' +
- '</div>' +
- // Real-human accountability line — printed on every quote so
- // the lead knows there is a named owner standing behind the
- // numbers above. The avatar is the same Founder-Naseem.webp
- // used across the website (SEO + EEAT consistency).
- '<div class="pdf-eeat-founder">' +
- '<img class="pdf-eeat-founder-photo" src="' + escapeHtml(founderImg) + '" alt="Naseem Ahmad — Founder of WoodenMax" width="46" height="46">' +
- '<div class="pdf-eeat-founder-text">' +
- '<strong>Personally backed by Naseem Ahmad</strong>' +
- '<span>Founder &amp; Managing Partner · WoodenMax Architectural Elements · Hyderabad · 2014</span>' +
- '<em>Friday calls 4–6 PM IST · info@woodenmax.com · +91 78953 28080</em>' +
- '</div>' +
- '</div>' +
- '</div>' +
-
- // === Foot ===
- '<div class="pdf-foot">' +
- '<div class="left">' +
- '<img class="pdf-foot-logo" src="' + escapeHtml(logoImg) + '" alt="WoodenMax" width="100" height="32">' +
- '<strong>WoodenMax Architectural Elements</strong><br>5-6-411/413, Aaghapura,<br>Nampally, Hyderabad 500001</div>' +
- '<div class="center">Thank you for choosing WoodenMax · Quote ' + quoteNum + '</div>' +
- '<div class="right">+91 78953 28080<br>info@woodenmax.com<br>www.woodenmax.in</div>' +
- '</div>' +
-
- '</section>' +
-
- '</div>';
+ function downloadProjectQuote (lead, items, submit) {
+ if (!items.length) {
+ if (submit) submit.classList.remove('is-loading');
+ showToast('warn', '<strong>Estimate is empty.</strong> Save calculator configurations first, then download PDF.');
+ return;
+ }
+ var now = new Date();
+ var indiaDate = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'2-digit',year:'numeric'})
+ .format(now).split('/').reverse().join('');
+ var randomId = Array.from(window.crypto.getRandomValues(new Uint8Array(5)), function (b) {
+ return b.toString(16).padStart(2, '0');
+ }).join('').toUpperCase();
+ var total = cartGrandTotal(items).exact;
+ var request = {
+ customer: lead,
+ number: 'WMX/' + indiaDate + '/' + randomId,
+ date: now,
+ lines: items.map(function (it) {
+ var details = it.details && it.details.length ? it.details
+   : (it.specs || []).map(function (spec) { return {label:'',value:spec}; });
+ return {
+ name: displayProductName(it), category: it.category, area: it.area,
+ qty: cartItemQtyLabel(it), details: details,
+ amount: itemExactAmount(it),
+ pending: !!(it.weosWindow && it.weosWindow.basis === 'pending'),
+ drawing: it.weosWindow && it.weosWindow.drawing
+ };
+ })
+ };
+ if (submit) submit.disabled = true;
+ loadQuotePdfAssets().then(function () {
+ return window.AlluKraftQuotePdf.create(request, window.PDFLib);
+ }).then(function (result) {
+ closeForm();
+ closeSheet();
+ openQuoteDownload(result);
+ try {
+ if (typeof window.trackEstimatePdfDownload === 'function') window.trackEstimatePdfDownload(items.length, total);
+ else if (typeof gtag === 'function') gtag('event', 'estimate_pdf_download',{
+ event_category:'Project Estimate',estimate_item_count:items.length,total_amount:total,value:Math.round(total || 0)
+ });
+ } catch (eTrack) { /* optional */ }
+ // Keep the historical lead notification independent of the customer's PDF.
+ sendLeadEmail(lead, items, 'export-pdf').then(function (result) {
+ if (!result || (!result.ok && result.reason !== 'pending')) {
+ showToast('warn', 'Your PDF is ready. The email notification could not be sent.');
+ }
+ }).catch(function () {
+ showToast('warn', 'Your PDF is ready. The email notification could not be sent.');
+ });
+ }).catch(function () {
+ showToast('warn', 'Could not create the PDF. Your estimate is unchanged; please try again.');
+ }).finally(function () {
+ if (submit) {
+ submit.disabled = false;
+ submit.classList.remove('is-loading');
+ }
+ });
  }
 
  function pdfAssetUrl (relPath) {
@@ -3737,38 +3604,6 @@
 
  iframe.onload = function () { waitForCss(runPrint); };
  setTimeout(function () { waitForCss(runPrint); }, 50);
- }
-
- function printQuotePdf () {
- var stage = document.getElementById('calcPrintStage');
- var cart = readCart();
- var total = cartGrandTotal(cart).exact;
- try {
- if (typeof window.trackEstimatePdfDownload === 'function') {
- window.trackEstimatePdfDownload(cart.length, total);
- } else if (typeof gtag === 'function') {
- gtag('event', 'estimate_pdf_download', {
- event_category: 'Project Estimate',
- estimate_item_count: cart.length,
- total_amount: total,
- value: Math.round(total || 0),
- non_interaction: false
- });
- }
- } catch (ePdf) { /* optional */ }
- if (!stage || !stage.innerHTML.trim()) {
- window.print();
- return;
- }
- printHtmlInIframe({
- title: 'WoodenMax Budget Quotation',
- containerId: 'calcPrintStage',
- containerClass: 'calc-print-stage',
- innerHtml: stage.innerHTML,
- trackKind: 'quote_pdf',
- itemCount: cart.length,
- totalInr: total
- });
  }
 
  function jsPathPrefix () {
@@ -3994,28 +3829,15 @@
  return;
  }
 
- var emailPromise = sendLeadEmail(lead, items, intent);
-
- emailPromise.then(function (result) {
- if (submit) submit.classList.remove('is-loading');
- closeForm();
-
  if (intent === 'export-pdf') {
- closeSheet();
- if (!items.length) {
- showToast('warn', '<strong>Estimate is empty.</strong> Save calculator configurations first, then download PDF again.');
+ downloadProjectQuote(lead, items, submit);
  return;
  }
- buildPrintStage(lead, items);
- showToast(
- 'info',
- 'Opening print dialog — choose <strong>Save as PDF</strong> / <strong>Microsoft Print to PDF</strong>. ' +
- 'On phone: Share → Print → PDF.'
- );
- setTimeout(function () { printQuotePdf(); }, 400);
- } else {
+
+ sendLeadEmail(lead, items, intent).then(function (result) {
+ if (submit) submit.classList.remove('is-loading');
+ closeForm();
  showExactPriceInline(lead);
- }
 
  if (result && result.ok) {
  showToast(
@@ -4242,7 +4064,7 @@
  '<div class="calc-form-row calc-form-row-full"><label>Site address <small>(optional)</small></label>' +
  '<input type="text" name="address" placeholder="Flat / street / landmark for delivery" autocomplete="street-address">' +
  '</div>' +
- '<div class="calc-form-row"><label>Email <small>(optional)</small></label><input type="email" name="email" placeholder="To receive the PDF copy" autocomplete="email"></div>' +
+ '<div class="calc-form-row"><label>Email <small>(optional)</small></label><input type="email" name="email" placeholder="Your email for quote follow-up" autocomplete="email"></div>' +
  '<div class="calc-form-row calc-form-row-full"><label>I am a <em>*</em></label>' +
  '<select name="role" required>' +
  '<option value="">Select\u2026</option>' +

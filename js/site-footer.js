@@ -516,7 +516,7 @@
       if (needUx) {
         // quote-store owns the estimate state; the UX layer reads it on init.
         ensureQuoteStore(function () {
-          loadScript('/js/calculator-mobile-ux.js?v=20261211-estimate-email', function () {
+          loadScript('/js/calculator-mobile-ux.js?v=20261211-allukraft-quote', function () {
             window.__wmQuoteCartAssetsLoading = false;
           });
         });
