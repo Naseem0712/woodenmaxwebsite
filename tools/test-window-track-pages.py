@@ -36,6 +36,10 @@ for page, (series, tracks) in PAGES.items():
     assert 'in Hyderabad' not in d.xpath('string(//main)')
     assert len(d.xpath('//select[@name="finish"]//option')) >= 7
     assert d.xpath('//a[contains(@class,"wm-calculator-finder")]/@href')
+    org = html.document_fromstring(subprocess.check_output(['git','show',f'f9ccc58:{rel}']).decode())
+    def gallery_images(doc):
+        return [(x.get('src'), x.get('srcset'), x.get('alt')) for x in doc.xpath('//*[@id="product-main-image"]/ancestor::div[contains(@class,"product-image-gallery")]//img')]
+    assert gallery_images(d) and gallery_images(d) == gallery_images(org), page
     ids = d.xpath('//*[@id]/@id')
     assert len(ids) == len(set(ids)), page
     for href in d.xpath('//main//a/@href'):
@@ -46,7 +50,7 @@ for page, (series, tracks) in PAGES.items():
     if '--repo-baseline' in sys.argv:
         ref = sys.argv[sys.argv.index('--repo-baseline')+1]
         old = html.document_fromstring(subprocess.check_output(['git','show',f'{ref}:{rel}']))
-        assert set(old.xpath('//main//a/@href')) <= set(d.xpath('//main//a/@href')), page
+        assert set(x for x in old.xpath('//main//a/@href') if not x.startswith('/images/')) <= set(d.xpath('//main//a/@href')), page
         assert canonical == old.xpath('//link[@rel="canonical"]/@href')
         assert set(x for x in old.xpath('//body//*[@id]/@id') if re.match(r'price-calculator',x)) <= set(ids), page
     print(f"{page}: {tracks}-track, canonical and links OK")

@@ -54,3 +54,12 @@
 .wm-track-estimate li{display:flex;align-items:start;gap:.45rem;justify-content:space-between;padding:.55rem 0;border-bottom:1px solid #d7dee7}
 .wm-track-estimate li button{padding:.3rem .5rem;border:1px solid #94a3b8;border-radius:4px;background:#fff;color:#142133;cursor:pointer}
 .wm-track-estimate [hidden],.wm-package-amount [hidden]{display:none!important}
+/* Keep the original hero photo and thumbnail strip. The configurator is independent. */
+.wm-track-original-gallery{align-items:start}
+.wm-track-original-gallery .product-image-gallery{min-width:0}
+.wm-track-original-gallery .product-image-gallery .product-main-image{max-height:none;object-fit:contain;background:transparent}
+.wm-track-original-gallery .thumbnail-item img{border-radius:0}
+@media(min-width:1024px){
+  .wm-track-original-gallery > .product-image-gallery{grid-row:1;grid-column:1;margin:0;max-width:540px!important}
+  .wm-track-original-gallery > div:first-child{grid-row:1;grid-column:2}
+}
