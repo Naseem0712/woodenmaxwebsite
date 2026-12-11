@@ -377,3 +377,124 @@ a.wmf-contact-item:hover { color: #3f362c; }
 /* Make sure the fixed "Verified by WoodenMax" strip doesn't sit on top of the footer's last line */
 .wm-footer ~ .wm-verified-strip,
 .wm-footer + .wm-verified-strip { z-index: 95; }
+
+/* Shared WoodenMax Warm Ivory surfaces. Use the same glass and ink treatment
+   for navigation, primary actions, window tools and the floating estimate. */
+:root {
+  --wm-ui-ink: #1c1817;
+  --wm-ui-muted: #635b50;
+  --wm-ui-paper: #f3f0e9;
+  --wm-ui-stone: #c4c1bc;
+  --wm-ui-edge: #a39278;
+  --wm-ui-glass: rgba(250,248,243,.82);
+  --wm-ui-glass-hover: rgba(240,236,227,.94);
+}
+body :is(.wm-navbar,.wm-drawer,.wm-nav-skel) {
+  background: var(--wm-ui-glass) !important;
+  color: var(--wm-ui-ink) !important;
+  border-color: var(--wm-ui-stone) !important;
+  box-shadow: 0 2px 12px rgba(28,24,23,.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+body .wm-drawer { background: rgba(243,240,233,.97) !important; }
+body :is(.wm-navbar .wm-logo-text,.wm-navbar .cat-item,.wm-navbar .wm-utility .nav-link,
+  .wm-navbar .wm-utility .nav-link-secondary,.wm-navbar .wm-cat-arrow,.wm-drawer .wm-drawer-link,
+  .wm-drawer .wm-drawer-hub-toggle,.wm-drawer .wm-drawer-title,.wm-drawer .wm-drawer-call) {
+  color: var(--wm-ui-ink) !important;
+}
+body :is(.wm-drawer .wm-drawer-kicker,.wm-drawer .wm-drawer-chevron,.wm-drawer .wm-drawer-heading) {
+  color: var(--wm-ui-muted) !important;
+}
+body :is(.wm-drawer .wm-drawer-hub,.wm-drawer .wm-drawer-head,.wm-drawer .wm-drawer-hub-panel) {
+  border-color: var(--wm-ui-stone);
+}
+body :is(.wm-navbar .cat-item.active,.wm-navbar .cat-item:hover,.wm-navbar .wm-utility a:hover,
+  .wm-drawer .wm-drawer-link.is-active,.wm-drawer .wm-drawer-link:hover) {
+  background: #e9e4da !important;
+  color: var(--wm-ui-ink) !important;
+  box-shadow: none;
+}
+body :is(.wmf-cta,.wm-cta,.wm-drawer-cta,.wm-drawer-call,.wm-burger,.wm-drawer-close,
+  .wm-navbar .wm-cat-arrow,.wm-track-actions > a,.wm-track-actions > button,
+  .wm-calculator-finder,.cluster-cta-primary,.cluster-cta-secondary,
+  .wm-warm-home .btn-primary,.wm-warm-home .btn-outline,#contactSubmitBtn) {
+  background: var(--wm-ui-glass) !important;
+  color: var(--wm-ui-ink) !important;
+  border: 1px solid var(--wm-ui-edge) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+body :is(.wmf-cta,.wm-cta,.wm-drawer-cta,.wm-drawer-call,.wm-track-actions > a,
+  .wm-track-actions > button,.wm-calculator-finder,#contactSubmitBtn) {
+  min-height: 44px;
+  min-width: 0;
+  box-sizing: border-box;
+  font-weight: 700;
+}
+body .wm-track-actions > :is(a,button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .57rem .8rem;
+  font-family: Arial,Helvetica,sans-serif;
+  font-size: .9rem;
+  line-height: 1.35;
+  text-align: center;
+}
+body :is(.wmf-cta,.wm-cta,.wm-drawer-cta,.wm-drawer-call,.wm-track-actions > :is(a,button),
+  .wm-calculator-finder,.cluster-cta-primary,.cluster-cta-secondary,#contactSubmitBtn):hover:not(:disabled,[aria-disabled="true"]) {
+  background: var(--wm-ui-glass-hover) !important;
+  transform: none;
+}
+body :is(.wmf-cta,.wm-cta,.wm-drawer-cta,.wm-burger,.wm-drawer-close,.wm-track-actions > :is(a,button),
+  #contactSubmitBtn,#wmGlobalQuoteCart):focus-visible {
+  outline: 2px solid var(--wm-ui-ink) !important;
+  outline-offset: 2px;
+}
+body :is(.wm-track-actions > button,#contactSubmitBtn):disabled { color: var(--wm-ui-muted) !important; }
+body #wmGlobalQuoteCart {
+  background: var(--wm-ui-glass) !important;
+  color: var(--wm-ui-ink) !important;
+  border: 1px solid var(--wm-ui-edge) !important;
+  box-shadow: 0 4px 12px rgba(28,24,23,.12) !important;
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+body #wmGlobalQuoteCart :is(.wm-quote-cart-total,.wm-quote-cart-fab-main,.wm-global-quote-cart-label,.wm-global-quote-cart-count) {
+  color: var(--wm-ui-ink) !important;
+}
+body #wmGlobalQuoteCart .wm-quote-cart-total {
+  background: transparent; border-color: var(--wm-ui-stone); max-width: none;
+}
+body #wmGlobalQuoteCart .wm-global-quote-cart-count {
+  background: #e9e4da !important; box-shadow: 0 0 0 1px var(--wm-ui-edge) !important;
+}
+body .wm-verified-strip {
+  background: var(--wm-ui-paper) !important;
+  color: var(--wm-ui-muted) !important;
+  box-shadow: 0 -1px 0 var(--wm-ui-stone) !important;
+}
+body .wm-verified-strip .wm-verified-pill,
+body .wm-verified-strip .wm-verified-pill strong { color: var(--wm-ui-muted) !important; }
+body.wm-track-page { background: var(--wm-ui-paper) !important; }
+body .wm-track-page :is(.wm-track-table th,.wm-track-table td),
+body.wm-track-page :is(.wm-track-table th,.wm-track-table td) {
+  color: var(--wm-ui-ink) !important;
+  border-color: var(--wm-ui-stone);
+}
+body.wm-track-page .wm-track-table :is(thead th,tbody tr:nth-child(even) > *) {
+  background: #ece8df !important;
+}
+@media (max-width: 680px) {
+  body.has-wm-navbar.wm-track-page .wm-track-shell { padding-top: 1.25rem; }
+  body.wm-track-page .wm-track-shell > .wm-track-hero { padding: 1rem; }
+  body.wm-track-page .wm-track-table table { min-width: 0; width: 100%; table-layout: fixed; }
+  body.wm-track-page .wm-track-table :is(th,td) { overflow-wrap: anywhere; white-space: normal; }
+  body .wm-track-actions > :is(a,button) { flex: 1 1 8.5rem; }
+  body .wmf-cta { padding: .55rem .7rem; }
+}
+body .wm-track-shell a:not(.wm-track-primary) { color: var(--wm-ui-muted); }
