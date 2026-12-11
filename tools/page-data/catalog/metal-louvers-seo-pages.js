@@ -43,7 +43,7 @@ function p(cfg) {
  out.specsTable = cfg.specsTable || LOUVER_SPECS_TABLE;
  out.bodySections.unshift({
  heading: 'What is included in ₹/sqft',
- body: '<p>Typical supply includes profiles, brackets, powder coat, cutting, packing and installation labour. MS sub-frame, scaffolding or difficult access may be quoted separately after site visit.</p>',
+ body: '<p>Typical supply includes profiles, brackets, powder coat, cutting, packing and installation labour. MS sub-frame, scaffolding or difficult access may be quoted separately after site assessment.</p>',
  subsections: [
  { h3: 'Profile & finish', body: '<p>Blade size, gap and finish are locked on the signed drawing. Wooden texture, matt black and plain colours use UV-stable polyester or PVDF systems.</p>' },
  { h3: 'Site measurement', body: '<p>Site measurement in <strong>Hyderabad, Delhi NCR & Jaipur</strong> for projects above minimum area. Other cities — video survey or architect drawing accepted.</p>' },
@@ -116,7 +116,7 @@ const pages = [
  skipDefaultBody: true,
  breadcrumbLabel: 'Louvers price hub',
  title: 'Aluminium Louver Price per Sqft India 2026 — Facade, Ventilation & Motorized | WoodenMax',
- description: 'Aluminium louver ₹450–1,450/sqft installed. Facade, ventilation, wooden finish, motorized & perforated panels. WoodenMax fabricates in Hyderabad — site visits in Delhi, Jaipur, Hyderabad.',
+ description: 'Aluminium louver ₹450–1,450/sqft installed. Facade, ventilation, wooden finish, motorized & perforated panels. WoodenMax fabricates in Hyderabad — site assessment in Delhi, Jaipur, Hyderabad.',
  h1: 'Aluminium Louvers — Price, Types & Installation | WoodenMax Fabricator',
  heroSub: 'Architectural aluminium louvers for building facades, ventilation panels and premium motorized systems. Transparent ₹/sqft rates from ₹450 to ₹1,450 per square foot — fabrication + install by WoodenMax.',
  image: 'building-exterior-aluminium-louver-cladding-india.webp',
@@ -159,7 +159,7 @@ const pages = [
  ],
  faqs: [
  { q: 'What is the aluminium louver price per sqft?', a: 'Standard fixed ventilation louvers start from <strong>₹450/sqft</strong> and premium motorized systems go up to <strong>₹1,450/sqft</strong> including fabrication and installation in metro cities.' },
- { q: 'Do you supply wooden finish aluminium louvers?', a: 'Yes — UV-stable wood-texture powder coat on 6063-T6 profiles, a termite-free alternative to timber rafters. See <a href="wooden-finish-aluminium-louvers.html">wooden finish page</a>.' },
+ { q: 'Do you supply wooden finish aluminium louvers?', a: 'Yes — UV-stable wood-texture powder coat on 6063-T6 profiles, a termite-resistant alternative to timber rafters. See <a href="wooden-finish-aluminium-louvers.html">wooden finish page</a>.' },
  { q: 'Which projects suit motorized louvers best?', a: 'Premium villas, corporate facades and sun-control where adjustable blades are required — <a href="motorized-louver-price-india.html">motorized price guide</a>.' },
  { q: 'How long does installation take?', a: '100–300 sqft facade: typically <strong>5–10 working days</strong> on site after profile delivery.' },
  ],
@@ -550,7 +550,7 @@ const pages = [
  },
  ],
  faqs: [
- { q: 'Do you offer site visits in Delhi NCR?', a: 'Yes — site visit for projects typically above <strong>120 sq.ft</strong> facade area in NCR.' },
+ { q: 'Do you offer site assessment in Delhi NCR?', a: 'Yes — site assessment for projects typically above <strong>120 sq.ft</strong> facade area in NCR.' },
  ],
  productSchema: { name: 'Aluminium Louver Delhi', lowPrice: 450, highPrice: 1450, unitCode: 'FTK' },
  }),
@@ -622,7 +622,7 @@ const pages = [
  },
  ],
  faqs: [
- { q: 'Do you offer site visits in Jaipur?', a: 'Site visit for qualifying facade area — confirm on WhatsApp with plot photos.' },
+ { q: 'Do you offer site assessment in Jaipur?', a: 'site assessment for qualifying facade area — confirm on WhatsApp with plot photos.' },
  ],
  productSchema: { name: 'Aluminium Louver Jaipur', lowPrice: 450, highPrice: 1450, unitCode: 'FTK' },
  }),
@@ -780,7 +780,7 @@ pages.forEach(function (pg) {
  { href: '/products/metal-louvers/aluminium-facade-louver-price', title: 'Facade louver', desc: '₹580–820/sqft' },
  { href: '/products/metal-louvers/fixed-vs-motorized-louver', title: 'Fixed vs motorized', desc: 'Compare' },
  { href: '/products/metal-louvers.html', title: 'Live BOQ calculators', desc: 'Product tools' },
- { href: '/contact?intent=louver-quote', title: 'Site visit', desc: 'Locked PDF quote' },
+ { href: '/contact?intent=louver-quote', title: 'site assessment', desc: 'Locked PDF quote' },
  ]).filter(function (l, i, arr) {
  var dup = arr.findIndex(function (x) { return x.href === l.href; }) !== i;
  var self = l.href.indexOf(pg.slug) !== -1 && l.href.indexOf('metal-louvers.html') === -1;

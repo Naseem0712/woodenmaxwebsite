@@ -29,7 +29,7 @@ module.exports.pageConfig = {
         head: ['Where', 'What we capture', 'Why'],
         rows: [
           ['<strong>Price calculators</strong>', 'Dimensions, configuration, derived price', 'Stored only in your browser\'s localStorage to remember your saved project estimate. Not transmitted to us until you submit a quote form.'],
-          ['<strong>Quote / contact form</strong>', 'Name, mobile, email, PIN code, project address (optional)', 'To call you back, schedule site visit, ship the PDF quote.'],
+          ['<strong>Quote / contact form</strong>', 'Name, mobile, email, PIN code, project address (optional)', 'To call you back, Request a project assessment, ship the PDF quote.'],
           ['<strong>WhatsApp inquiries</strong>', 'Phone number, message thread', 'To respond to your inquiry. We use Meta\'s WhatsApp Business API.'],
           ['<strong>Phone calls to/from us</strong>', 'Call recording (where mandated), call duration, agent notes', 'Training, quality, dispute resolution. Recordings deleted after 90 days.'],
           ['<strong>Site analytics</strong>', 'Pseudonymous device ID, page-view path, source channel', 'Improve product pages &amp; calculator UX. Tracked via Google Analytics 4 with IP anonymisation on.'],

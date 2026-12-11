@@ -34,7 +34,7 @@ const LOUVER_SPECS_TABLE = {
 
 const LOUVER_POLICY_FAQ = [
  { q: 'Does the rate include installation?', a: 'Yes — our typical ₹/sqft range includes <strong>fabrication, powder coat and site fixing</strong>. MS sub-frame may be quoted separately if the existing structure needs reinforcement.' },
- { q: 'What is the minimum order area?', a: 'Rates on these pages are indicative. Practical minimum is <strong>80–120 sq.ft</strong> facade area — smaller patch jobs receive a consolidated quote after a site visit.' },
+ { q: 'What is the minimum order area?', a: 'Rates on these pages are indicative. Practical minimum is <strong>80–120 sq.ft</strong> facade area — smaller patch jobs receive a consolidated quote after a site assessment.' },
  { q: 'What is the lead time?', a: 'Standard fixed louvers: <strong>12–18 working days</strong> fabrication after drawing sign-off. Motorized systems add 5–7 days.' },
  { q: 'Is GST included?', a: 'No. All rates are <strong>ex-GST</strong>. GST 18% is added on the invoice.' },
  { q: 'Which cities do you install in?', a: 'Primary teams: <strong>Hyderabad, Delhi NCR, Jaipur</strong>. Mumbai and Bengaluru are project-based. Pan-India dispatch available for bulk supply.' },

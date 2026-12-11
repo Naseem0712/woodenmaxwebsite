@@ -64,7 +64,7 @@ module.exports.pageConfig = {
       list: [
         '<strong>Week 1</strong>: Pre-application consultation with NDMC heritage architect',
         '<strong>Week 2</strong>: Submission of visual-continuity dossier (1948 photos + 2024 proposed elevation + material spec)',
-        '<strong>Week 4</strong>: Site visit by NDMC inspector, mock-up shown',
+        '<strong>Week 4</strong>: site assessment by NDMC inspector, mock-up shown',
         '<strong>Week 5</strong>: Conditional approval issued — three minor adjustments (handle finish, mullion sightline of arches)',
         '<strong>Week 6</strong>: Revised submission, approval granted',
         '<strong>Week 7</strong>: Letter of approval logged with the architect'
@@ -109,8 +109,8 @@ module.exports.pageConfig = {
       a: 'We can. For Delhi NDMC, Mumbai BMC heritage cell, Kolkata KMC, Chennai Heritage Conservation Committee — we have a consultant panel that does the documentation, charged at actuals.' },
     { q: 'My building is older than 1947 — can you maintain its character?',
       a: 'Yes. The challenge is usually matching the proportions, the muntin / Georgian-bar pattern, and the colour. We work from existing window photos + dimensions.' },
-    { q: 'Does free transport apply to a Delhi project from Hyderabad?',
-      a: 'Delhi is 1,280 km from our Hyderabad factory — beyond the 1,000 km free-transport zone — so freight is billed at actuals on the invoice and documented separately for full transparency. See our <a href="../policies/gst-transport-policy">GST &amp; transport policy</a>.' }
+    { q: 'Does included transport apply to a Delhi project from Hyderabad?',
+      a: 'Delhi is 1,280 km from our Hyderabad factory — beyond the 1,000 km included transport zone — so freight is billed at actuals on the invoice and documented separately for full transparency. See our <a href="../policies/gst-transport-policy">GST &amp; transport policy</a>.' }
   ],
   internalLinks: [
     { href: '/about/case-study-villa-hyderabad',         title: 'Hyderabad villa case',  desc: 'Modern premium villa' },

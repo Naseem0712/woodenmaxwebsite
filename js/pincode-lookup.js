@@ -124,7 +124,7 @@
       });
     }
 
-    // ---- Area / locality (free text + datalist) ----
+    // ---- Area / locality (manual text + datalist) ----
     if (areaEl) {
       areaEl.addEventListener('input', function () {
         areaEl.dataset.wmAuto = '';
@@ -228,7 +228,7 @@
     return { get: function () { return Object.assign({}, info); } };
   }
 
-  // ---- Single unified field: type city / area / pincode, pick or free-type ----
+  // ---- Single unified field: type city / area / pincode, pick or type manually ----
   var areaIndex = null;
   function buildAreaIndex(map) {
     if (areaIndex) return areaIndex;
@@ -322,7 +322,7 @@
     }
 
     el.addEventListener('input', function () {
-      // Free typing invalidates any previously resolved selection.
+      // Manual typing invalidates any previously resolved selection.
       info.pincode = ''; info.area = ''; info.district = ''; info.state = '';
       emit('type');
       var q = el.value;

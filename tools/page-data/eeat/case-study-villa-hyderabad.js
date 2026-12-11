@@ -62,7 +62,7 @@ module.exports.pageConfig = {
  table: {
  head: ['Day', 'Milestone'],
  rows: [
- ['Day 0', 'Site visit + design discussion'],
+ ['Day 0', 'site assessment + design discussion'],
  ['Day 4', 'Shop drawing v1 shared'],
  ['Day 7', 'Drawing freeze + token paid'],
  ['Day 8–30', 'Production at our Hyderabad factory'],
@@ -101,13 +101,13 @@ module.exports.pageConfig = {
  { q: 'Can I get a brochure of this project for my own home reference?',
  a: 'Yes — a 6-page case study PDF is available on request to <a href="mailto:info@woodenmax.com">info@woodenmax.com</a>. We share with NDA only because the owner\'s name and address are not public.' },
  { q: 'Can I visit a finished project before booking my own?',
- a: 'For premium projects we coordinate a reference-site visit with one of our recent customers in your city (subject to their consent). Send a request via the form below.' },
+ a: 'For premium projects we coordinate a reference-site assessment with one of our recent customers in your city (subject to their consent). Send a request via the form below.' },
  { q: 'How does pricing work for a project like this?',
- a: 'Per-system rates are published on our <a href="./calculators.html">calculators</a> — slim casement, lift-and-slide, structural glazing, pergola each have a live ₹/sq.ft calculator. We share an itemised quote within 5 working days of a site visit. GST 18% extra and transport are governed by our <a href="./policies/gst-transport-policy">GST &amp; transport policy</a>.' },
+ a: 'Per-system rates are published on our <a href="./calculators.html">calculators</a> — slim casement, lift-and-slide, structural glazing, pergola each have a live ₹/sq.ft calculator. We share an itemised quote within 5 working days of a site assessment. GST 18% extra and transport are governed by our <a href="./policies/gst-transport-policy">GST &amp; transport policy</a>.' },
  { q: 'How was the structural-glazing facade attached without a visible frame?',
  a: 'The DGU units are bonded to an aluminium sub-frame using Dow Corning DC-993 structural silicone, with a 4-side mechanical safety capture on the inside. The visible joint is a 12 mm weather silicone bead between adjacent units. Wind-load qualified at +2.0 kPa.' },
  { q: 'My villa is similar — can you do mine?',
- a: 'Yes, anywhere within our 14-city service network. <a href="./contact?intent=site-visit&amp;source=case-villa-hyd">Book a site visit</a> and we share a similar-scale quote within 5 working days.' }
+ a: 'Yes, anywhere within our 14-city service network. <a href="./contact?intent=site-visit&amp;source=case-villa-hyd">Request a project assessment</a> and we share a similar-scale quote within 5 working days.' }
  ],
  internalLinks: [
  { href: '/about/case-study-makobrew-jubilee-hills', title: 'Case study — Makobrew Cafe', desc: 'Jubilee Hills + Himayat Nagar (full BOQ)' },

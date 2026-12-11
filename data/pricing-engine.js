@@ -502,7 +502,7 @@
         product_page: productPageUrl(ctx.product),
       },
       last_updated: '2026-05',
-      note: 'Final price confirmed after site visit. Transport and GST extra where applicable.',
+      note: 'Final price confirmed after site assessment. Transport and GST extra where applicable.',
     };
   }
 

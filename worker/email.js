@@ -128,7 +128,7 @@ function adminBody (order, pdfReady) {
     'Quotation : ' + (order.quoteNo || '—') + (order.quoteVersion ? ' v' + order.quoteVersion : ''),
     'Payment ID: ' + (order.paymentId || '—'),
     'Razorpay  : ' + (order.razorpayOrderId || '—'),
-    'Type      : ' + (order.purpose === 'order_booking' ? 'Site visit booking advance' : 'Order payment'),
+    'Type      : ' + (order.purpose === 'order_booking' ? 'site assessment booking advance' : 'Order payment'),
     '',
     'CUSTOMER',
     '  Name   : ' + (c.name || '—'),
@@ -176,7 +176,7 @@ function customerBody (order, pdfReady) {
     'Balance due     : ' + fmtInr(order.balanceInr),
     '',
     isBooking
-      ? 'Your site visit slot is held. Our technical team will contact you within one working day to confirm the visit. This advance is adjusted against your final order value.'
+      ? 'Your site assessment slot is held. Our technical team will contact you within one working day to confirm the visit. This advance is adjusted against your final order value.'
       : 'Our production team will contact you within one working day to confirm final measurements.',
     '',
     pdfReady ? 'The complete order confirmation, with specifications and terms, is attached as a PDF.' : 'Your order details are above. The PDF is not yet available; our team will follow up.',

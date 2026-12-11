@@ -35,7 +35,7 @@ module.exports.pageConfig = {
         { icon: '1', title: 'Material receipt &amp; lot logging', body: 'Every aluminium billet enters with a mill test certificate. Alloy grade, temper, and lot number are logged before the billet enters the cutting bay.' },
         { icon: '2', title: 'Precision cutting',                  body: 'Twin-head Italian mitre saws cut to ±0.1 mm. Every cut is logged against the shop drawing for your opening — no shared inventory.' },
         { icon: '3', title: 'CNC machining',                      body: 'Drainage slots, lock pockets, drainage caps, weep holes — all routed on a 3-axis CNC. The profile leaves the bay ready for assembly.' },
-        { icon: '4', title: 'Powder coating',                     body: 'Qualicoat Class-2 booth — degrease, chrome-free passivation, electrostatic powder spray (PPG / Akzo Nobel), 12-min cure at 200&deg;C. Coat thickness verified at 60–80 microns on every shutter.' },
+        { icon: '4', title: 'Powder coating',                     body: 'Qualicoat Class-2 booth — degrease, without chromium passivation, electrostatic powder spray (PPG / Akzo Nobel), 12-min cure at 200&deg;C. Coat thickness verified at 60–80 microns on every shutter.' },
         { icon: '5', title: 'Glazing line',                       body: 'DGU units arrive sealed from Saint-Gobain / Asahi / Modi with their warranty papers. Our glazier fits them into the profile with EPDM-cushion gaskets — never raw silicone-on-glass.' },
         { icon: '6', title: 'Quality control',                    body: 'Each finished shutter is tested for: smooth operation (10 cycles), corner-joint integrity (4 mm gauge), water-bead test with a 50 mm Schauberger nozzle, and final visual.' },
         { icon: '7', title: 'Pack &amp; dispatch',                body: 'Each opening is foam-wrapped, corner-protected, labelled by opening number, and crated by site. Crates leave with your name, project address and a barcode that ties back to the shop drawing.' }
@@ -82,7 +82,7 @@ module.exports.pageConfig = {
     { q: 'Why does single-facility, single-team matter?',
       a: 'Because every joint, gasket, coating decision is taken by the same engineers. There is no inter-vendor blame game when an issue arises — service requests land back at the same factory that built the unit.' },
     { q: 'Do you serve cities outside Hyderabad?',
-      a: 'Yes. All production happens in Hyderabad; finished crates ship by road to 14 cities. Free transport applies on orders &ge; ₹15 L within 1,000 km from Hyderabad — see <a href="../policies/gst-transport-policy">policy</a>.' },
+      a: 'Yes. All production happens in Hyderabad; finished crates ship by road to 14 cities. Included transport applies on orders &ge; ₹15 L within 1,000 km from Hyderabad — see <a href="../policies/gst-transport-policy">policy</a>.' },
     { q: 'Can I bring a structural engineer with me on the tour?',
       a: 'Of course. We routinely host architects and structural engineers. We will line up the relevant test data, system drawings and reference projects for your engineer to review.' },
     { q: 'Is there a video tour?',

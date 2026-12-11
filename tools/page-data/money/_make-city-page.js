@@ -39,10 +39,10 @@ function makeCityPage (citySlug, productKey) {
   const canonical = `${prod.hub}/${prod.productSlug}-price-${cityLower}`;
 
   const transportLine = city.freeTransport
-    ? `Free transport applies on orders &ge; &#8377;15 L (${city.distanceKm} km from Hyderabad &mdash; within 1,000 km radius).`
-    : `Transport is chargeable (${city.distanceKm} km from Hyderabad, beyond 1,000 km free zone) &mdash; quoted transparently per project.`;
+    ? `Included transport applies on orders &ge; &#8377;15 L (${city.distanceKm} km from Hyderabad &mdash; within 1,000 km radius).`
+    : `Transport is chargeable (${city.distanceKm} km from Hyderabad, beyond 1,000 km included-service area) &mdash; quoted transparently per project.`;
 
-  const transportNote = city.freeTransport ? 'Free transport on orders ≥ ₹15 L.' : 'Transparent transport pricing.';
+  const transportNote = city.freeTransport ? 'Included transport on orders ≥ ₹15 L.' : 'Transparent transport pricing.';
 
   const description = isGlass
     ? `Live glass elevation & facade price in ${city.name} from ₹${prod.priceLow}/sqft to ₹${prod.priceHigh}/sqft. Structural glazing, curtain wall, spider. Calculator, finishes, install timelines. ${transportNote}`
@@ -54,9 +54,9 @@ function makeCityPage (citySlug, productKey) {
 
   const bandBody = isGlass
     ? `<p>Across ${city.name}, our ${prod.title.toLowerCase()} pricing band runs <strong>₹${prod.priceLow}/sqft</strong> (entry tier, framed elevation / curtain wall) to <strong>₹${prod.priceHigh}/sqft</strong> (premium tier &mdash; spider glazing / unitized curtain wall with low-E DGU). The largest single bucket of ${city.name} projects sits around <strong>₹${prod.bestVariantPrice}/sqft</strong> for the ${prod.bestVariant}.</p>` +
-      `<p>A typical <strong>${prod.typicalProject}</strong> in ${city.name} closes at around <strong>₹${(prod.typicalProjectValue / 1000).toFixed(0)},000</strong> (basic value, before GST), with ${city.freeTransport ? 'transport free' : 'transport quoted separately'}.</p>`
+      `<p>A typical <strong>${prod.typicalProject}</strong> in ${city.name} closes at around <strong>₹${(prod.typicalProjectValue / 1000).toFixed(0)},000</strong> (basic value, before GST), with ${city.freeTransport ? 'transport at no charge' : 'transport quoted separately'}.</p>`
     : `<p>Across ${city.name}, our ${prod.title.toLowerCase()} pricing band runs <strong>₹${prod.priceLow}/sqft</strong> (entry tier, standard sliding, Indian hardware) to <strong>₹${prod.priceHigh}/sqft</strong> (premium tier &mdash; slim casement, German hardware, low-E DGU). The largest single bucket of ${city.name} projects sits around <strong>₹${prod.bestVariantPrice}/sqft</strong> for the ${prod.bestVariant}.</p>` +
-      `<p>A typical <strong>${prod.typicalProject}</strong> in ${city.name} closes at around <strong>₹${(prod.typicalProjectValue / 1000).toFixed(0)},000</strong> (basic value, before GST), with ${city.freeTransport ? 'transport free' : 'transport quoted separately'}.</p>`;
+      `<p>A typical <strong>${prod.typicalProject}</strong> in ${city.name} closes at around <strong>₹${(prod.typicalProjectValue / 1000).toFixed(0)},000</strong> (basic value, before GST), with ${city.freeTransport ? 'transport at no charge' : 'transport quoted separately'}.</p>`;
 
   const tierRows = isGlass ? geTierRows(prod) : alumTierRows(prod);
 
@@ -92,11 +92,11 @@ function makeCityPage (citySlug, productKey) {
   const cheapestFaq = isGlass
     ? {
         q: `What is the cheapest ${prod.title.toLowerCase()} I can get in ${city.name}?`,
-        a: `Entry-tier framed elevation / curtain wall starts at ₹${prod.priceLow}/sqft (basic). For a typical ${prod.typicalProject} at entry rates that's about ₹${fmtInr(prod.priceLow * (prod.typicalProjectSqft || 310))}. Add 18% GST. ${city.freeTransport ? 'Transport is free if your order qualifies (≥ ₹15 L).' : 'Transport quoted per actuals.'}`
+        a: `Entry-tier framed elevation / curtain wall starts at ₹${prod.priceLow}/sqft (basic). For a typical ${prod.typicalProject} at entry rates that's about ₹${fmtInr(prod.priceLow * (prod.typicalProjectSqft || 310))}. Add 18% GST. ${city.freeTransport ? 'Transport is at no charge if your order qualifies (≥ ₹15 L).' : 'Transport quoted per actuals.'}`
       }
     : {
         q: `What is the cheapest ${prod.title.toLowerCase()} I can get in ${city.name}?`,
-        a: `Entry-tier 2-track sliding with Indian hardware and single-glazed clear glass starts at ₹${prod.priceLow}/sqft (basic). For a typical 6-sqft bedroom window that's about ₹${prod.priceLow * 6}. Add 18% GST. ${city.freeTransport ? 'Transport is free if your order qualifies (≥ ₹15 L).' : 'Transport quoted per actuals.'}`
+        a: `Entry-tier 2-track sliding with Indian hardware and single-glazed clear glass starts at ₹${prod.priceLow}/sqft (basic). For a typical 6-sqft bedroom window that's about ₹${prod.priceLow * 6}. Add 18% GST. ${city.freeTransport ? 'Transport is at no charge if your order qualifies (≥ ₹15 L).' : 'Transport quoted per actuals.'}`
       };
 
   const timelineFaq = {
@@ -107,12 +107,12 @@ function makeCityPage (citySlug, productKey) {
   };
 
   const siteVisitCard = isGlass
-    ? { icon: '1', title: 'Site visit', body: `${city.name} site engineer visits within <strong>48 hours</strong>. Measures every facade bay, photographs context, drafts shop drawing.` }
-    : { icon: '1', title: 'Site visit', body: `${city.name} site engineer visits within <strong>48 hours</strong>. Measures every opening, photographs context, drafts shop drawing.` };
+    ? { icon: '1', title: 'site assessment', body: `${city.name} site engineer visits within <strong>48 hours</strong>. Measures every facade bay, photographs context, drafts shop drawing.` }
+    : { icon: '1', title: 'site assessment', body: `${city.name} site engineer visits within <strong>48 hours</strong>. Measures every opening, photographs context, drafts shop drawing.` };
 
   const heroCta = isGlass
     ? { href: prod.calcHref || '/glass-elevation-price-calculator', label: prod.calcLabel || 'Use glass elevation calculator' }
-    : { href: `././contact?intent=site-visit&amp;city=${cityLower}&amp;source=${slug}`, label: `Book ${city.name} site visit` };
+    : { href: `././contact?intent=site-visit&amp;city=${cityLower}&amp;source=${slug}`, label: `Book ${city.name} site assessment` };
 
   const factoryDesc = isGlass
     ? (prod.factoryLinkDesc || 'Where your facade systems are built')
@@ -148,7 +148,7 @@ function makeCityPage (citySlug, productKey) {
         `${prod.bestVariant} typical &mdash; <strong>₹${prod.bestVariantPrice}/sqft</strong>`,
         `${city.name} design wind <strong>${city.designWind}</strong> &mdash; system pre-qualified`,
         city.freeTransport
-          ? `<strong>Free transport</strong> on orders &ge; ₹15 L (${city.distanceKm} km, within radius)`
+          ? `<strong>Included transport</strong> on orders &ge; ₹15 L (${city.distanceKm} km, within radius)`
           : `Transparent transport pricing &mdash; ${city.distanceKm} km from factory`
       ],
       cta: heroCta
@@ -187,7 +187,7 @@ function makeCityPage (citySlug, productKey) {
           rows: [
             [gstBasicLabel, '<strong>₹ ' + fmtInr(gstBasic) + '</strong>'],
             ['GST @ 18%', '₹ ' + fmtInr(gstTax)],
-            ['Transportation', city.freeTransport ? '<strong>FREE</strong> (within 1,000 km, qualifying order value)' : '₹ ' + fmtInr(gstTransport) + ' (~₹6.5/km, escorted)'],
+            ['Transportation', city.freeTransport ? '<strong>at no charge</strong> (within 1,000 km, qualifying order value)' : '₹ ' + fmtInr(gstTransport) + ' (~₹6.5/km, escorted)'],
             ['<strong>Final invoice value</strong>', '<strong>₹ ' + fmtInr(gstFinal) + '</strong>']
           ]
         }
@@ -201,9 +201,9 @@ function makeCityPage (citySlug, productKey) {
         heading: `How ${city.name} customers go from inquiry to install`,
         cards: [
           siteVisitCard,
-          { icon: '2', title: 'Detailed PDF quote', body: `Within <strong>1.6 days</strong> of site visit, you receive the locked invoice-grade PDF with line-item pricing, GST, transport (free or not), warranty terms.` },
+          { icon: '2', title: 'Detailed PDF quote', body: `Within <strong>1.6 days</strong> of site assessment, you receive the locked invoice-grade PDF with line-item pricing, GST, transport (at no charge or not), warranty terms.` },
           { icon: '3', title: 'Token + production', body: `20% token &rarr; production at our Hyderabad factory <strong>18–25 working days</strong>. We share weekly photo updates.` },
-          { icon: '4', title: 'Install + handover', body: `Crate dispatched to ${city.name}, installed by trained crew over <strong>2–11 working days</strong> based on project size, snag-free handover.` }
+          { icon: '4', title: 'Install + handover', body: `Crate dispatched to ${city.name}, installed by trained crew over <strong>2–11 working days</strong> based on project size, quality-checked handover.` }
         ]
       }
     ],
@@ -213,17 +213,17 @@ function makeCityPage (citySlug, productKey) {
         a: `Basic ${prod.title.toLowerCase()} price is the same nationwide because manufacturing happens at our Hyderabad factory. ${city.name}-specific variations are only in (a) transport, (b) any spec upgrade like Class-2 Seaside coating for coastal exposure, (c) install logistics like crane charges for high-rises.` },
       timelineFaq,
       { q: `Do you have an office or showroom in ${city.name}?`,
-        a: `We have a sales + service operations hub in ${city.name}. No traditional showroom &mdash; instead we run a "factory-quality install at your address" model. The site visit + 3D digital walk-through replaces the showroom.` },
+        a: `We have a sales + service operations hub in ${city.name}. No traditional showroom &mdash; instead we run a "factory-quality install at your address" model. The site assessment + 3D digital walk-through replaces the showroom.` },
       { q: `Which ${city.name} localities have you installed in?`,
         a: `${city.landmarks.slice(0, 4).join(', ')} are our top-5 by volume. We serve all ${city.name} pincodes (${city.pinPattern}) and adjacent towns like ${city.nearbyTowns.slice(0, 2).join(', ')}.` },
       { q: `Can I see a ${city.name} reference project before booking?`,
-        a: `Yes &mdash; for orders &gt; ₹15 L we coordinate a reference-site visit with a recent ${city.name} customer (subject to their consent). Send your interest via the form above.` },
+        a: `Yes &mdash; for orders &gt; ₹15 L we coordinate a reference-site assessment with a recent ${city.name} customer (subject to their consent). Send your interest via the form above.` },
       { q: `What payment terms do you offer in ${city.name}?`,
-        a: `20% token to start production, 70% before dispatch, 10% on snag-free handover. We accept NEFT/RTGS, UPI (up to ₹2 L), all debit/credit cards, and EMI via NoBroker / Razorpay (3–24 months, 0–14% APR depending on bank).` }
+        a: `20% token to start production, 70% before dispatch, 10% on quality-checked handover. We accept NEFT/RTGS, UPI (up to ₹2 L), all debit/credit cards, and EMI via NoBroker / Razorpay (3–24 months, 0–14% APR depending on bank).` }
     ],
     internalLinks: [
       { href: prod.hub, title: `${prod.pluralTitle} hub`, desc: 'Browse all variants, finishes, sizes' },
-      { href: '/policies/gst-transport-policy', title: 'GST &amp; transport policy', desc: 'Free transport rules explained' },
+      { href: '/policies/gst-transport-policy', title: 'GST &amp; transport policy', desc: 'Included transport rules explained' },
       { href: '/policies/warranty-policy', title: 'Warranty policy', desc: '10-yr profile, 5-yr hardware' },
       { href: '/about/case-study-villa-hyderabad', title: 'Case study — Banjara villa', desc: 'A premium 5-BHK villa project' },
       { href: '/about/case-study-makobrew-jubilee-hills', title: 'Case study — Makobrew Cafe', desc: 'Jubilee Hills + Himayat Nagar' },

@@ -1,6 +1,6 @@
 // Shared city + product matrix data used by money-page configs.
 // Each city entry provides the climate, wind, salinity, sample pricing band,
-// landmark localities, distance from Hyderabad factory (for free-transport flag).
+// landmark localities, distance from Hyderabad factory (for included transport flag).
 // Product-specific smart picks live under designersStack (windows) vs facadeStack (GE).
 
 module.exports.cities = {
@@ -110,12 +110,12 @@ module.exports.cities = {
     nearbyTowns: ['Hanamkonda', 'Kazipet', 'Bhupalpally', 'Mahabubabad'],
     designersStack: [
       'Slim casement with thermal-break for 44 &deg;C summer afternoons',
-      'Same-day site visit available (factory just 145 km away)',
+      'Same-day site assessment available (factory just 145 km away)',
       'Standard powder coating sufficient — non-coastal'
     ],
     facadeStack: [
       'Structural glazing with thermal-break for 44 &deg;C summer heat-gain control',
-      'Same-day site visit available (factory just 145 km away)',
+      'Same-day site assessment available (factory just 145 km away)',
       'Standard powder coating sufficient — non-coastal'
     ]
   },

@@ -112,7 +112,7 @@ module.exports.pageConfig = {
     { q: 'Can you handle two outlets in parallel like Makobrew?',
       a: 'Yes — and frequently. At any given time we are running 10–12 live projects across India. Two outlets for the same client is a comfortable ask; we assign a single site-supervisor to coordinate across both and dedicate parallel partner crews.' },
     { q: 'How does pricing work for a project like this?',
-      a: 'Per-system rates are published on our <a href="../calculators.html">calculators</a> — aluminium windows, glass partitions, glass elevation, pergola, louvers etc. each have a live ₹/sq.ft calculator. We share an itemised quote within 5 working days of a site visit. GST 18% extra. Transport is free for orders &gt; ₹15 L within 1,000 km from Hyderabad, billed at actuals beyond — see our <a href="../policies/gst-transport-policy">policy</a>.' },
+      a: 'Per-system rates are published on our <a href="../calculators.html">calculators</a> — aluminium windows, glass partitions, glass elevation, pergola, louvers etc. each have a live ₹/sq.ft calculator. We share an itemised quote within 5 working days of a site assessment. GST 18% extra. Transport is at no charge for orders &gt; ₹15 L within 1,000 km from Hyderabad, billed at actuals beyond — see our <a href="../policies/gst-transport-policy">policy</a>.' },
     { q: 'Where are the custom chandeliers and wall-lights made?',
       a: 'At our Hyderabad factory. We have an in-house metalwork bay (brass, MS, SS) and a glass-shop for diffusers. Custom decorative lighting is a regular part of our hospitality &amp; villa projects.' },
     { q: 'Do you offer post-handover service for restaurants?',

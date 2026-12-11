@@ -65,7 +65,7 @@ module.exports.pageConfig = {
         '<ol class="cluster-list">' +
           '<li>Alkali degrease (60&deg;C, 8 min) — removes mill oil + cutting lube</li>' +
           '<li>Water rinse</li>' +
-          '<li>Chrome-free passivation (Bonderite NT-1) — 4 min</li>' +
+          '<li>Without chromium passivation (Bonderite NT-1) — 4 min</li>' +
           '<li>DI water rinse</li>' +
           '<li>Drying tunnel (105&deg;C, 12 min)</li>' +
         '</ol>' +

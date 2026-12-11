@@ -202,7 +202,7 @@
             '<div class="wm-drawer-heading">Site pages</div>' +
             siteHtml +
           '</div>' +
-          '<a class="wm-drawer-cta" href="' + url(BRAND_HREF_CONTACT) + '?intent=site-visit&amp;source=nav-mobile">Get free quote</a>' +
+          '<a class="wm-drawer-cta" href="' + url(BRAND_HREF_CONTACT) + '?intent=site-visit&amp;source=nav-mobile">Request a quote</a>' +
           '<a class="wm-drawer-call" href="tel:+917895328080">' + BRAND_PHONE + '</a>' +
         '</div>' +
       '</aside>'
@@ -243,7 +243,7 @@
 
           '<a class="wm-cta" href="' + url(BRAND_HREF_CONTACT) + '?intent=site-visit&amp;source=nav">' +
             '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>' +
-            ' Get free quote' +
+            ' Request a quote' +
           '</a>' +
 
           '<button type="button" class="wm-burger" id="wmBurger" aria-label="Open menu" aria-expanded="false" aria-controls="wmMobileDrawer">' +

@@ -4,7 +4,7 @@ module.exports.pageConfig = {
   out:  'policies/warranty-policy.html',
   canonical: '/policies/warranty-policy',
   title: 'WoodenMax Warranty Policy 2026 | 10-Year Profile, 5-Year Hardware, 2-Year Gasket',
-  description: 'Official WoodenMax warranty policy — 10 years on aluminium profile, 5 years on hardware, 2 years on EPDM gaskets, lifetime free technical support. Read scope, exclusions and claim process.',
+  description: 'Official WoodenMax warranty policy — 10 years on aluminium profile, 5 years on hardware, 2 years on EPDM gaskets, lifetime technical support. Read scope, exclusions and claim process.',
   ogImage: 'https://woodenmax.in/images/woodenmax-logo.webp',
   schemaType: 'Article',
   breadcrumb: [
@@ -19,7 +19,7 @@ module.exports.pageConfig = {
       '<strong>10 years</strong> on aluminium profile against manufacturing defects',
       '<strong>5 years</strong> on imported &amp; branded hardware (handles, rollers, locks, hinges)',
       '<strong>2 years</strong> on EPDM gaskets &amp; weather seals',
-      'Lifetime free technical telephonic support &amp; reorder of spares at cost'
+      'Lifetime technical telephonic support &amp; reorder of spares at cost'
     ]
   },
   sections: [
@@ -71,7 +71,7 @@ module.exports.pageConfig = {
         {
           icon: '3',
           title: 'Resolution',
-          body: 'If the issue is covered, repair or replacement is <strong>fully free</strong> — including all parts, labour, and round-trip travel of the engineer. We dispatch new parts within 5–10 working days of confirmation.'
+          body: 'If the issue is covered, repair or replacement is <strong>available at no charge</strong> — including all parts, labour, and round-trip travel of the engineer. We dispatch new parts within 5–10 working days of confirmation.'
         }
       ]
     },
@@ -81,7 +81,7 @@ module.exports.pageConfig = {
         '<p>Even after the warranty period ends, WoodenMax continues to support every installation:</p>' +
         '<ul class="cluster-list">' +
           '<li>Spare parts — handles, rollers, gaskets, mesh — at <strong>cost-plus-10%</strong> for the lifetime of the product</li>' +
-          '<li>Free phone &amp; WhatsApp consultation on minor service issues</li>' +
+          '<li>Project support by phone and WhatsApp on minor service issues</li>' +
           '<li>Paid service-engineer visits at fixed transparent rates (₹650 first half-hour, ₹350 each additional half-hour) + transport at actuals</li>' +
         '</ul>',
       callout: {
@@ -93,7 +93,7 @@ module.exports.pageConfig = {
     {
       heading: '6. Tie-in with our GST &amp; transport policy',
       body:
-        '<p>The warranty in this policy is for the <strong>basic product value</strong> — i.e. pre-GST. GST is charged separately on every original invoice as per India\'s GST rules. When a warranty replacement is shipped, no additional GST is charged on the replacement part. Transport for warranty replacement is <strong>always free within India</strong> — irrespective of order size — because the replacement is fulfilling our warranty obligation.</p>' +
+        '<p>The warranty in this policy is for the <strong>basic product value</strong> — i.e. pre-GST. GST is charged separately on every original invoice as per India\'s GST rules. When a warranty replacement is shipped, no additional GST is charged on the replacement part. Transport for warranty replacement is <strong>always at no charge within India</strong> — irrespective of order size — because the replacement is fulfilling our warranty obligation.</p>' +
         '<p>Read the full <a href="../policies/gst-transport-policy">GST &amp; Transportation policy</a> for how those charges apply on the original order.</p>'
     }
   ],

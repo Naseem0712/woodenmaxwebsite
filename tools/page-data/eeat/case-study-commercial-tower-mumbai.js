@@ -95,8 +95,8 @@ module.exports.pageConfig = {
       a: 'Both, on B2B projects. On this project we took full design-build responsibility including structural coordination with the developer\'s PEB consultant, sealant warranty (25 years via Dow Corning), and IGBC documentation.' },
     { q: 'What is the GST treatment for a project of this scale?',
       a: 'GST @ 18% is charged on the basic value. For B2B (registered) customers, the full GST is available as input-tax-credit, making the effective cost equal to basic value + transport. See our <a href="../policies/gst-transport-policy">GST policy</a>.' },
-    { q: 'Mumbai is &gt; 700 km from Hyderabad — does free transport apply?',
-      a: 'Yes — Mumbai is 711 km from our Hyderabad factory, within the 1,000 km radius, and the order value comfortably exceeds the ₹15 L threshold. Full transport was free.' },
+    { q: 'Mumbai is &gt; 700 km from Hyderabad — does included transport apply?',
+      a: 'Yes — Mumbai is 711 km from our Hyderabad factory, within the 1,000 km radius, and the order value comfortably exceeds the ₹15 L threshold. Full transport was at no charge.' },
     { q: 'Do you carry workmen\'s compensation insurance for high-rise erection?',
       a: 'Yes, plus a project-specific Public Liability + All-Risks construction policy taken at the start of every B2B project &gt; ₹50 L. Schedule shared with the developer at PO stage.' },
     { q: 'How do you handle service after handover?',
@@ -106,6 +106,6 @@ module.exports.pageConfig = {
     { href: '/about/case-study-villa-hyderabad',     title: 'Hyderabad villa case', desc: 'Residential premium project' },
     { href: '/about/case-study-luxury-bungalow-delhi', title: 'Delhi bungalow case', desc: 'Lutyens-zone heritage' },
     { href: '/products/glass-elevation',             title: 'Glass elevation hub',   desc: 'Commercial &amp; residential facade' },
-    { href: '/policies/gst-transport-policy',        title: 'GST &amp; transport',   desc: 'Why transport was free on this project' }
+    { href: '/policies/gst-transport-policy',        title: 'GST &amp; transport',   desc: 'Why transport was at no charge on this project' }
   ]
 };

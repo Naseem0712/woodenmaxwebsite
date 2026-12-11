@@ -1122,7 +1122,7 @@
             fab +
             '. ' +
             (pkg.specs || '') +
-            ' Balance after site visit and approval.',
+            ' Balance after site assessment and approval.',
           seller: { '@type': 'Organization', name: 'WoodenMax', url: 'https://woodenmax.in' }
         }
       };
@@ -1172,7 +1172,7 @@
         '</p>' +
         '<p class="wm-std-pkg-note">' + (quoteOnly
           ? 'Whole-window fabrication estimate before GST · Freight shown separately'
-          : 'Booking deposit charged online · Fabrication estimate before GST · Balance after site visit') + '</p>' +
+          : 'Booking deposit charged online · Fabrication estimate before GST · Balance after site assessment') + '</p>' +
         '<div class="wm-std-pkg-actions">' +
           '<button type="button" class="wm-std-pkg-btn wm-std-pkg-btn--quote" data-action="pkg-quote">Add to Quotations</button>' +
           (quoteOnly ? '' : '<button type="button" class="wm-std-pkg-btn wm-std-pkg-btn--buy" data-action="pkg-buy" data-booking-inr="1000">Book Now \u2014 \u20b91,000</button>') +

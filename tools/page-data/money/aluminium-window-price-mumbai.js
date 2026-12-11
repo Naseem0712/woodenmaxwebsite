@@ -13,7 +13,7 @@ const GST_TAX = 44712;
 const GST_FINAL = 293112;
 
 base.description =
-  `Aluminium window price in Mumbai from ₹${PRICE_LOW}/sqft to ₹${PRICE_HIGH}/sqft. Coastal Seaside coating, high-rise water-tightness and monsoon-ready specs. Free transport on orders ≥ ₹15 L.`;
+  `Aluminium window price in Mumbai from ₹${PRICE_LOW}/sqft to ₹${PRICE_HIGH}/sqft. Coastal Seaside coating, high-rise water-tightness and monsoon-ready specs. Included transport on orders ≥ ₹15 L.`;
 
 base.hero = Object.assign({}, base.hero, {
   sub:
@@ -22,7 +22,7 @@ base.hero = Object.assign({}, base.hero, {
     `Calculator-backed price &mdash; <strong>₹${PRICE_LOW}–₹${PRICE_HIGH}/sqft</strong> (same national band)`,
     `2-track sliding (mid-range) typical &mdash; <strong>₹${MID}/sqft</strong>`,
     `Coastal Seaside coating + high-rise water-tightness guidance`,
-    `<strong>Free transport</strong> on orders &ge; ₹15 L (711 km, within radius)`
+    `<strong>Included transport</strong> on orders &ge; ₹15 L (711 km, within radius)`
   ],
   cta: {
     href: '/aluminium-window-price-calculator',
@@ -42,7 +42,7 @@ base.sections = [
     heading: 'Aluminium Window price band in Mumbai',
     body:
       `<p>Canonical WoodenMax aluminium window pricing for Mumbai is <strong>₹${PRICE_LOW}/sqft</strong> (entry, standard sliding, Indian hardware) to <strong>₹${PRICE_HIGH}/sqft</strong> (premium slim casement / lift-and-slide, German hardware, low-E DGU). Mid-range 2-track sliding with DGU is commonly specified around <strong>₹${MID}/sqft</strong>.</p>` +
-      `<p>A typical <strong>3 BHK — 12 openings</strong> at mid-range specs closes around <strong>₹${(TYPICAL_BASIC / 1000).toFixed(0)},000</strong> basic (before GST). Coastal coating upgrades and crane/hoist access are quoted as line items after survey. Free transport applies on qualifying orders (≥ ₹15 L).</p>` +
+      `<p>A typical <strong>3 BHK — 12 openings</strong> at mid-range specs closes around <strong>₹${(TYPICAL_BASIC / 1000).toFixed(0)},000</strong> basic (before GST). Coastal coating upgrades and crane/hoist access are quoted as line items after survey. Included transport applies on qualifying orders (≥ ₹15 L).</p>` +
       `<p>Estimate openings in the <a href="/aluminium-window-price-calculator">aluminium window price calculator</a> or read the <a href="/products/aluminium-windows/aluminium-window-price-per-sqft">price per sqft</a> guide.</p>`,
     table: {
       head: ['Tier', 'Variant', 'Price band (₹/sqft)', 'Best use in Mumbai'],
@@ -84,7 +84,7 @@ base.sections = [
       '<strong>Building access</strong> — service lift size, loading bay rules and society permissions affect crate planning.',
       '<strong>Hoist / scaffold / crane</strong> — common on high-rises when leaves cannot move via lift; charged at actuals after survey (see <a href="/policies/installation-policy">installation policy</a>).',
       '<strong>Monsoon sequencing</strong> — windward elevations may need staged sealing and weather windows.',
-      '<strong>Timeline</strong> — typical <strong>28–35 calendar days</strong> from PO when transport is within the free-radius policy; high-rise access can extend on-site days.'
+      '<strong>Timeline</strong> — typical <strong>28–35 calendar days</strong> from PO when transport is within the included-service area policy; high-rise access can extend on-site days.'
     ]
   },
   {
@@ -93,21 +93,21 @@ base.sections = [
       '<strong>Climate</strong> — coastal, high humidity, very heavy monsoon.',
       '<strong>Wind</strong> — Moderate (Zone 3); design face-load about <strong>1.8 kPa (~155 km/h gust)</strong>.',
       '<strong>Salt exposure</strong> — Seaside coating on exposed elevations.',
-      '<strong>Transport</strong> — 711 km from Hyderabad; free transport on orders ≥ ₹15 L within the published 1,000 km policy.',
+      '<strong>Transport</strong> — 711 km from Hyderabad; included transport on orders ≥ ₹15 L within the published 1,000 km policy.',
       '<strong>Warranty / GST</strong> — see <a href="/policies/warranty-policy">warranty policy</a> and <a href="/policies/gst-transport-policy">GST &amp; transport</a>.'
     ]
   },
   {
     heading: 'GST, transport &amp; the final invoice',
     body:
-      `<p><strong>GST @ 18% is always extra</strong> on basic value. Free transport applies on orders &ge; &#8377;15 L (711 km from Hyderabad &mdash; within 1,000 km radius). Full rules: <a href="/policies/gst-transport-policy">GST &amp; Transport policy</a>.</p>` +
+      `<p><strong>GST @ 18% is always extra</strong> on basic value. Included transport applies on orders &ge; &#8377;15 L (711 km from Hyderabad &mdash; within 1,000 km radius). Full rules: <a href="/policies/gst-transport-policy">GST &amp; Transport policy</a>.</p>` +
       `<p>Example for a typical Mumbai 3 BHK — 12 openings at mid-range 2-track pricing (coating/hoist extras not included until surveyed):</p>`,
     table: {
       head: ['Line item', 'Value'],
       rows: [
         [`Basic (12 openings × ~18 sqft × ₹${MID})`, `<strong>₹ ${GST_BASIC.toLocaleString('en-IN')}</strong>`],
         ['GST @ 18%', `₹ ${GST_TAX.toLocaleString('en-IN')}`],
-        ['Transportation', '<strong>FREE</strong> (within 1,000 km, qualifying order value)'],
+        ['Transportation', '<strong>at no charge</strong> (within 1,000 km, qualifying order value)'],
         ['<strong>Final invoice value</strong>', `<strong>₹ ${GST_FINAL.toLocaleString('en-IN')}</strong>`]
       ]
     }
@@ -125,16 +125,16 @@ base.sections = [
   {
     heading: 'How Mumbai customers go from inquiry to install',
     cards: [
-      { icon: '1', title: 'Site visit', body: 'Measure openings, note sea/rail exposure and access constraints, draft shop drawing. Start with the calculator for a size-led estimate if drawings already exist.' },
+      { icon: '1', title: 'site assessment', body: 'Measure openings, note sea/rail exposure and access constraints, draft shop drawing. Start with the calculator for a size-led estimate if drawings already exist.' },
       { icon: '2', title: 'Detailed PDF quote', body: 'Invoice-grade PDF with line items, GST, transport eligibility, coating notes and any access equipment — typically within <strong>2 working days</strong> of survey.' },
       { icon: '3', title: 'Token + production', body: '20% token &rarr; production at our Hyderabad factory <strong>18–25 working days</strong>.' },
-      { icon: '4', title: 'Install + handover', body: 'Dispatch to Mumbai; install over <strong>2–11 working days</strong> (longer if hoist windows apply), then snag-free handover.' }
+      { icon: '4', title: 'Install + handover', body: 'Dispatch to Mumbai; install over <strong>2–11 working days</strong> (longer if hoist windows apply), then quality-checked handover.' }
     ]
   },
   {
     heading: 'Price calculator CTA',
     body:
-      `<p>Use the national <a href="/aluminium-window-price-calculator"><strong>aluminium window price calculator</strong></a>, then request a Mumbai site visit for Seaside / water-tightness confirmation. Related: <a href="/products/aluminium-windows/aluminium-window-price-per-sqft">₹/sqft guide</a> · <a href="/blog/soundproof-windows-hyderabad">acoustic guide</a> · <a href="/policies/warranty-policy">warranty</a> · <a href="/policies/gst-transport-policy">GST &amp; transport</a>.</p>`
+      `<p>Use the national <a href="/aluminium-window-price-calculator"><strong>aluminium window price calculator</strong></a>, then request a Mumbai site assessment for Seaside / water-tightness confirmation. Related: <a href="/products/aluminium-windows/aluminium-window-price-per-sqft">₹/sqft guide</a> · <a href="/blog/soundproof-windows-hyderabad">acoustic guide</a> · <a href="/policies/warranty-policy">warranty</a> · <a href="/policies/gst-transport-policy">GST &amp; transport</a>.</p>`
   }
 ];
 
@@ -164,8 +164,8 @@ base.faqs = [
     a: 'Because manufacturing is at the Hyderabad factory — basic aluminium window ₹/sqft is national. Mumbai deltas are Seaside coating where needed, acoustic glass, transport eligibility and install logistics (access/hoist), not a parallel city price list.'
   },
   {
-    q: 'How do GST and free transport work for Mumbai?',
-    a: 'GST @ 18% is always extra on basic value. Mumbai is 711 km from Hyderabad — within the 1,000 km free-transport radius on qualifying orders (≥ ₹15 L). Details: <a href="/policies/gst-transport-policy">GST &amp; transport policy</a>. Payment on confirmed orders: 20% token, 70% before dispatch, 10% on snag-free handover.'
+    q: 'How do GST and included transport work for Mumbai?',
+    a: 'GST @ 18% is always extra on basic value. Mumbai is 711 km from Hyderabad — within the 1,000 km included transport radius on qualifying orders (≥ ₹15 L). Details: <a href="/policies/gst-transport-policy">GST &amp; transport policy</a>. Payment on confirmed orders: 20% token, 70% before dispatch, 10% on quality-checked handover.'
   }
 ];
 
@@ -176,7 +176,7 @@ base.internalLinks = [
   { href: '/city/mumbai', title: 'Mumbai city hub', desc: 'Local products & coverage' },
   { href: '/products/glass-elevation/glass-elevation-price-mumbai', title: 'Glass elevation price — Mumbai', desc: 'Facade pricing in the same city' },
   { href: '/policies/warranty-policy', title: 'Warranty policy', desc: '10-yr profile, 5-yr hardware' },
-  { href: '/policies/gst-transport-policy', title: 'GST & transport policy', desc: 'Free transport rules' },
+  { href: '/policies/gst-transport-policy', title: 'GST & transport policy', desc: 'Included transport rules' },
   { href: '/policies/installation-policy', title: 'Installation policy', desc: 'Access & equipment notes' },
   { href: '/products/aluminium-windows', title: 'Aluminium Windows hub', desc: 'All variants & finishes' }
 ];

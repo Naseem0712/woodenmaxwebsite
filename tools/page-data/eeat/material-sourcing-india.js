@@ -65,7 +65,7 @@ module.exports.pageConfig = {
         '<strong>PPG Envirocron</strong> — pure-polyester, super-durable, Qualicoat Class 2 / 2 Seaside',
         '<strong>Akzo Nobel Interpon D2525 / D3000</strong> — pure-polyester architectural-grade',
         '<strong>Jotun Powder Coatings</strong> — used for project-specific colour matching',
-        'All powders are <strong>chrome-free</strong> and <strong>RoHS compliant</strong>'
+        'All powders are <strong>without chromium</strong> and <strong>RoHS compliant</strong>'
       ]
     },
     {

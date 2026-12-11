@@ -734,7 +734,7 @@
       "href": "/about/case-study-makobrew-jubilee-hills"
     },
     {
-      "label": "Contact / site visit",
+      "label": "Contact / site assessment",
       "href": "/contact"
     },
     {

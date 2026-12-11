@@ -124,7 +124,7 @@ module.exports.pageConfig = {
       list: [
         '<strong>3 inside sales</strong> handling inbound calls, calculator-converted leads, WhatsApp inquiries',
         '<strong>3 account managers</strong> handling B2B (architects, builders, project managers)',
-        '<strong>1 design consultant</strong> for premium residential projects — site visit + facade visualisation',
+        '<strong>1 design consultant</strong> for premium residential projects — site assessment + facade visualisation',
         '<strong>1 customer success</strong> owning order-to-install handoff, snag closure, and post-install NPS'
       ]
     },
@@ -141,7 +141,7 @@ module.exports.pageConfig = {
   ],
   faqs: [
     { q: 'Can I meet the engineer designing my project?',
-      a: 'Yes. For projects &gt; ₹5 L, the assigned design engineer accompanies the site visit. For B2B/architect projects, we set up a 30-min design-kickoff call after the first site visit.' },
+      a: 'Yes. For projects &gt; ₹5 L, the assigned design engineer accompanies the site assessment. For B2B/architect projects, we set up a 30-min design-kickoff call after the first site assessment.' },
     { q: 'Who do I escalate to if my project is going wrong?',
       a: 'First — your account manager. If unresolved in 48 hours — write to <a href="mailto:info@woodenmax.com">info@woodenmax.com</a> with subject "Escalation — &lt;Quote No&gt;". The founder personally reads every escalation within 24 hours.' },
     { q: 'Are your installation crews on payroll?',

@@ -64,7 +64,7 @@ module.exports.pageConfig = {
         '<p>The Qualicoat label requires the licence-holder to:</p>' +
         '<ul class="cluster-list">' +
           '<li>Use only approved powder suppliers (PPG, Akzo Nobel, Jotun)</li>' +
-          '<li>Maintain the 5-stage pre-treatment with chrome-free passivation</li>' +
+          '<li>Maintain the 5-stage pre-treatment with without chromium passivation</li>' +
           '<li>Coat thickness 60–100 microns (we run 60–80 for architectural aesthetic)</li>' +
           '<li>Pass <strong>quarterly third-party audits</strong> with cross-cut, impact, cupping, and salt-spray tests</li>' +
         '</ul>'

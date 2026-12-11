@@ -129,7 +129,7 @@
       amountPaise: BOOKING_PAISE,
       label: 'Book order — Pay ₹1,000',
       description: mixed
-        ? 'Mixed estimate booking — ₹1,000 slot (balance after site visit & approval)'
+        ? 'Mixed estimate booking — ₹1,000 slot (balance after site assessment & approval)'
         : (allMirror
           ? 'Mirror booking — ₹1,000 returnable before production'
           : 'Order confirmation — ₹1,000 booking (returnable before production starts)'),

@@ -404,7 +404,7 @@ export function buildOrderDocumentHtml (order, env) {
       <h2>Project / Site Address</h2>
       ${locationRowsHtml(customer)}
       <div class="r"><span class="k">Items:</span> <span class="v">${items.length} configuration${items.length === 1 ? '' : 's'}</span></div>
-      <div class="r"><span class="k">Status:</span> <span class="v">${isBooking ? 'Site visit slot booked' : 'Order confirmed'}</span></div>
+      <div class="r"><span class="k">Status:</span> <span class="v">${isBooking ? 'site assessment slot booked' : 'Order confirmed'}</span></div>
       <div class="r"><span class="k">Lead time:</span> <span class="v">3&ndash;4 weeks from final measurement</span></div>
     </div>
   </div>
@@ -429,7 +429,7 @@ export function buildOrderDocumentHtml (order, env) {
     <table class="tot">
       <tr><td>Subtotal (basic value)</td><td class="value">${fmtInr(totals.subtotal_inr)}</td></tr>
       <tr><td>GST @ 18% <span style="color:#B45309">(always extra)</span></td><td class="value">${fmtInr(totals.gst_inr)}</td></tr>
-      <tr><td>Transportation</td><td class="value">${freeTransport ? '<span style="color:#047857">FREE *</span>' : 'At actuals'}</td></tr>
+      <tr><td>Transportation</td><td class="value">${freeTransport ? '<span style="color:#047857">at no charge *</span>' : 'At actuals'}</td></tr>
       <tr class="grand"><td>Grand Total (incl. GST)</td><td class="value">${fmtInr(totals.total_inr)}</td></tr>
       <tr class="paid"><td>${isBooking ? 'Booking advance paid' : 'Amount paid'}</td><td class="value">- ${fmtInr(paid)}</td></tr>
       <tr class="bal"><td><strong>Balance due</strong></td><td class="value">${fmtInr(balance)}</td></tr>
@@ -441,9 +441,9 @@ export function buildOrderDocumentHtml (order, env) {
   <div class="notice">
     <p><strong>Payment status:</strong> ${fmtInr(paid)} received on ${escapeHtml(fmtDate(order.createdAt))} via Razorpay${order.paymentId ? ' (ref ' + escapeHtml(order.paymentId) + ')' : ''}. Balance of ${fmtInr(balance)} is payable as per the schedule in the terms below.</p>
     <p><strong>GST:</strong> 18% is always extra on the basic value. <strong>Transportation:</strong> ${freeTransport
-      ? 'FREE for this order (value above &#8377;15 Lakh), provided the site is within 1,000 km by road from the Hyderabad branch.'
-      : 'charged at actuals from the Hyderabad branch; free above &#8377;15 Lakh within 1,000 km by road.'}</p>
-    ${isBooking ? '<p><strong>Site visit booking:</strong> this &#8377;1,000 advance holds your slot and is adjusted against the final order value. Refundable before production starts.</p>' : ''}
+      ? 'at no charge for this order (value above &#8377;15 Lakh), provided the site is within 1,000 km by road from the Hyderabad branch.'
+      : 'charged at actuals from the Hyderabad branch; at no charge above &#8377;15 Lakh within 1,000 km by road.'}</p>
+    ${isBooking ? '<p><strong>site assessment booking:</strong> this &#8377;1,000 advance holds your slot and is adjusted against the final order value. Refundable before production starts.</p>' : ''}
   </div>
 
   <div class="grid2">
@@ -454,7 +454,7 @@ export function buildOrderDocumentHtml (order, env) {
         <li>Final measurements are confirmed on site by our technical team before production begins.</li>
         <li><strong>GST @ 18% is always extra</strong> on the basic value; all prices above are pre-tax unless marked otherwise.</li>
         <li>Payment terms: <strong>50% advance</strong> with order confirmation, <strong>40%</strong> before dispatch, <strong>10%</strong> on installation completion. Any advance already paid is adjusted.</li>
-        <li>Transportation is <strong>FREE</strong> only when order value &#8805; &#8377;15 Lakh (basic) and the site is within 1,000 km by road from Hyderabad; otherwise at actuals.</li>
+        <li>Transportation is <strong>at no charge</strong> only when order value &#8805; &#8377;15 Lakh (basic) and the site is within 1,000 km by road from Hyderabad; otherwise at actuals.</li>
         <li>Standard lead time is <strong>3&ndash;4 weeks</strong> from final measurement and advance receipt.</li>
         <li>Installation, hardware (handles, locks, rollers), EPDM gaskets and silicone sealant are included unless noted otherwise.</li>
         <li>Civil work, high-rise scaffolding, electrical points and motorisation power supply are <strong>not included</strong>.</li>

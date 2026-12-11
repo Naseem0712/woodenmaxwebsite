@@ -367,7 +367,7 @@ document.addEventListener('DOMContentLoaded', function () {
           }
         }
         var estimatedTotal = baseTotal + glazingTotal + coatingTotal + pillarTotal + motorTotal;
-        /* A package preset carries its clearance factor, which is not a free
+        /* A package preset carries its clearance factor, which is not an independent
            custom-size input. Keep its calculator total on the exact same
            canonical record as the card/Offer. Ordinary calculator changes
            clear this marker below and retain their existing estimate logic. */

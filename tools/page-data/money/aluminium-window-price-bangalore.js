@@ -13,7 +13,7 @@ const GST_TAX = 44712;
 const GST_FINAL = 293112;
 
 base.description =
-  `Aluminium window price in Bengaluru from ₹${PRICE_LOW}/sqft to ₹${PRICE_HIGH}/sqft. Compare 2-track, 3-track, casement and acoustic DGU for apartments and villas. Free transport on orders ≥ ₹15 L.`;
+  `Aluminium window price in Bengaluru from ₹${PRICE_LOW}/sqft to ₹${PRICE_HIGH}/sqft. Compare 2-track, 3-track, casement and acoustic DGU for apartments and villas. Included transport on orders ≥ ₹15 L.`;
 
 base.hero = Object.assign({}, base.hero, {
   sub:
@@ -22,7 +22,7 @@ base.hero = Object.assign({}, base.hero, {
     `Calculator-backed price &mdash; <strong>₹${PRICE_LOW}–₹${PRICE_HIGH}/sqft</strong> (same national band)`,
     `2-track sliding (mid-range) typical &mdash; <strong>₹${MID}/sqft</strong>`,
     `Apartment vs villa guidance &mdash; Whitefield / Sarjapur / ORR noise context`,
-    `<strong>Free transport</strong> on orders &ge; ₹15 L (575 km, within radius)`
+    `<strong>Included transport</strong> on orders &ge; ₹15 L (575 km, within radius)`
   ],
   cta: {
     href: '/aluminium-window-price-calculator',
@@ -42,7 +42,7 @@ base.sections = [
     heading: 'Aluminium Window price band in Bengaluru',
     body:
       `<p>Canonical WoodenMax aluminium window pricing for Bengaluru is <strong>₹${PRICE_LOW}/sqft</strong> (entry, standard sliding, Indian hardware) to <strong>₹${PRICE_HIGH}/sqft</strong> (premium slim casement / lift-and-slide, German hardware, low-E DGU). Mid-range 2-track sliding with DGU is commonly specified around <strong>₹${MID}/sqft</strong>.</p>` +
-      `<p>A typical <strong>3 BHK — 12 openings</strong> at mid-range specs closes around <strong>₹${(TYPICAL_BASIC / 1000).toFixed(0)},000</strong> basic (before GST). Free transport applies on qualifying orders (≥ ₹15 L) within the 1,000 km radius.</p>` +
+      `<p>A typical <strong>3 BHK — 12 openings</strong> at mid-range specs closes around <strong>₹${(TYPICAL_BASIC / 1000).toFixed(0)},000</strong> basic (before GST). Included transport applies on qualifying orders (≥ ₹15 L) within the 1,000 km radius.</p>` +
       `<p>Run sizes in the <a href="/aluminium-window-price-calculator">aluminium window price calculator</a> or review <a href="/products/aluminium-windows/aluminium-window-price-per-sqft">price per sqft</a> for band context.</p>`,
     table: {
       head: ['Tier', 'Variant', 'Price band (₹/sqft)', 'Best use in Bengaluru'],
@@ -84,7 +84,7 @@ base.sections = [
     heading: 'Installation considerations in Bengaluru',
     list: [
       '<strong>Opening survey</strong> — confirm masonry rebate, sill condition and mesh preference before locking glass thickness.',
-      '<strong>Apartment access</strong> — stair / lift constraints affect crate size and install sequencing; flagged on the site visit.',
+      '<strong>Apartment access</strong> — stair / lift constraints affect crate size and install sequencing; flagged on the site assessment.',
       '<strong>Villa / deck spans</strong> — larger leaves may need two-person handling and stronger fixings; quote follows measured openings.',
       '<strong>Timeline</strong> — typical <strong>28–35 calendar days</strong> from PO (design freeze → Hyderabad production → transit → install).'
     ]
@@ -97,20 +97,20 @@ base.sections = [
       '<strong>Climate</strong> — temperate, moderate humidity, long rain window; standard Class 2 coating is enough.',
       '<strong>Wind</strong> — Low (Zone 2); design face-load about <strong>1.2 kPa (~115 km/h)</strong> on qualified systems.',
       '<strong>Noise context</strong> — ORR and airport-corridor homes often justify acoustic DGU on select openings only.',
-      '<strong>Transport</strong> — 575 km from Hyderabad; free transport on orders ≥ ₹15 L within the published 1,000 km policy.'
+      '<strong>Transport</strong> — 575 km from Hyderabad; included transport on orders ≥ ₹15 L within the published 1,000 km policy.'
     ]
   },
   {
     heading: 'GST, transport &amp; the final invoice',
     body:
-      `<p><strong>GST @ 18% is always extra</strong> on basic value. Free transport applies on orders &ge; &#8377;15 L (575 km from Hyderabad &mdash; within 1,000 km radius). Full rules: <a href="/policies/gst-transport-policy">GST &amp; Transport policy</a>.</p>` +
+      `<p><strong>GST @ 18% is always extra</strong> on basic value. Included transport applies on orders &ge; &#8377;15 L (575 km from Hyderabad &mdash; within 1,000 km radius). Full rules: <a href="/policies/gst-transport-policy">GST &amp; Transport policy</a>.</p>` +
       `<p>Example for a typical Bengaluru 3 BHK — 12 openings at mid-range 2-track pricing:</p>`,
     table: {
       head: ['Line item', 'Value'],
       rows: [
         [`Basic (12 openings × ~18 sqft × ₹${MID})`, `<strong>₹ ${GST_BASIC.toLocaleString('en-IN')}</strong>`],
         ['GST @ 18%', `₹ ${GST_TAX.toLocaleString('en-IN')}`],
-        ['Transportation', '<strong>FREE</strong> (within 1,000 km, qualifying order value)'],
+        ['Transportation', '<strong>at no charge</strong> (within 1,000 km, qualifying order value)'],
         ['<strong>Final invoice value</strong>', `<strong>₹ ${GST_FINAL.toLocaleString('en-IN')}</strong>`]
       ]
     }
@@ -128,16 +128,16 @@ base.sections = [
   {
     heading: 'How Bengaluru customers go from inquiry to install',
     cards: [
-      { icon: '1', title: 'Site visit', body: 'Measure openings, note noise/mesh context, draft shop drawing. Book via the contact form or start with the calculator for a size-led estimate.' },
+      { icon: '1', title: 'site assessment', body: 'Measure openings, note noise/mesh context, draft shop drawing. Book via the contact form or start with the calculator for a size-led estimate.' },
       { icon: '2', title: 'Detailed PDF quote', body: 'Invoice-grade PDF with line items, GST, transport eligibility and warranty terms — typically within <strong>2 working days</strong> of a completed survey.' },
       { icon: '3', title: 'Token + production', body: '20% token &rarr; production at our Hyderabad factory <strong>18–25 working days</strong>.' },
-      { icon: '4', title: 'Install + handover', body: 'Dispatch to Bengaluru; install over <strong>2–11 working days</strong> depending on opening count, then snag-free handover.' }
+      { icon: '4', title: 'Install + handover', body: 'Dispatch to Bengaluru; install over <strong>2–11 working days</strong> depending on opening count, then quality-checked handover.' }
     ]
   },
   {
     heading: 'Price calculator CTA',
     body:
-      `<p>Use the national <a href="/aluminium-window-price-calculator"><strong>aluminium window price calculator</strong></a> for opening-wise estimates, then request a Bengaluru site visit for a locked quote. Related: <a href="/products/aluminium-windows/aluminium-window-price-per-sqft">₹/sqft guide</a> · <a href="/products/aluminium-windows/3-track-sliding-window">3-track sliding</a> · <a href="/products/aluminium-windows/aluminium-casement-window-price">casement</a> · <a href="/blog/soundproof-windows-hyderabad">acoustic / soundproof guide</a>.</p>`
+      `<p>Use the national <a href="/aluminium-window-price-calculator"><strong>aluminium window price calculator</strong></a> for opening-wise estimates, then request a Bengaluru site assessment for a locked quote. Related: <a href="/products/aluminium-windows/aluminium-window-price-per-sqft">₹/sqft guide</a> · <a href="/products/aluminium-windows/3-track-sliding-window">3-track sliding</a> · <a href="/products/aluminium-windows/aluminium-casement-window-price">casement</a> · <a href="/blog/soundproof-windows-hyderabad">acoustic / soundproof guide</a>.</p>`
   }
 ];
 
@@ -168,7 +168,7 @@ base.faqs = [
   },
   {
     q: 'How do I get a locked Bengaluru quote?',
-    a: 'Start with the <a href="/aluminium-window-price-calculator">calculator</a>, then book a site visit via <a href="/contact?intent=site-visit&city=bangalore&source=aluminium-window-price-bangalore">contact</a>. Payment terms on confirmed orders: 20% token, 70% before dispatch, 10% on snag-free handover.'
+    a: 'Start with the <a href="/aluminium-window-price-calculator">calculator</a>, then request a project assessment via <a href="/contact?intent=site-visit&city=bangalore&source=aluminium-window-price-bangalore">contact</a>. Payment terms on confirmed orders: 20% token, 70% before dispatch, 10% on quality-checked handover.'
   }
 ];
 
@@ -180,7 +180,7 @@ base.internalLinks = [
   { href: '/blog/soundproof-windows-hyderabad', title: 'Soundproof / acoustic guide', desc: 'DGU & noise-reduction options' },
   { href: '/city/bangalore', title: 'Bengaluru city hub', desc: 'Local products & coverage' },
   { href: '/products/glass-elevation/glass-elevation-price-bangalore', title: 'Glass elevation price — Bengaluru', desc: 'Facade pricing in the same city' },
-  { href: '/policies/gst-transport-policy', title: 'GST & transport policy', desc: 'Free transport rules' },
+  { href: '/policies/gst-transport-policy', title: 'GST & transport policy', desc: 'Included transport rules' },
   { href: '/policies/warranty-policy', title: 'Warranty policy', desc: '10-yr profile, 5-yr hardware' },
   { href: '/products/aluminium-windows', title: 'Aluminium Windows hub', desc: 'All variants & finishes' }
 ];

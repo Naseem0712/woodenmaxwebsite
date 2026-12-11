@@ -128,7 +128,7 @@
     name:    'WoodenMax',
     legal:   'WoodenMax Architectural Elements',
     logo:    '/images/woodenmax-logo.webp',
-    tagline: 'Premium architectural aluminium — manufactured in our own 28,000 sq ft Hyderabad facility. Site visits, transparent pricing, 10-year warranty.',
+    tagline: 'Premium architectural aluminium — manufactured in our own 28,000 sq ft Hyderabad facility. Site assessment, transparent pricing, 10-year warranty.',
     phone:       '+91 78953 28080',
     phoneDigits: '917895328080',
     email:       'info@woodenmax.com',
@@ -322,7 +322,7 @@
           '</li>' +
         '</ul>' +
         '<a class="wmf-cta" href="' + url('/contact') + '?intent=site-visit&amp;source=footer">' +
-          'Book site visit' +
+          'Request a project assessment' +
           '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
         '</a>' +
       '</div>'
@@ -516,7 +516,7 @@
       if (needUx) {
         // quote-store owns the estimate state; the UX layer reads it on init.
         ensureQuoteStore(function () {
-          loadScript('/js/calculator-mobile-ux.js?v=20261211-window-catalogue', function () {
+          loadScript('/js/calculator-mobile-ux.js?v=20261211-copy', function () {
             window.__wmQuoteCartAssetsLoading = false;
           });
         });

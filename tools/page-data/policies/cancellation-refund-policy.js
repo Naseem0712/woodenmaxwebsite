@@ -4,7 +4,7 @@ module.exports.pageConfig = {
  out: 'policies/cancellation-refund-policy.html',
  canonical: '/policies/cancellation-refund-policy',
  title: 'WoodenMax Cancellation & Refund Policy 2026 | Order, Site-Visit, Production Stage',
- description: 'Transparent cancellation and refund policy for WoodenMax orders — covers site visits, signed quotes, advance, production-in-progress, dispatched and installed stages, with timelines for refund.',
+ description: 'Transparent cancellation and refund policy for WoodenMax orders — covers site assessment, signed quotes, advance, production-in-progress, dispatched and installed stages, with timelines for refund.',
  ogImage: 'https://woodenmax.in/images/woodenmax-logo.webp',
  schemaType: 'Article',
  breadcrumb: [
@@ -16,7 +16,7 @@ module.exports.pageConfig = {
  hero: {
  sub: 'Custom-fabricated aluminium has different cancellation rules than e-commerce. This page tells you exactly what you can cancel, when, and how much comes back.',
  points: [
- '<strong>Free</strong> to cancel before signing the final quote — no questions',
+ '<strong>At no charge</strong> to cancel before signing the final quote — no questions',
  '<strong>10% retention</strong> if cancelled after token, before production starts',
  'Cancellation <strong>locked</strong> once we cut the first profile (fully customised goods)',
  'Refunds processed within <strong>7 working days</strong> to source account'
@@ -28,8 +28,8 @@ module.exports.pageConfig = {
  table: {
  head: ['Stage', 'Can you cancel?', 'Refund / charge'],
  rows: [
- ['<strong>Before site visit</strong>', '✓ Yes, anytime', 'No cost. Site visit is free.'],
- ['After site visit but before signing the quote', '✓ Yes', 'No cost.'],
+ ['<strong>Before site assessment</strong>', '✓ Yes, anytime', 'No cost. We confirm any on-site assessment after reviewing your project.'],
+ ['After site assessment but before signing the quote', '✓ Yes', 'No cost.'],
  ['After signing the quote but before paying the token', '✓ Yes', 'No cost.'],
  ['After token (typically 20%) paid, before production starts', '✓ Yes', '<strong>10% of order value</strong> retained as design + drawing fee; balance refunded.'],
  ['Production started — profile is being cut / coated', '✗ No', 'Full advance retained because goods are bespoke. Re-purposing is impossible (your size + colour).'],
@@ -91,7 +91,7 @@ module.exports.pageConfig = {
  { q: 'Can you give the refund in cash?',
  a: 'No. All refunds are by bank transfer back to the original payment source. This is required by RBI and GST regulations.' },
  { q: 'I want to change colour of my windows after token but before production. Charge?',
- a: 'If the change is requested within 48 hours of token payment, free. After 48 hours but before profile is cut, ₹ 1,200 per opening as a re-spec fee. After cutting, the cost of new profile.' }
+ a: 'If the change is requested within 48 hours of token payment, at no charge. After 48 hours but before profile is cut, ₹ 1,200 per opening as a re-spec fee. After cutting, the cost of new profile.' }
  ],
  internalLinks: [
  { href: '/policies/warranty-policy', title: 'Warranty policy', desc: '10-yr profile, 5-yr hardware' },

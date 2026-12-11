@@ -4,7 +4,7 @@ module.exports.pageConfig = {
   out:  'policies/installation-policy.html',
   canonical: '/policies/installation-policy',
   title: 'WoodenMax Installation Policy 2026 | Scope, Site-Readiness, Handover',
-  description: 'Complete installation policy for every WoodenMax order — what we install, what site readiness we need from you, dust-free protocol, civil-work scope, snag-free handover and 2-year workmanship warranty.',
+  description: 'Complete installation policy for every WoodenMax order — what we install, what site readiness we need from you, dust-controlled protocol, civil-work scope, quality-checked handover and 2-year workmanship warranty.',
   ogImage: 'https://woodenmax.in/images/woodenmax-logo.webp',
   schemaType: 'Article',
   breadcrumb: [
@@ -14,7 +14,7 @@ module.exports.pageConfig = {
   ],
   h1: 'Installation Policy — your install-day playbook',
   hero: {
-    sub: 'This is the contract between you, your site, and our installation crew. Read once and your install will be smooth, clean and snag-free.',
+    sub: 'This is the contract between you, your site, and our installation crew. Read once and your install will be smooth, clean and quality-checked.',
     points: [
       'Trained <strong>in-house crews</strong> — no outsourcing of installation in our 6 base cities',
       '<strong>Dust-sheeting + vacuum cleanup</strong> as standard, on every project',
@@ -58,7 +58,7 @@ module.exports.pageConfig = {
       cards: [
         { icon: 'A', title: 'Civil openings ready', body: 'Opening size matches the shop-drawing (signed at order). Inside of opening plastered. Sill levelled.' },
         { icon: 'B', title: 'Power &amp; water',   body: '15 A point near each opening for our cordless tools + a tap for cleanup. Single-phase 230 V.' },
-        { icon: 'C', title: 'Clear access',         body: 'A 6-foot clear path from the lift / staircase to each opening, free of furniture, tiles and tools.' },
+        { icon: 'C', title: 'Clear access',         body: 'A 6-foot clear path from the lift / staircase to each opening, clear of furniture, tiles and tools.' },
         { icon: 'D', title: 'Lift / hoist clearance', body: 'Our largest packed crate is 3.1 m long × 0.9 m wide. Confirm lift dimensions or arrange a hoist for high floors.' },
         { icon: 'E', title: 'Site supervisor',       body: 'A single point of contact at site — your contractor, your relative, or yourself — empowered to approve minor field decisions.' },
         { icon: 'F', title: 'Storage space',         body: 'A 4×4 m secure space to store profiles &amp; glass overnight for multi-day installs.' }
@@ -87,14 +87,14 @@ module.exports.pageConfig = {
       body:
         '<p>At end of installation, the site supervisor walks every opening with the customer or representative. Anything that doesn\'t meet our quality criteria — or the customer\'s reasonable expectation — goes on a <strong>signed snag list</strong>.</p>' +
         '<p>Each snag has a target close date. Minor snags (handle re-alignment, gasket trim) close <strong>same day</strong>. Bigger snags (glass replacement, profile re-pack) close within <strong>7 working days</strong>. The handover form is signed only after every snag closes.</p>' +
-        '<p>Workmanship warranty of <strong>2 years</strong> applies from the snag-free handover date — see the <a href="../policies/warranty-policy">warranty policy</a> for scope.</p>'
+        '<p>Workmanship warranty of <strong>2 years</strong> applies from the quality-checked handover date — see the <a href="../policies/warranty-policy">warranty policy</a> for scope.</p>'
     },
     {
       heading: '7. Re-visit policy &amp; chargeable items',
       table: {
         head: ['Reason for re-visit', 'Cost'],
         rows: [
-          ['Anything covered in the 2-year workmanship warranty',     '<strong>Free</strong>'],
+          ['Anything covered in the 2-year workmanship warranty',     '<strong>At no charge</strong>'],
           ['Customer-requested re-positioning of finished window',    '₹ 1,500 per opening + transport at actuals'],
           ['Customer-requested colour / hardware swap post-install',  'Quoted per case'],
           ['Re-visit because civil work was not ready on first visit', '₹ 3,000 trip fee + per-day crew idle of ₹ 4,500 per technician']

@@ -122,7 +122,7 @@ const pages = [
  isHub: true,
  breadcrumbLabel: 'Mirror profiles hub',
  title: 'Aluminium Mirror Profiles Price India — LED, Touch & Motion Sensor | WoodenMax',
- description: 'LED mirror profile ₹720–1,850/ft, plain aluminium ₹450–820/ft, touch sensor from ₹8,500, motion sensor from ₹9,200 — WoodenMax fabricates & installs across Delhi, Jaipur, Hyderabad. Free estimate.',
+ description: 'LED mirror profile ₹720–1,850/ft, plain aluminium ₹450–820/ft, touch sensor from ₹8,500, motion sensor from ₹9,200 — WoodenMax fabricates & installs across Delhi, Jaipur, Hyderabad. estimate.',
  h1: 'Aluminium Mirror Profiles — LED, Backlit & Sensor Models | Fabricated by WoodenMax',
  heroSub: 'WoodenMax manufactures aluminium mirror profiles with optional LED, touch and motion sensors. Transparent ₹/ft rates from ₹450 to ₹1,850 per foot. Factory-fabricated, site-installed across India.',
  image: 'led-aluminium-mirror-profile-bathroom-price-india.webp',
@@ -261,7 +261,7 @@ const pages = [
  title: 'Luxury Custom Backlit Mirror — Motion & Touch Sensor | WoodenMax',
  description: 'Highly customised luxury mirror — dual glass shapes, beveling, backlight without profile. V120 ₹1,850/sqft. Motion ₹1,220/glass. Touch ₹850/pc.',
  h1: 'Luxury Custom Backlit Mirror — Dual Glass, Beveling & Sensors',
- heroSub: 'Profile-free luxury line: two separate glass shapes cut and bevelled, joined on a back support, then backlight added. Motion sensor standard; optional 5A touch sensor.',
+ heroSub: 'Frameless luxury line: two separate glass shapes cut and bevelled, joined on a back support, then backlight added. Motion sensor standard; optional 5A touch sensor.',
  image: 'motion-sensor-mirror-auto-on-bathroom.webp',
  imageAlt: 'Luxury custom backlit mirror motion sensor dual glass beveling | WoodenMax',
  calcMode: 'luxury-glass',
@@ -344,7 +344,7 @@ const pages = [
  ],
  }],
  faqs: [
- { q: 'What is the wooden coating?', a: '<strong>Wooden texture powder coat</strong> on aluminium profile — not real wood, maintenance-free finish.' },
+ { q: 'What is the wooden coating?', a: '<strong>Wooden texture powder coat</strong> on aluminium profile — not real wood, low-maintenance finish.' },
  { q: 'How much extra is V220?', a: '<strong>+₹' + MIRROR_RATES_JSON.calculators['wooden-round'].v220Extra + '/sq.ft</strong> over the V120 wooden coating rate (select in calculator).' },
  ],
  productSchema: { name: 'Wooden Round Wardrobe Mirror', lowPrice: 1350, highPrice: 1450, unitCode: 'FTK' },
@@ -647,7 +647,7 @@ pages.forEach(function (pg) {
  { href: '/products/shower-partitions', title: 'Shower partitions', desc: 'Pair with bath glass' },
  { href: '/products/aluminium-windows', title: 'Aluminium windows', desc: 'Match bath suite' },
  { href: '/products/metal-louvers', title: 'Metal louvers', desc: 'Facade & bath vents' },
- { href: '/contact?intent=mirror-quote', title: 'Formal quote', desc: 'Site visit' },
+ { href: '/contact?intent=mirror-quote', title: 'Formal quote', desc: 'site assessment' },
  ]).filter(function (l, i, arr) {
  var dup = arr.findIndex(function (x) { return x.href === l.href; }) !== i;
  var self = l.href.indexOf('/' + pg.slug) !== -1;

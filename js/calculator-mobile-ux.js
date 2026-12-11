@@ -51,7 +51,7 @@
  addMore: '+ Add configuration',
  toastSaved: 'Saved to your project estimate.',
  toastOpenEstimate: 'Tap <strong>View My Project Estimate</strong> → Download PDF or WhatsApp.',
- bookSlotLabel: 'Book a Site Visit Slot — ₹1,000 hold',
+ bookSlotLabel: 'Request a Project Assessment Slot — ₹1,000 hold',
  bookSlotNote: 'Optional when you are ready — not required for your PDF estimate. Refundable before production starts.'
  };
 
@@ -2095,7 +2095,7 @@
 
  return [
  { label: 'Day 0', value: '₹1,000 booking received — project slot reserved (mixed estimate: booking terms apply to entire order)' },
- { label: 'Day 1–3', value: 'Site visit scheduled · final measurements on site' },
+ { label: 'Day 1–3', value: 'site assessment scheduled · final measurements on site' },
  { label: 'Day 3–5', value: 'Final site approval · binding BOQ for all saved configurations' },
  { label: 'Day 5–7', value: '50% advance against approved BOQ · production starts' },
  { label: 'Week 3–4', value: 'Factory completion · 40% before dispatch' },
@@ -2114,15 +2114,15 @@
  { label: 'Quote validity', value: '7 days from payment / receipt date' },
  { label: 'GST @ 18%', value: 'Always extra on basic value unless explicitly marked incl. GST' },
  { label: 'Transportation', value: freeTransport
- ? 'FREE — order ≥ ₹15 L & site within 1,000 km road from Hyderabad'
- : 'Extra at actuals — becomes FREE when order ≥ ₹15 L & within 1,000 km of Hyderabad' },
+ ? 'at no charge — order ≥ ₹15 L & site within 1,000 km road from Hyderabad'
+ : 'Extra at actuals — is included when order ≥ ₹15 L & within 1,000 km of Hyderabad' },
  { label: 'Warranty', value: 'Mirror hardware 1 yr · profiles as per page policy · windows 10/5/2 yr where applicable' }
  ];
 
  if (mixed) {
  rows.unshift(
  { label: 'Mixed estimate rule', value: 'Only ₹1,000 booking online. Full BOQ, site approval & balance for ALL items (mirror + windows) together.' },
- { label: 'Site approval', value: 'Mandatory site visit & final approval before factory release for non-mirror items; mirror sizes from calculator noted in BOQ.' },
+ { label: 'Site approval', value: 'Mandatory site assessment & final approval before factory release for non-mirror items; mirror sizes from calculator noted in BOQ.' },
  { label: 'Payment terms (balance)', value: '50% advance on approved BOQ · 40% before dispatch · 10% on install completion' }
  );
  } else if (allMirror && isFullMirror) {
@@ -2135,7 +2135,7 @@
  rows.unshift(
  { label: 'Mirror booking', value: '₹1,000 reserves slot · balance + GST before production · or pay full order amount instead' },
  { label: 'Dispatch lead time', value: '10–15 days after balance received — made to your exact sizes, then pack & dispatch' },
- { label: 'Sizes binding', value: 'Supply as per calculator inputs unless site visit requested and sizes revised in writing' }
+ { label: 'Sizes binding', value: 'Supply as per calculator inputs unless site assessment requested and sizes revised in writing' }
  );
  } else {
  rows.unshift(
@@ -2543,20 +2543,20 @@
  '<span class="cart-policy-key">Transportation</span>' +
  '<span class="cart-policy-val ' + (freeTransport ? 'is-free' : 'is-extra') + '">' +
  (freeTransport
- ? '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>FREE (this order)'
+ ? '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>at no charge (this order)'
  : 'At actuals') +
  '</span>' +
  '</div>' +
  '<p class="cart-policy-note">' +
  (freeTransport
- ? 'Free delivery applies because your order is ≥ <strong>₹15 Lakh</strong>. Site must be within <strong>1,000 km</strong> by road from our Hyderabad branch.'
- : 'Transport becomes <strong>FREE</strong> when (a) order ≥ <strong>₹15 Lakh</strong> AND (b) site is within <strong>1,000 km</strong> of Hyderabad branch.') +
+ ? 'Included transport applies because your order is ≥ <strong>₹15 Lakh</strong>. Site must be within <strong>1,000 km</strong> by road from our Hyderabad branch.'
+ : 'Transport is included when (a) order ≥ <strong>₹15 Lakh</strong> AND (b) site is within <strong>1,000 km</strong> of Hyderabad branch.') +
  '</p>' +
  '</div>';
 
  html += '<p class="cart-foot-note">' +
  (mixed
- ? '<strong>Mixed estimate:</strong> only ₹1,000 booking online — site visit &amp; BOQ for all items. '
+ ? '<strong>Mixed estimate:</strong> only ₹1,000 booking online — site assessment &amp; BOQ for all items. '
  : (allMirror
  ? '<strong>Mirror:</strong> full order pay (no refund after 3 days) or ₹1,000 booking (<em>returnable</em> before production). Dispatch 10–15 days. '
  : '<strong>₹1,000 booking</strong> returnable before production — balance non-refundable after 3 days once factory starts. ')) +
@@ -2733,7 +2733,7 @@
  if (submitLabel) submitLabel.textContent = 'Pay ' + fmtINR(plan.amountInr) + ' & Get Receipt';
  } else if (plan.mode === 'custom') {
  if (title) title.textContent = 'Pay Custom Amount — ' + fmtINR(plan.amountInr);
- if (intro) intro.textContent = 'Pay ' + fmtINR(plan.amountInr) + ' as custom advance / part payment. Balance after site visit & approval. Non-refundable after 3 days once processing starts.';
+ if (intro) intro.textContent = 'Pay ' + fmtINR(plan.amountInr) + ' as custom advance / part payment. Balance after site assessment & approval. Non-refundable after 3 days once processing starts.';
  if (submitLabel) submitLabel.textContent = 'Pay ' + fmtINR(plan.amountInr);
  } else if (allMirror) {
  if (title) title.textContent = 'Book Mirror Order — ₹1,000';
@@ -2741,11 +2741,11 @@
  if (submitLabel) submitLabel.textContent = 'Pay ₹1,000 Booking';
  } else if (mixed) {
  if (title) title.textContent = 'Book Order (Mixed Estimate) — ₹1,000';
- if (intro) intro.textContent = 'Mixed estimate: ₹1,000 booking only (RETURNABLE before production). Site visit & BOQ for all items. Full order payments: non-refundable after 3 days once processing starts.';
+ if (intro) intro.textContent = 'Mixed estimate: ₹1,000 booking only (RETURNABLE before production). Site assessment & BOQ for all items. Full order payments: non-refundable after 3 days once processing starts.';
  if (submitLabel) submitLabel.textContent = 'Pay ₹1,000 Booking';
  } else {
  if (title) title.textContent = 'Book Order — Pay ₹1,000';
- if (intro) intro.textContent = 'Pay ₹1,000 to confirm your slot. Or choose full payment / custom advance above. Balance after site visit & final approval.';
+ if (intro) intro.textContent = 'Pay ₹1,000 to confirm your slot. Or choose full payment / custom advance above. Balance after site assessment & final approval.';
  if (submitLabel) submitLabel.textContent = 'Pay ₹1,000 & Confirm Order';
  }
  }
@@ -3021,7 +3021,7 @@
  { label: pending ? 'Priced items subtotal' : 'Subtotal (calculator)', value: fmtINR(subtotalExact) },
  { label: 'GST @ 18% (always extra)', value: '+ ' + fmtINR(gstExact) },
  { label: 'Transportation', value: freeTransport
- ? 'FREE (≥ ₹15 L within 1,000 km of Hyderabad)'
+ ? 'at no charge (≥ ₹15 L within 1,000 km of Hyderabad)'
  : 'Extra at actuals (order < ₹15 L or > 1,000 km)' },
  { label: 'Grand total (incl. GST)', value: pending ? 'Awaiting pending prices' : fmtINR(grandExact) }
  ]
@@ -3040,7 +3040,7 @@
  { label: 'Order ID', value: paymentMeta.order_id || '—' },
  { label: 'Balance due', value: paymentMeta.payment_mode === 'mirror_full'
  ? 'GST @ 18% extra · transit per policy below'
- : 'Payable after site visit & final site approval (per BOQ)' }
+ : 'Payable after site assessment & final site approval (per BOQ)' }
  ]
  });
  }
@@ -3064,7 +3064,7 @@
  title: 'Notes',
  rows: [
  { label: 'Validity', value: '7 days from this email' },
- { label: 'Disclaimer', value: 'Indicative calculator pricing. Final BOQ after site visit & final site approval where applicable.' }
+ { label: 'Disclaimer', value: 'Indicative calculator pricing. Final BOQ after site assessment & final site approval where applicable.' }
  ]
  });
 
@@ -3104,7 +3104,7 @@
  });
  L.push('Subtotal (calculator) : ' + fmtINR(subtotalExact));
  L.push('GST @ 18% (extra) : + ' + fmtINR(gstExact));
- L.push('Transportation : ' + (freeTransport ? 'FREE' : 'Extra at actuals'));
+ L.push('Transportation : ' + (freeTransport ? 'at no charge' : 'Extra at actuals'));
  L.push('Grand total (incl GST) : ' + fmtINR(grandExact));
  return L.join('\n');
  }
@@ -3277,7 +3277,7 @@
  block.innerHTML =
  '<div style="font-size: 0.75rem; font-weight: 700; color: #047857; letter-spacing: 0.6px; text-transform: uppercase;">Exact Price for ' + escapeHtml(lead.name || 'You') + '</div>' +
  '<div style="font-size: 1.7rem; font-weight: 800; color: #0F172A; margin: 0.35rem 0;">' + fmtINR(exact) + '</div>' +
- '<p style="margin: 0; font-size: 0.85rem; color: #475569;">A WoodenMax specialist will reach you on <strong>' + escapeHtml(lead.mobile) + '</strong> within 2 working hours to schedule site visit and final site approval. GST extra.</p>';
+ '<p style="margin: 0; font-size: 0.85rem; color: #475569;">A WoodenMax specialist will reach you on <strong>' + escapeHtml(lead.mobile) + '</strong> within 2 working hours to discuss a project assessment and final site approval. GST extra.</p>';
 
  // Insert after the price display so it visually replaces it.
  var priceDisplay = calc.querySelector('.calc-price-display');
@@ -4499,7 +4499,7 @@
  }
 
  /**
- * Hide every body-level Contact-Us / WhatsApp / "Get Free Quote"
+ * Hide every body-level Contact-Us / WhatsApp / "Request a quote"
  * CTA link. Navbar and footer instances are kept (they are
  * legitimate navigation, not conversion CTAs). Phone (tel:) links
  * are intentionally kept everywhere — owner said only WhatsApp +
@@ -4553,10 +4553,10 @@
  }
 
  /**
- * Hide the final dark "Want a … / Site Visit / Get Free Quote"
+ * Hide the final dark "Want a … / site assessment / Request a quote"
  * section that appears at the bottom of most product pages.
  * Identified by a heading that starts with "Want a" or contains
- * "Site Visit" + at least one removed Contact CTA inside.
+ * "site assessment" + at least one removed Contact CTA inside.
  */
  function removeFinalCtaSection () {
  var hubPage = !!document.querySelector('.catalog-hub-grid, .catalog-hub-section--priority, #pergola-products, #mirror-product-lines, #louver-products');
@@ -4637,9 +4637,9 @@
  // Compact trust-bar below the 4 cards — converts CTR by hitting
  // free-visit / speed / pricing-transparency / social-proof objections.
  '<div class="eeat-trust-bar" role="note">' +
- (mirrorCtx ? '' : '<span class="eeat-trust-sitevisit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg> <strong>Site visit</strong> \u2014 <strong>final approval on site</strong></span>') +
+ (mirrorCtx ? '' : '<span class="eeat-trust-sitevisit"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg> <strong>site assessment</strong> \u2014 <strong>final approval on site</strong></span>') +
  '<span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 11 3 3 11 3"/><line x1="3" y1="3" x2="11" y2="11"/><polyline points="21 13 21 21 13 21"/><line x1="21" y1="21" x2="13" y2="13"/></svg> <strong>GST 18%</strong> extra, transparently shown</span>' +
- '<span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> <strong>Free transport</strong> on \u20b915L+ orders <em>(\u2264 1,000 km from HYD)</em></span>' +
+ '<span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg> <strong>Included transport</strong> on \u20b915L+ orders <em>(\u2264 1,000 km from HYD)</em></span>' +
  '<span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> <strong>4.8/5</strong> from 500+ clients</span>' +
  '</div>' +
  '</div>';

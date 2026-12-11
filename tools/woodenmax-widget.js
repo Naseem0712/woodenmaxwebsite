@@ -101,7 +101,7 @@
           '<br><a href="' +
           wa +
           '" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;color:#1a5f4a">Get exact quote on WhatsApp →</a>' +
-          '<p style="font-size:11px;color:#666;margin:8px 0 0">*GST 18% extra | Transport extra | Final price after site visit</p>';
+          '<p style="font-size:11px;color:#666;margin:8px 0 0">*GST 18% extra | Transport extra | Final price after site assessment</p>';
       })
       .catch(function () {
         resultEl.innerHTML =
