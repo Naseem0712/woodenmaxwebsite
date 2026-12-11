@@ -117,7 +117,12 @@
 [data-minimul-page] .product-detail-hero[data-product-page-layout] > .container {display:block;max-width:1160px;width:calc(100% - 2rem);margin-inline:auto;padding-inline:0;}
 [data-minimul-page] .product-detail-hero .wm-product-pilot-intro{margin-bottom:1.25rem!important;}
 [data-minimul-page] .minimul-flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(1rem,3vw,2rem);}
-[data-minimul-page] .minimul-flow > *{min-width:0;margin:0;width:100%;}
+[data-minimul-page] .minimul-flow > *{min-width:0;margin:0;width:100%;max-width:none;}
+[data-minimul-page] .minimul-flow > .product-image-gallery{grid-area:1/1!important;width:100%!important;max-width:none!important;}
+[data-minimul-page] .minimul-flow > .minimul-config-column{grid-area:1/2;}
+[data-minimul-page] .product-detail-hero .wm-product-pilot-identity{padding:0!important;margin:0 0 .85rem!important;}
+[data-minimul-page] .product-detail-hero .wm-product-pilot-context{margin-inline:0!important;}
+[data-minimul-page] .product-detail-hero .wm-product-pilot-intro>aside{padding-bottom:.7rem!important;margin-bottom:.9rem!important;}
 [data-minimul-page] .minimul-flow .product-main-image-container{width:100%;aspect-ratio:4/3;height:auto;min-height:0;background:#f3f0ea;}
 [data-minimul-page] .minimul-flow .product-main-image-container img{width:100%;height:100%;object-fit:contain;}
 [data-minimul-page] .minimul-flow .wm-window-side-stack{margin-top:1rem;}
@@ -136,7 +141,7 @@
 [data-minimul-page] .wm-window-details-below > section > .container{width:100%;max-width:none;margin:0;padding:0;}
 [data-minimul-page] .wm-window-details-below .section-title{margin:0 0 .5rem;}
 [data-minimul-page] .wm-window-details-below p{margin:0 0 .65rem;}
-@media(max-width:760px){[data-minimul-page] .minimul-flow{grid-template-columns:minmax(0,1fr);} [data-minimul-page] .minimul-config-column{grid-row:1;} [data-minimul-page] .minimul-fields input,[data-minimul-page] .minimul-fields select{font-size:16px;}}
+@media(max-width:760px){[data-minimul-page] .minimul-flow{grid-template-columns:minmax(0,1fr);} [data-minimul-page] .minimul-flow > .product-image-gallery{grid-area:2/1!important;} [data-minimul-page] .minimul-flow > .minimul-config-column{grid-area:1/1;} [data-minimul-page] .minimul-fields input,[data-minimul-page] .minimul-fields select{font-size:16px;}}
 </style>
 </head>
 <body class="morning-seo-page page-window-pro" data-product-family="aluminium-window" data-minimul-page>
