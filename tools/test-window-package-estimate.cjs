@@ -16,7 +16,7 @@ class El {
 function fixture(isGuide = false, fourTrackBudget = false) {
   const fields = {
     width: new El('1524'), height: new El('1219.2'), qty: new El('2'), market: new El('IN'),
-    glass: new El('6mm_toughened'), finish: new El('black')
+    glass: new El('6mm_toughened'), finish: new El('black'), stack_side: new El('right')
   };
   fields.market.selectedOptions = [{textContent:'India · INR'}];
   fields.glass.selectedOptions = [{textContent:'6 mm clear toughened'}];
@@ -94,11 +94,12 @@ test('four-track request saves a draft without calling the old 2/3-track preview
   assert.match(JSON.stringify(x.details),/4-track/); assert.equal(x.weosWindow.basis,'pending'); assert.equal(a.requests.length,0);
 });
 
-test('4-track budget and approved glass upgrade never use a three-track drawing', async () => {
+test('4-track budget and glass upgrade carry the independent four-shutter drawing', async () => {
   const a=fixture(false,true);
   await tick();
   assert.match(a.selectors['[data-package-amount]'].textContent,/80,300\.12/);
   assert.equal(a.requests[0].page,'4-track-sliding-window-price');
+  a.fields.stack_side.value='left';
   a.fields.glass.value='8mm_toughened';
   a.fields.glass.selectedOptions=[{textContent:'8 mm clear toughened'}];
   a.form.handlers.input({target:a.fields.glass});
@@ -106,7 +107,13 @@ test('4-track budget and approved glass upgrade never use a three-track drawing'
   a.selectors['[data-add-estimate]'].handlers.click();
   const x=a.cart.list()[1];
   assert.equal(x.exactAmount,84114.70);
-  assert.equal(x.weosWindow.drawing,'');
+  const svg=Buffer.from(x.weosWindow.drawing.split(',')[1],'base64').toString();
+  assert.equal((svg.match(/aria-label="Glass shutter /g) || []).length,4);
+  assert.equal((svg.match(/open position/g) || []).length,4);
+  assert.match(svg,/OPEN PLAN · STACK LEFT/);
+  assert.match(svg,/~75% clear/);
+  assert.equal(x.weosWindow.selection.stackSide,'left');
+  assert.equal(a.requests.at(-1).stackSide,undefined);
   assert.match(JSON.stringify(x.details),/Estimate basis.*4-track budget.*confirmed/);
   const calls=a.requests.length;
   a.fields.glass.value='dgu_5_8_5';
@@ -116,4 +123,5 @@ test('4-track budget and approved glass upgrade never use a three-track drawing'
   a.selectors['[data-add-estimate]'].handlers.click();
   assert.equal(a.requests.length,calls);
   assert.equal(a.cart.list()[2].weosWindow.basis,'pending');
+  assert.match(a.cart.list()[2].weosWindow.drawing,/^data:image\/svg/);
 });

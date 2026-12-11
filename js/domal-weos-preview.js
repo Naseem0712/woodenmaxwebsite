@@ -45,7 +45,7 @@
   const chosen = name => field(name).selectedOptions[0].textContent.split(' · ')[0];
   const format = n => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(n);
   const store = () => window.WoodenMaxQuoteStore;
-  const layout = tracks === 4 ? '4-track; panel and mesh layout to confirm' :
+  const layout = fourTrackBudget ? '4 tracks · 4 sliding glass shutters · no mesh track' : tracks === 4 ? '4-track layout to confirm' :
     `${tracks} tracks · 2 glass${tracks === 3 ? ' + 1 sliding mesh shutter' : ' · no mesh'}`;
   const openingLabel = () => field('opening')?.selectedOptions[0]?.textContent || '';
   const layoutLabel = () => casement ? openingLabel() + (field('extras')?.value !== 'none' ? ' · ' + chosen('extras') : '') : layout;
@@ -58,7 +58,8 @@
   const input = () => ({
     width: +field('width').value, height: +field('height').value, qty: +field('qty').value,
     glass: field('glass').value, finish: field('finish').value, market: field('market').value,
-    ...(casement ? { opening: field('opening').value, extras: field('extras').value } : {})
+    ...(casement ? { opening: field('opening').value, extras: field('extras').value } : {}),
+    ...(fourTrackBudget ? {stackSide: field('stack_side')?.value === 'left' ? 'left' : 'right'} : {})
   });
   function syncButtonAndQuoteLink() {
     const valid = form.checkValidity();
@@ -71,7 +72,7 @@
     if (valid) {
       const x = input();
       url.searchParams.set('text', url.searchParams.get('text') + '\n' +
-        `${x.width} × ${x.height} mm · Qty ${x.qty} · ${layoutLabel()} · ${chosen('glass')} · ${chosen('finish')} · ${chosen('market')}`);
+        `${x.width} × ${x.height} mm · Qty ${x.qty} · ${layoutLabel()} · ${chosen('glass')} · ${chosen('finish')} · ${chosen('market')}${fourTrackBudget ? ' · Stack ' + x.stackSide + ' (inside view)' : ''}`);
     }
     quoteLink.href = url.toString();
   }
@@ -91,6 +92,56 @@
     amount.textContent = n == null ? 'Price confirmation required' : `${format(n)} before GST`;
     void showMarket(n);
   }
+  function fourTrackSpecs(selection) {
+    return [
+      {label:'Stacking side', value:selection.stackSide === 'left' ? 'Left, viewed from inside' : 'Right, viewed from inside'},
+      {label:'Nominal clear opening', value:'Approx. 75% of width when open; exact clear width confirmed on the approved drawing'},
+      {label:'Shutter interlock', value:'Three overlapping joints when closed; all four glass shutters move on separate tracks'}
+    ];
+  }
+  function fourTrackSvg(selection) {
+    const isLeft = selection.stackSide === 'left';
+    const direction = isLeft ? 'LEFT' : 'RIGHT';
+    const x = 54, span = 532, quarter = span/4, far = x + span;
+    const cut = isLeft ? x + quarter : far - quarter;
+    const stackX = isLeft ? x : cut;
+    const actual = n => String(Math.round(n * 100) / 100);
+    const elevation = Array.from({length:4}, (_,i) => {
+      const overlap = 8, panel = (span + overlap*3)/4;
+      const a = x + i*(panel-overlap);
+      return `<g aria-label="Glass shutter ${i+1}"><rect x="${a}" y="114" width="${panel}" height="108" fill="#fff" stroke="#273645" stroke-width="2"/><rect x="${a+6}" y="120" width="${panel-12}" height="96" fill="none" stroke="#657786"/><text x="${a+panel/2}" y="174" text-anchor="middle">${i+1}</text></g>`;
+    }).join('');
+    const interlocks = [1,2,3].map(i => {
+      const boundary = x + i*(span-8)/4 + 4;
+      return `<path d="M${boundary} 116 V220" stroke="#526476" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+    }).join('');
+    const openPlan = Array.from({length:4}, (_,i) => {
+      const y = 317+26*i;
+      return `<g aria-label="Track ${i+1} open position"><path d="M${x} ${y} H${far}" stroke="#9aa9b7"/><rect x="${stackX+2}" y="${y-10}" width="${quarter-4}" height="20" fill="#fff" stroke="#273645" stroke-width="2"/><text x="${stackX+quarter/2}" y="${y+5}" text-anchor="middle" font-size="16">${i+1}</text></g>`;
+    }).join('');
+    function dim(start,end,y,label) {
+      return `<path d="M${start} ${y-7} V${y+11} M${end} ${y-7} V${y+11}" stroke="#5a6771"/><path d="M${start} ${y} H${end} M${start+8} ${y-4} L${start} ${y} L${start+8} ${y+4} M${end-8} ${y-4} L${end} ${y} L${end-8} ${y+4}" stroke="#283743" fill="none"/><text x="${(start+end)/2}" y="${y+32}" text-anchor="middle" font-weight="bold">${label}</text>`;
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="530" viewBox="0 0 640 530" role="img" aria-labelledby="stack-title stack-desc">
+      <title id="stack-title">Four-track, four-glass window — ${direction} stack</title>
+      <desc id="stack-desc">Four sliding glass shutters interlock when closed. The open plan shows all four parked on the ${direction.toLowerCase()}, leaving approximately 75 percent clear. Layout schematic only.</desc>
+      <rect width="640" height="530" fill="white"/>
+      <g font-family="Arial,sans-serif" font-size="19" fill="#182634">
+        <text x="320" y="31" text-anchor="middle" font-size="24" font-weight="bold">4 TRACKS · 4 GLASS SHUTTERS</text>
+        <text x="320" y="56" text-anchor="middle">${actual(selection.width)} × ${actual(selection.height)} mm opening</text>
+        <text x="54" y="92" font-weight="bold">CLOSED ELEVATION</text>
+        <rect x="50" y="110" width="540" height="116" fill="none" stroke="#273645" stroke-width="2"/>
+        ${elevation}${interlocks}
+        <text x="320" y="252" text-anchor="middle">Adjacent shutters overlap at 3 interlocks</text>
+        <text x="54" y="286" font-weight="bold">OPEN PLAN · STACK ${direction}</text>
+        <rect x="50" y="300" width="540" height="113" fill="none" stroke="#273645" stroke-width="2"/>
+        ${openPlan}
+        ${isLeft ? dim(x,cut,436,'~25% stack') + dim(cut,far,436,'~75% clear')
+                  : dim(x,cut,436,'~75% clear') + dim(cut,far,436,'~25% stack')}
+        <text x="320" y="501" text-anchor="middle" font-size="16">Inside view · schematic, not to scale or for cutting</text>
+      </g>
+    </svg>`;
+  }
   function schedule() {
     active?.abort();
     clearTimeout(timer);
@@ -109,6 +160,18 @@
       status.textContent = !form.checkValidity() ? 'Enter valid opening dimensions and quantity.' : casement ? 'Save your custom layout to My Estimate for a matching quotation.' : 'Add the actual four-track opening to My Estimate. Price and panel layout need a custom quote.';
       return;
     }
+    if (fourTrackBudget) {
+      const selected = input();
+      const svg = fourTrackSvg(selected);
+      const savedDrawing = toSafeImage(svg);
+      latest = { amountInr:null, basis:'pending', svg, savedDrawing, specs:fourTrackSpecs(selected), notes:[] };
+      if (drawing) {
+        drawing.src = savedDrawing;
+        drawing.alt = 'Four glass shutters on four tracks, stacked ' + selected.stackSide + ' in the open position';
+        drawing.hidden = false;
+      }
+      showSpecs(latest.specs);
+    }
     if (fourTrackBudget && (!FOUR_TRACK_GLASS.has(field('glass').value) || !FINISH.has(field('finish').value))) {
       syncButtonAndQuoteLink();
       status.textContent = 'Selected glass or finish needs a custom 4-track quote. You can still add it to My Estimate.';
@@ -125,7 +188,7 @@
       const directGlass = (casement ? CASEMENT_GLASS : GLASS).has(selection.glass);
       const directFinish = FINISH.has(selection.finish);
       const visualOnly = !directGlass || !directFinish || (casement && selection.extras !== 'none');
-      const { market, extras, ...dataInput } = selection;
+      const { market, extras, stackSide, ...dataInput } = selection;
       const request = { ...dataInput, page, glass: directGlass ? selection.glass : '6mm_toughened',
         finish: directFinish ? selection.finish : 'black' };
       try {
@@ -151,20 +214,20 @@
           drawing.alt = `${casement ? openingLabel() : tracks + "-track"} layout drawing for ${request.width} × ${request.height} mm`;
           drawing.hidden = false;
         }
-        const savedDrawing = fourTrackBudget ? '' : toSafeImage(data.previewSvg);
+        const savedDrawing = fourTrackBudget ? latest?.savedDrawing : toSafeImage(data.previewSvg);
         const isPriceForSelection = !visualOnly && (fourTrackBudget || !!savedDrawing) &&
           data.glass === selection.glass && data.finish === selection.finish &&
           ['verified','indicative'].includes(data.priceBasis);
         const n = isPriceForSelection ? data.priceBeforeGst?.lineTotal : null;
         latest = { amountInr: typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null,
-          basis: isPriceForSelection ? data.priceBasis : 'pending', svg: data.previewSvg, savedDrawing,
-          specs: Array.isArray(data.windowSpecs) ? data.windowSpecs.filter(row => isPriceForSelection ||
+          basis: isPriceForSelection ? data.priceBasis : 'pending', svg: fourTrackBudget ? latest?.svg : data.previewSvg, savedDrawing,
+          specs: fourTrackBudget ? fourTrackSpecs(selection) : Array.isArray(data.windowSpecs) ? data.windowSpecs.filter(row => isPriceForSelection ||
             (row && /^(profile series|track section|top \/ bottom track|side tracks|outer frame)$/i.test(row.label))) : [],
           notes: isPriceForSelection && Array.isArray(data.priceNotes) ? data.priceNotes : [] };
         setPrice(latest.amountInr);
         showSpecs(latest.specs);
         status.textContent = fourTrackBudget
-          ? (latest.amountInr ? '4-track budget amount. Final layout, glass fit and price are confirmed on the project quote.'
+          ? (latest.amountInr ? '4-track budget amount. Exact clear opening, glass fit and price are confirmed on the project quote.'
             : 'Budget pricing unavailable for this size or selection. Save it for a custom 4-track quote.')
           : latest.amountInr
           ? [latest.basis === 'indicative' ? 'WEOS budget estimate.' : 'WEOS package amount.', ...latest.notes].join(' ')
@@ -181,6 +244,7 @@
     const item = store()?.get(store()?.getEditing());
     if (item?.weosWindow?.page !== key) return false;
     const x = item.weosWindow.selection || {};
+    if (fourTrackBudget && field('stack_side')) field('stack_side').value = x.stackSide === 'left' ? 'left' : 'right';
     ['width','height','qty','glass','finish','market','opening','extras'].forEach(k => { if (x[k] != null && field(k)) field(k).value = x[k]; });
     return true;
   }
@@ -245,7 +309,7 @@
       {label:'Glass',value:chosen('glass')},
       {label:'Exterior finish',value:chosen('finish')},
       ...(latest?.specs || []),
-      ...(fourTrackBudget && price != null ? [{label:'Estimate basis',value:'4-track budget amount. Final layout, glass fit and price to be confirmed.'}] : []),
+      ...(fourTrackBudget && price != null ? [{label:'Estimate basis',value:'4-track budget amount. Exact clear opening, glass fit and price to be confirmed.'}] : []),
       {label:'Price status',value:price == null ? 'Confirmation required' : latest.basis === 'indicative' ? 'WEOS budget estimate' : 'WEOS package amount'},
       ...(latest?.notes || []).map(value => ({label:'Estimate note',value})),
       ...(casement && price == null && latest?.svg ? [{label:'Drawing note',value:'Base layout only; selected glass or add-ons need confirmation.'}] : [])
