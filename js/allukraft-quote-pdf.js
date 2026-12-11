@@ -16,6 +16,31 @@
   var textSource = function (line) {
     return clean(line).replace(/₹/g,'INR ').replace(/→/g,' > ').replace(/≤/g,'up to ').replace(/≥/g,'at least ');
   };
+  var AREA = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var MM_PER_UNIT = {mm:1,cm:10,m:1000,in:25.4,inch:25.4,inches:25.4,ft:304.8,feet:304.8};
+  function openingDimensions (value) {
+    var m = clean(value).match(/^([\d,.]+)\s*(mm|cm|m|inches|inch|in|ft|feet)?\s*[×x]\s*([\d,.]+)\s*(mm|cm|m|inches|inch|in|ft|feet)$/i);
+    if (!m) return null;
+    return [parseFloat(m[1].replace(/,/g,'')) * MM_PER_UNIT[(m[2] || m[4]).toLowerCase()],
+      parseFloat(m[3].replace(/,/g,'')) * MM_PER_UNIT[m[4].toLowerCase()]];
+  }
+  function windowOpening (line) {
+    if (!/\bwin(?:dow|dows)\b/i.test(clean(line.category) + ' ' + clean(line.name))) return null;
+    var rows = line.details || [];
+    var labelled = rows.find(function (row) {
+      return /^(opening size|size|dimensions|window size|area \/ size)$/i.test(clean(row.label)) && openingDimensions(row.value);
+    });
+    var dims = [Number(line.openingWidthMm), Number(line.openingHeightMm)];
+    var valid = function (d) { return d && d.every(function (n) { return Number.isFinite(n) && n > 0; }); };
+    var fallback = labelled && openingDimensions(labelled.value) || openingDimensions(line.area);
+    if (!valid(dims)) dims = fallback;
+    if (!valid(dims)) return null;
+    var area = dims[0] * dims[1] / 92903.04;
+    var size = labelled && clean(labelled.value) || (openingDimensions(line.area) ? clean(line.area)
+      : dims.map(function (v) { return String(Math.round(v * 100) / 100); }).join(' × ') + ' mm');
+    return {size:size, area:area};
+  }
+
   var TERMS = [
     ['Scope & final measurements', 'This is a budget estimate based on the sizes and selections entered. Final sizes, fit, specifications and scope must be approved after the site check before fabrication. If the customer approves manufacture to their own sizes, any resulting resizing or rework is quoted separately.'],
     ['Validity & price revision', 'Prices are valid for 7 days from the quote date and may be revised at order confirmation if aluminium or glass rates change.'],
@@ -251,14 +276,23 @@
         var specLines = [];
         var seen = new Set();
         var opening = clean(line.area);
+        var measured = windowOpening(line);
         var hasOpening = false;
         var notes = [];
+        if (measured) {
+          var qty = Number(line.qty) || 1;
+          specLines.push(['Opening size', measured.size]);
+          specLines.push([qty > 1 ? 'Area per window' : 'Area', AREA.format(measured.area) + ' sq ft']);
+          if (qty > 1) specLines.push(['Total area', AREA.format(measured.area * qty) + ' sq ft']);
+        }
         (line.details || []).forEach(function (entry) {
           var label = clean(entry.label);
           var value = clean(entry.value);
           var l = label.toLowerCase(), v = value.toLowerCase();
           if (!value || /^(product|category)$/.test(l)) return;
           if (/^(quantity|qty)$/.test(l) && v === clean(line.qty || '1').toLowerCase()) return;
+          if (measured && (/^(area|area per window|area \(per window\)|total area)$/.test(l) ||
+              (/^(area \/ size|size|dimensions|opening size|window size)$/.test(l) && openingDimensions(value)))) return;
           if (/^(area|area \/ size|size|opening size)$/.test(l) && v === opening.toLowerCase()) {
             if (hasOpening) return;
             hasOpening = true;
@@ -268,17 +302,25 @@
           seen.add(key);
           if (l === 'estimate note') { notes.push(value); return; }
           if (label && v.startsWith(l + ' · ')) value = clean(value.slice(label.length + 3));
-          specLines.push((label ? label + ': ' : '') + value);
+          specLines.push([label, value]);
         });
-        if (opening && !hasOpening) specLines.unshift('Area / Size: ' + opening);
-        if (notes.length) specLines.push((notes.length > 1 ? 'Estimate notes: ' : 'Estimate note: ') + notes.join(' '));
-        if (!specLines.length) specLines.push('See the selected calculator configuration for details.');
+        if (!measured && opening && !hasOpening) specLines.unshift(['Area / Size', opening]);
+        if (notes.length) specLines.push([notes.length > 1 ? 'Estimate notes' : 'Estimate note', notes.join(' ')]);
+        if (!specLines.length) specLines.push(['', 'See the selected calculator configuration for details.']);
         var img = await drawingPng(line.drawing);
         var drawing = img ? await documentPdf.embedPng(img) : null;
         var scaled = drawing ? drawing.scaleToFit(204, 195) : null;
         var title = String(j + 1).padStart(2,'0') + '   ' + (line.name || 'Product');
         var wrappedTitle = wrap(title, CW - 18, 11, strong);
-        var specCount = specLines.reduce(function (n,v) { return n + wrap(v, CW - 232, 9, normal).length; }, 0);
+        var labelWidth = 94;
+        function specWrap (spec) {
+          return [
+            spec[0] ? wrap(spec[0] + ':', labelWidth - 8, 9, strong) : [],
+            wrap(spec[1], CW - 232 - (spec[0] ? labelWidth : 0), 9, normal)
+          ];
+        }
+        var wrappedSpecs = specLines.map(specWrap);
+        var specCount = wrappedSpecs.reduce(function (n, spec) { return n + Math.max(spec[0].length, spec[1].length); }, 0);
         var expected = Math.max(scaled ? scaled.height : 35, specCount*13 + 13) + wrappedTitle.length*15 + 69;
         await need(Math.min(300, expected));
         page.drawRectangle({x:M,y:y-18,width:CW,height:22,color:light});
@@ -286,7 +328,10 @@
         await ink('SPECIFICATIONS',rowX,y-10,8,strong);
         y -= 32;
         await paragraph(title, {bold:true,size:11,x:M+8,width:CW-16});
-        await paragraph('QTY: ' + (line.qty || '1') + '      AMOUNT: ' + (line.pending ? 'Price pending' : money(amt/100)), {x:M+8,width:CW-16,bold:true,size:9});
+        var amountLabel = 'AMOUNT: ' + (line.pending ? 'Price pending' : money(amt/100));
+        await ink('QTY: ' + (line.qty || '1'), M+8,y,10,strong);
+        await ink(amountLabel, W-M-8-sizeOf(amountLabel,11,strong),y,11,strong);
+        y -= 14;
         y -= 5;
         var floor = y - (scaled ? scaled.height + 2 : 32);
         if (drawing) {
@@ -296,8 +341,15 @@
             M+8,y-8,8,normal,mute);
         }
         var originalPage = page;
-        for (var k = 0; k < specLines.length; k++) {
-          await paragraph(specLines[k], {size:9,x:rowX,width:CW-232});
+        for (var k = 0; k < wrappedSpecs.length; k++) {
+          var lns = wrappedSpecs[k];
+          var countLines = Math.max(lns[0].length, lns[1].length);
+          for (var rowIndex = 0; rowIndex < countLines; rowIndex++) {
+            await need(13);
+            if (lns[0][rowIndex]) await ink(lns[0][rowIndex], rowX,y,9,strong);
+            if (lns[1][rowIndex]) await ink(lns[1][rowIndex], rowX+(lns[0].length ? labelWidth : 0),y,9,normal);
+            y -= 13;
+          }
         }
         if (page === originalPage) y = Math.min(y, floor);
         y -= 9;

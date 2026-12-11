@@ -3299,7 +3299,7 @@
  function loadQuotePdfAssets () {
  if (window.PDFLib && window.AlluKraftQuotePdf) return Promise.resolve();
  if (!quotePdfAssets) {
- var version = '20261211-quote-totals';
+ var version = '20261211-area-glass';
  quotePdfAssets = Promise.all(['vendor/pdf-lib-1.17.1.min.js', 'allukraft-quote-pdf.js'].map(function (path) {
  return new Promise(function (resolve, reject) {
  var script = document.createElement('script');
@@ -3380,6 +3380,8 @@
  return {
  name: displayProductName(it), category: it.category, area: it.area,
  qty: cartItemQtyLabel(it), details: details,
+ openingWidthMm: it.weosWindow && it.weosWindow.selection && it.weosWindow.selection.width,
+ openingHeightMm: it.weosWindow && it.weosWindow.selection && it.weosWindow.selection.height,
  amount: itemExactAmount(it),
  pending: !!(it.weosWindow && it.weosWindow.basis === 'pending'),
  drawing: it.weosWindow && it.weosWindow.drawing

@@ -184,7 +184,7 @@
             </fieldset>
             <label>Width (mm)<input name="width" type="number" min="1" max="10000" step="any" value="1524" required></label>
             <label>Height (mm)<input name="height" type="number" min="1" max="10000" step="any" value="1219.2" required></label>
-            <label>Glass<select name="glass"><option value="6mm_toughened">6 mm clear toughened</option><option value="5mm_clear_toughened">5 mm clear toughened</option><option value="8mm_toughened">8 mm clear toughened · confirm fit</option></select></label>
+            <label>Glass<select name="glass"><option value="6mm_toughened">6 mm clear toughened</option><option value="5mm_clear_toughened">5 mm clear toughened</option><option value="8mm_toughened">8 mm clear toughened · confirm fit</option><option value="dgu_custom_14">DGU, 14 mm overall · custom quote</option><option value="dgu_custom_18">DGU, 18 mm overall (5 + 8 + 5) · custom quote</option></select></label><p class="domal-glass-range"><small>5–8 mm single glass; overall pocket up to 18 mm. Above 12 mm, request a DGU fit check and custom quote.</small></p>
             <label>Exterior finish<select name="finish"><option value="black">Matte black</option><option value="white">Classic white</option><option value="anthracite">Anthracite grey</option><option value="charcoal">Textured charcoal</option><option value="oak">Wood-grain oak</option><option value="teak">Wood-grain teak</option><option value="walnut">Wood-grain walnut</option></select></label><label>Quantity<input name="qty" type="number" min="1" max="100" step="1" value="1" required></label><label>Display market<select name="market"><option value="IN">India · INR</option><option value="AE">United Arab Emirates · AED</option><option value="SA">Saudi Arabia · SAR</option><option value="QA">Qatar · QAR</option><option value="GB">United Kingdom · GBP</option><option value="US">United States · USD</option><option value="CA">Canada · CAD</option><option value="DE">Germany · EUR</option><option value="FR">France · EUR</option><option value="AU">Australia · AUD</option><option value="SG">Singapore · SGD</option></select></label>
           </form>
           <div class="wm-package-amount"><strong>Window package total</strong><output data-package-amount>Price confirmation required</output><small data-market-amount hidden></small></div><p class="domal-live-status" role="status">Choose your dimensions to see the drawing.</p>
@@ -205,9 +205,9 @@
 <script defer src="/js/site-nav.js?v=20261106i"></script>
 <script defer src="/js/email-submitter.js"></script>
 <script defer src="/js/quote-store.js?v=20260620a"></script>
-<script defer src="/js/site-footer.js?v=20261211-quote-totals"></script>
+<script defer src="/js/site-footer.js?v=20261211-area-glass"></script>
 <script defer src="/js/main.js?v=20261211-window-market"></script>
 <script defer src="/js/product-image-gallery.js?v=20260801s1"></script>
-<script defer src="/js/domal-weos-preview.js?v=track-pages-4"></script>
+<script defer src="/js/domal-weos-preview.js?v=20261211-series-glass"></script>
 </body>
 </html>

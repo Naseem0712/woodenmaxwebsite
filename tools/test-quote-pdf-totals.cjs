@@ -26,7 +26,7 @@ async function render (lines) {
   return execFileSync('pdftotext', ['-layout', '-', '-'], { input: Buffer.from(result.bytes), encoding: 'utf8' });
 }
 function line (name, amount, pending = false) {
-  return { name, amount, pending, qty: '1', area: '1000 × 900 mm',
+  return { name, amount, pending, category: 'Aluminium Windows', qty: '1', area: '1000 × 900 mm',
     details: [{ label: 'Opening size', value: '1000 × 900 mm' }, { label: 'Quantity', value: '1' }] };
 }
 test('priced total including GST remains visible; no full total for unpriced configuration', async () => {
@@ -40,7 +40,7 @@ test('priced total including GST remains visible; no full total for unpriced con
   assert.doesNotMatch(out, /Grand total incl\. GST, before applicable freight/);
   assert.match(out, /Project \/ Site: Test Area, Test City, 123456/);
   assert.doesNotMatch(out, /Test City \(123456\)|Quantity:\s*1|Area \/ Size:/);
-  assert.equal((out.match(/Opening size: 1000/g) || []).length, 4);
+  assert.equal((out.match(/Opening size:\s+1000/g) || []).length, 4);
 });
 test('fully priced estimate shows the normal grand total', async () => {
   const out = await render([line('Euro', 10624.29)]);
@@ -51,4 +51,18 @@ test('all pending does not show a misleading zero total', async () => {
   const out = await render([line('4-track', 0, true)]);
   assert.match(out, /Full project grand total: Pending/);
   assert.doesNotMatch(out, /INR 0\.00/);
+});
+
+test('real opening area prints separately including extended quantity area', async () => {
+  const row = {
+    ...line('Euro casement', 21248.58),
+    qty: '2', area: '609.6 × 1219.2 mm', openingWidthMm: 609.6, openingHeightMm: 1219.2,
+    details: [{label:'Opening size',value:'609.6 × 1219.2 mm'}, {label:'Quantity',value:'2'}]
+  };
+  const out = await render([row]);
+  assert.match(out, /Opening size:\s+609\.6 × 1219\.2 mm/);
+  assert.match(out, /Area per window:\s+8\.00 sq ft/);
+  assert.match(out, /Total area:\s+16\.00 sq ft/);
+  assert.doesNotMatch(out, /Area \/ Size:|Quantity:/);
+  assert.match(out, /AMOUNT: INR 21,248\.58/);
 });
