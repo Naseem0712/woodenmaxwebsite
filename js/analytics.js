@@ -5,6 +5,9 @@
 (function () {
   'use strict';
 
+  if (window._wmAnalyticsInitialized) return;
+  window._wmAnalyticsInitialized = true;
+
   /** Always queue/send — never skip registering handlers if gtag loads late. */
   function sendEvent(eventName, params) {
     var payload = Object.assign({}, params || {});
@@ -16,12 +19,21 @@
       return;
     }
     window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push(Object.assign({ event: eventName }, payload));
+    // Queue the same command shape as the inline gtag shim.
+    (function () { window.dataLayer.push(arguments); })('event', eventName, payload);
   }
 
   var lastLeadKey = '';
   var lastLeadAt = 0;
   var debounceTimers = {};
+  var successfulRequestTokens = new WeakSet();
+
+  function firstSuccess(token) {
+    if (!token || typeof token !== 'object') return true;
+    if (successfulRequestTokens.has(token)) return false;
+    successfulRequestTokens.add(token);
+    return true;
+  }
 
   function debounce(key, fn, ms) {
     if (debounceTimers[key]) clearTimeout(debounceTimers[key]);
@@ -29,13 +41,17 @@
   }
 
   /** Single GA4 conversion event — deduped within 5s for same method+path */
-  function trackLeadConversion(method, extra) {
+  function trackLeadConversion(method, extra, requestToken) {
     var pagePath = typeof window !== 'undefined' && window.location ? window.location.pathname : '';
     var dedupeKey = (method || 'unknown') + '|' + pagePath;
     var now = Date.now();
-    if (dedupeKey === lastLeadKey && now - lastLeadAt < 5000) return;
-    lastLeadKey = dedupeKey;
-    lastLeadAt = now;
+    // Real calculator submissions carry an identity: don't suppress two genuinely
+    // separate submissions just because they happened within five seconds.
+    if (!requestToken) {
+      if (dedupeKey === lastLeadKey && now - lastLeadAt < 5000) return;
+      lastLeadKey = dedupeKey;
+      lastLeadAt = now;
+    }
 
     var params = {
       method: method || 'unknown',
@@ -99,7 +115,8 @@
   window.trackCalculatorEvent = function (eventName, eventParams) {
     var defaultParams = {
       event_category: 'Calculator',
-      non_interaction: true
+      non_interaction: true,
+      calculator_source: 'legacy'
     };
     sendEvent(eventName, Object.assign({}, defaultParams, eventParams || {}));
   };
@@ -126,38 +143,46 @@
     }, 3000);
   };
 
-  window.trackCalculatorCalculation = function (totalCost, totalArea, selections) {
-    debounce('calc_run', function () {
-      trackCalculatorEvent('calculator_calculation', {
-        event_label: 'Price Calculated',
-        total_cost: totalCost,
-        total_area: totalArea,
+  var lastCalculationKey = Object.create(null);
+
+  function calculation(source, totalCost, totalArea, productId, details, configKey) {
+    if (!Number.isFinite(totalCost) || totalCost <= 0) return;
+    var slot = source + '|' + window.location.pathname;
+    var key = JSON.stringify([productId || '', configKey, Math.round(totalCost * 100), totalArea || 0]);
+    if (key === lastCalculationKey[slot]) return;
+    lastCalculationKey[slot] = key;
+    window.trackCalculatorEvent('calculator_calculation', Object.assign({
+      event_label: 'Price Calculated',
+      calculator_source: source,
+      total_cost: totalCost,
+      total_area: totalArea || 0,
+      product_id: productId || '',
+      value: Math.round(totalCost)
+    }, details || {}));
+  }
+
+  window.trackCalculatorCalculation = function (totalCost, totalArea, selections, productId, configKey) {
+    debounce('calc_run_' + (productId || ''), function () {
+      calculation('legacy', totalCost, totalArea, productId, {
         glass_type: (selections && selections.glass) || 'unknown',
         coating_type: (selections && selections.coating) || 'unknown',
         lock_type: (selections && selections.lock) || 'unknown',
-        has_mesh: (selections && selections.mesh) || false,
-        value: Math.round(totalCost || 0)
-      });
-    }, 3500);
+        has_mesh: !!(selections && selections.mesh)
+      }, configKey || JSON.stringify(selections || {}));
+    }, 1500);
   };
 
-  var lastLiveCalcKey = '';
-  var lastLiveCalcAt = 0;
-
-  /** Fired when sticky bar / mobile UX shows a live total (all calculator types). */
+  /** Legacy calculator types where the mobile bar is the only calculation observer. */
   window.trackLiveEstimateCalculated = function (totalCost, totalArea, productId) {
-    var key = (productId || '') + '|' + Math.round(totalCost || 0);
-    var now = Date.now();
-    if (key === lastLiveCalcKey && now - lastLiveCalcAt < 5000) return;
-    lastLiveCalcKey = key;
-    lastLiveCalcAt = now;
-    trackCalculatorEvent('calculator_calculation', {
-      event_label: 'Live Estimate Calculated',
-      total_cost: totalCost,
-      total_area: totalArea,
-      product_id: productId || '',
-      value: Math.round(totalCost || 0)
-    });
+    calculation('legacy', totalCost, totalArea, productId);
+  };
+
+  window.trackMatchedCalculatorCalculation = function (result) {
+    if (!result || !result.product_id || !result.config_key) return;
+    calculation('weos', result.total_cost, result.total_area, result.product_id, {
+      product_name: result.product_name,
+      layout: result.layout
+    }, result.config_key);
   };
 
   window.trackEstimateEvent = function (eventName, params) {
@@ -199,34 +224,29 @@
     });
   };
 
-  window.trackEstimatePdfDownload = function (itemCount, totalInr) {
-    trackEstimateEvent('estimate_pdf_download', {
-      event_label: 'Quote PDF Downloaded',
+  window.trackEstimatePdfDownload = function (itemCount, totalInr, source) {
+    window.trackEstimateEvent('calculator_pdf_download', {
+      event_label: 'Quote PDF Download Clicked',
       estimate_item_count: itemCount || 0,
       total_amount: totalInr || 0,
+      calculator_source: source || 'unknown',
       non_interaction: false,
       value: Math.round(totalInr || 0)
     });
-    sendEvent('calculator_pdf_download', {
-      event_category: 'Project Estimate',
-      event_label: 'Quote PDF Downloaded',
-      estimate_item_count: itemCount || 0,
-      total_amount: totalInr || 0,
-      value: Math.round(totalInr || 0),
-      non_interaction: false
-    });
-    trackLeadConversion('estimate_pdf', { wm_items: itemCount || 0 });
   };
 
-  /** After email API success only — one custom + one generate_lead */
-  window.trackCalculatorFormSubmit = function (formType, hasPrice) {
-    trackCalculatorEvent('calculator_quote_submit', {
+  /** After email API success only. The request token never leaves the browser. */
+  window.trackCalculatorFormSubmit = function (formType, hasPrice, requestToken) {
+    if (!firstSuccess(requestToken)) return;
+    window.trackCalculatorEvent('calculator_quote_submit', {
       event_label: 'Form Submitted',
       form_type: formType,
       has_price: !!hasPrice,
       non_interaction: false
     });
-    trackLeadConversion(formType || 'calculator_quote', { has_price: hasPrice ? 1 : 0 });
+    trackLeadConversion(formType || 'calculator_quote', {
+      has_price: hasPrice ? 1 : 0, calculator_source: 'legacy'
+    }, requestToken);
   };
 
   window.trackContactFormSubmit = function (extra) {
@@ -259,31 +279,35 @@
     });
   };
 
-  var lastCalcViewKey = '';
+  var seenCalcViews = Object.create(null);
+
+  function calculatorView(source, productId, productName) {
+    if (!productId) return;
+    var key = source + '|' + productId;
+    if (seenCalcViews[key]) return;
+    seenCalcViews[key] = true;
+    window.trackCalculatorEvent('calculator_view', {
+      event_label: 'Calculator Opened',
+      calculator_source: source,
+      product_id: productId,
+      product_name: productName
+    });
+  }
 
   window.trackCalculatorPageView = function (productId, productName) {
-    var key = String(productId || '') + '|' + String(productName || '');
-    if (key === lastCalcViewKey) return;
-    lastCalcViewKey = key;
-    sendEvent('calculator_view', {
-      event_category: 'Calculator',
-      event_label: 'Calculator Opened',
-      product_id: productId,
-      product_name: productName,
-      non_interaction: true
-    });
+    calculatorView('legacy', productId, productName);
   };
 
-  /** Mobile quote cart / PDF gate — success only */
-  window.trackMobileLeadSubmit = function (intent, itemCount) {
-    trackCalculatorEvent('calculator_mobile_submit', {
-      wm_intent: intent,
-      wm_items: itemCount,
-      non_interaction: false
-    });
-    trackLeadConversion(intent === 'export-pdf' ? 'calc_pdf_quote' : 'calc_exact_price', {
-      wm_items: itemCount
-    });
+  window.trackMatchedCalculatorView = function (productId, productName) {
+    calculatorView('weos', productId, productName);
+  };
+
+  /** Only a successful, intentional exact-price enquiry is a lead here. */
+  window.trackMobileLeadSubmit = function (intent, itemCount, requestToken, source) {
+    if (intent !== 'exact' || !firstSuccess(requestToken)) return;
+    var params = { wm_intent: intent, wm_items: itemCount, calculator_source: source || 'legacy' };
+    window.trackCalculatorEvent('calculator_mobile_submit', Object.assign({ non_interaction: false }, params));
+    trackLeadConversion('calc_exact_price', params, requestToken);
   };
 
   window.trackContactPageContext = function (intent, source) {

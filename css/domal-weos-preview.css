@@ -98,3 +98,14 @@
   overflow-wrap: anywhere;
 }
 .wm-track-hero.wm-track-original-gallery .wm-product-pilot-gallery .product-main-image-container::after { display: none; }
+
+/* Scope the new controls and fallback to the matching calculator only. */
+.domal-live [hidden], .domal-live[hidden], [data-wm-legacy-window][hidden] { display:none !important; }
+[data-catalogue-page] form select:not(:disabled) { min-height:44px; }
+
+.price-calculator-container.wm-window-catalogue-active { background:#fff; color:#1f3245; }
+.price-calculator-container.wm-window-catalogue-active > .domal-live { padding:.15rem; }
+
+.wm-size-result { margin-top:.25rem; display:flex; gap:.3rem; align-items:center; font-size:.76rem; }
+.domal-live .wm-size-result img:not([hidden]) { width:48px; height:40px; object-fit:contain; margin:0; border-radius:.2rem; background:#fff; }
+[data-catalogue-page] [data-size] { min-height:42px; }

@@ -414,6 +414,9 @@
     const container = document.getElementById('calc-sizes-container');
     if (!container) return;
     
+    const root = container.closest('.price-calculator-container, #product-pricing-root');
+    if (root) root.dataset.wmAnalyticsCalculationOwner = 'legacy-multi';
+    const configRows = [];
     let totalCost = 0;
     let totalArea = 0;
     let totalQty = 0;
@@ -436,6 +439,7 @@
           const unit = rowSelections.unit || unitSelect?.value || 'ft';
           
           const areaSqft = convertToSqft(width, height, unit);
+          configRows.push([width, height, unit, qty, rowSelections]);
           totalArea += areaSqft * qty;
           totalQty += qty;
           
@@ -474,7 +478,7 @@
         lock: lockSelect?.value || 'unknown',
         mesh: meshCheckbox?.checked || false
       };
-      trackCalculatorCalculation(totalCost, totalArea, selections);
+      trackCalculatorCalculation(totalCost, totalArea, selections, root?.dataset.product, JSON.stringify(configRows));
     }
   }
   

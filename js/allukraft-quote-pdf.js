@@ -8,7 +8,11 @@
   var LOGO_URL = '/images/allukraft-quote-logo.png';
   var MONEY = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   var date = function (d) { return d.toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}); };
-  var money = function (amount) { return 'INR ' + MONEY.format(amount); };
+  var money = function (amount, currency) {
+    if (!currency || currency === 'INR') return 'INR ' + MONEY.format(amount);
+    return currency + ' ' + new Intl.NumberFormat('en', {style:'currency',currency:currency,currencyDisplay:'code'})
+      .format(amount).replace(currency,'').trim();
+  };
   var clean = function (s) {
     return String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim();
   };
@@ -85,6 +89,12 @@
   async function create (input, pdf) {
     if (!input || !Array.isArray(input.lines) || !input.lines.length) throw new Error('No estimate items');
     var lines = input.lines;
+    var exported = lines.filter(function (r) { return r.serviceScope === 'supply_only'; });
+    var allExport = exported.length === lines.length;
+    var mixedScope = exported.length > 0 && !allExport;
+    var displayCurrency = allExport && exported[0].localQuote?.currency;
+    if (!displayCurrency || !/^[A-Z]{3}$/.test(displayCurrency) ||
+        lines.some(function (r) { return r.localQuote?.currency !== displayCurrency || !(r.localQuote?.amount > 0); })) displayCurrency = 'INR';
     var customer = input.customer || {};
     var now = input.date || new Date();
     var quoteNo = clean(input.number);
@@ -176,7 +186,7 @@
       var brandX = M;
       if (logo) {
         var mark = logo.scaleToFit(cover ? 104 : 49, cover ? 62 : 27);
-        page.drawImage(logo,{x:M,y:H-(cover ? 81 : 61),width:mark.width,height:mark.height});
+        page.drawImage(logo,{x:M,y:H-(cover ? 102 : 61),width:mark.width,height:mark.height});
         brandX += (cover ? 122 : 62);
       }
       await ink('ALLUKRAFT™', brandX, H-50, cover ? 22 : 15, strong);
@@ -231,10 +241,13 @@
         ? clean(v.slice(0, -8)) : v;
     });
     var location = [customer.address, customer.area, place[0], place[1], customer.state, pin]
-      .map(clean).filter(function (v, i, fields) {
+      .flatMap(function (v) { return clean(v).split(','); }).map(clean).filter(function (v, i, fields) {
         return v && fields.findIndex(function (other) { return other.toLowerCase() === v.toLowerCase(); }) === i;
       }).join(', ');
     if (location) await paragraph('Project / Site: ' + location);
+    if (exported.length) await paragraph(allExport
+      ? 'Export supply only. Installation outside India is not provided.'
+      : 'This estimate contains domestic and export lines. Export lines are supply only.', {bold:true});
     y -= 12;
     await paragraph('Thank you for your enquiry. This estimate covers the designs, specifications and prices selected for your project.');
     y -= 16;
@@ -264,14 +277,18 @@
       y -= 9;
     }
 
-    var subtotal = 0, pendingItems = [], pricedCount = 0;
+    var subtotal = 0, domesticSubtotal = 0, exportSubtotal = 0, pendingItems = [], pricedCount = 0;
     for (var offset = 0; offset < lines.length; offset += 2) {
       await start('Design / Specifications / Value', false);
       for (var j = offset; j < Math.min(offset + 2, lines.length); j++) {
         var line = lines[j];
-        var amt = paise(line.amount);
+        var amt = paise(displayCurrency === 'INR' ? line.amount : line.localQuote.amount);
         if (line.pending) pendingItems.push(String(j + 1).padStart(2,'0'));
-        else { subtotal += amt; pricedCount++; }
+        else {
+          subtotal += amt; pricedCount++;
+          if (line.serviceScope === 'supply_only') exportSubtotal += amt;
+          else domesticSubtotal += amt;
+        }
         var rowX = M + 224;
         var specLines = [];
         var seen = new Set();
@@ -328,7 +345,7 @@
         await ink('SPECIFICATIONS',rowX,y-10,8,strong);
         y -= 32;
         await paragraph(title, {bold:true,size:11,x:M+8,width:CW-16});
-        var amountLabel = 'AMOUNT: ' + (line.pending ? 'Price pending' : money(amt/100));
+        var amountLabel = 'AMOUNT: ' + (line.pending ? 'Price pending' : money(amt/100,displayCurrency));
         await ink('QTY: ' + (line.qty || '1'), M+8,y,10,strong);
         await ink(amountLabel, W-M-8-sizeOf(amountLabel,11,strong),y,11,strong);
         y -= 14;
@@ -359,9 +376,16 @@
     }
 
     await need(pendingItems.length ? 126 : 86);
-    var gst = Math.round(subtotal * .18), total = subtotal + gst;
+    var gst = Math.round(domesticSubtotal * .18), total = subtotal + gst;
     await paragraph('Totals', {bold:true,size:13});
-    if (pricedCount) {
+    if (pricedCount && allExport) {
+      await paragraph('Export supply subtotal: ' + money(exportSubtotal/100,displayCurrency), {bold:true});
+      await paragraph('Delivery, insurance, destination duties and any applicable taxes are excluded.', {size:9,muted:true});
+    } else if (pricedCount && mixedScope) {
+      await paragraph('Domestic subtotal incl. GST, before freight: ' + money((domesticSubtotal+gst)/100), {bold:true});
+      await paragraph('Export supply subtotal, before delivery and duties: ' + money(exportSubtotal/100), {bold:true});
+      await paragraph('Domestic and export scopes are shown separately.', {size:9,muted:true});
+    } else if (pricedCount) {
       await paragraph((pendingItems.length ? 'Priced items subtotal before GST: ' : 'Subtotal before GST: ') + money(subtotal/100));
       await paragraph('GST (18%): ' + money(gst/100));
       await paragraph(pendingItems.length
@@ -379,7 +403,15 @@
     for (var t = 0; t < TERMS.length; t++) {
       await need(36);
       await paragraph((t + 1) + '. ' + TERMS[t][0], {size:10,bold:true});
-      await paragraph(TERMS[t][1], {size:9});
+      var clause = TERMS[t][1];
+      if (allExport && TERMS[t][0] === 'Tax') clause = 'Export documentation and any taxes or duties applicable to the destination are excluded from this budget estimate. This is not a tax invoice.';
+      if (allExport && TERMS[t][0] === 'Transport') clause = 'International packing, freight and insurance are excluded unless itemised in a confirmed quotation.';
+      if (allExport && TERMS[t][0] === 'Payment') clause = 'Export payment stages and delivery terms are specified in the confirmed quotation before production.';
+      if (allExport && TERMS[t][0] === 'Delivery & installation') clause = 'Export is supply only. We do not provide site installation outside India. The buyer arranges a local installer; dispatch timing is agreed against the final approved drawings and payment.';
+      if (allExport && TERMS[t][0] === 'Civil work & site access') clause = 'Site measurements, ready openings, local fixing and all installation work are in the buyer’s scope.';
+      if (allExport && TERMS[t][0] === 'Opening variations') clause = 'Confirm finished opening dimensions and local fitting allowances prior to releasing the order for fabrication.';
+      if (mixedScope && TERMS[t][0] === 'Delivery & installation') clause += ' Export lines are supply only; no installation outside India.';
+      await paragraph(clause, {size:9});
       y -= 5;
     }
     await need(62);

@@ -66,3 +66,19 @@ test('real opening area prints separately including extended quantity area', asy
   assert.doesNotMatch(out, /Area \/ Size:|Quantity:/);
   assert.match(out, /AMOUNT: INR 21,248\.58/);
 });
+
+test('all-export quote keeps matching local currency and excludes installation terms and domestic GST', async () => {
+  const exportRow = {...line('Export window', 10000),serviceScope:'supply_only',localQuote:{currency:'AED',amount:2210.53}};
+  const out = await render([exportRow, exportRow]);
+  assert.match(out, /AMOUNT: AED 2,210\.53/);
+  assert.match(out, /Export supply subtotal: AED 4,421\.06/);
+  assert.match(out, /Installation outside India is not provided/);
+  assert.match(out, /do not provide site installation outside India/);
+  assert.doesNotMatch(out, /GST \(18%\)|upon installation/);
+});
+test('domestic and export prices never pretend to share one purchase total', async () => {
+  const out = await render([line('Domestic', 10000),{...line('Export', 9000),serviceScope:'supply_only',localQuote:{currency:'AED',amount:2010}}]);
+  assert.match(out, /Domestic subtotal incl. GST, before freight: INR 11,800\.00/);
+  assert.match(out, /Export supply subtotal, before delivery and duties: INR 9,000\.00/);
+  assert.doesNotMatch(out, /Grand total incl. GST/);
+});

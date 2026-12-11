@@ -2,12 +2,14 @@
   'use strict';
   const root = document.getElementById('domal-weos-preview') || document.querySelector('[data-estimate-only]');
   if (!root) return;
-  const { page, series, tracks: fixedTracks, quote, productName } = root.dataset;
-  const tracks = Number(fixedTracks || 4);
-  const casement = root.dataset.family === 'casement';
-  const fourTrackBudget = tracks === 4 && page === '4-track-sliding-window-price';
-  const key = page || '4-track-sliding-window-price';
-  const name = productName || document.querySelector('h1').textContent.trim();
+  const { quote, productName } = root.dataset;
+  const starting = {page:root.dataset.page,series:root.dataset.series,
+    tracks:Number(root.dataset.tracks || 4),casement:root.dataset.family === 'casement'};
+  let {page,series,tracks,casement} = starting;
+  let fourTrackBudget = tracks === 4 && page === '4-track-sliding-window-price';
+  let key = page || '4-track-sliding-window-price';
+  let name = productName || document.querySelector('h1').textContent.trim();
+  let catalogue, configuration, marketCountry;
   const quoteLink = root.querySelector('[data-window-quote]');
   const add = root.querySelector('[data-add-estimate]');
   const amount = root.querySelector('[data-package-amount]');
@@ -42,28 +44,127 @@
   }
   const drawing = root.querySelector('img');
   const field = name => form.elements.namedItem(name);
-  const chosen = name => field(name).selectedOptions[0].textContent.split(' · ')[0];
+  const chosen = name => {
+    const label = field(name)?.selectedOptions[0]?.textContent || '';
+    return catalogue ? label : label.split(' · ')[0];
+  };
   const format = n => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(n);
   const store = () => window.WoodenMaxQuoteStore;
-  const layout = fourTrackBudget ? '4 tracks · 4 sliding glass shutters · no mesh track' : tracks === 4 ? '4-track layout to confirm' :
-    `${tracks} tracks · 2 glass${tracks === 3 ? ' + 1 sliding mesh shutter' : ' · no mesh'}`;
+  const layoutLabel = () => casement
+    ? (field('opening')?.selectedOptions[0]?.textContent || '') + (
+        field('extras') && field('extras').value !== 'none' ? ' · ' + chosen('extras') : '')
+    : configuration?.label || (fourTrackBudget ? '4 tracks · 4 sliding glass shutters · no mesh track' : tracks === 4
+      ? '4-track layout to confirm' : `${tracks} tracks · 2 glass${tracks === 3 ? ' + 1 sliding mesh shutter' : ' · no mesh'}`);
   const openingLabel = () => field('opening')?.selectedOptions[0]?.textContent || '';
-  const layoutLabel = () => casement ? openingLabel() + (field('extras')?.value !== 'none' ? ' · ' + chosen('extras') : '') : layout;
   const CASEMENT_GLASS = new Set(['6mm_toughened','8mm_toughened']);
   const GLASS = new Set(['5mm_clear_toughened','6mm_toughened','8mm_toughened','10mm_toughened','lam_5_152_5','dgu_5_8_5']);
   const FOUR_TRACK_GLASS = new Set(['6mm_toughened','8mm_toughened']);
   const FINISH = new Set(['black','white','oak']);
   let timer, active, serial = 0, marketSerial = 0, blobUrl, requested = false, latest = null, waiting = false;
 
+  function optionRecords(select, records, preferred) {
+    if (!select) return;
+    const v = preferred ?? select.value;
+    select.replaceChildren(...records.map(row => new Option(row.label, String(row.id))));
+    if (records.some(row => String(row.id) === String(v))) select.value = String(v);
+  }
+  const configKey = (row, i) => String(row.id ?? [row.tracks, row.glass_count, row.mesh_count].join(':') ?? i);
+  const configureCatalogue = (preferred = {}) => {
+    if (!catalogue) return;
+    const list = catalogue.series || [];
+    const picker = field('wm_series');
+    const cfg = field('wm_layout');
+    if (!picker || !cfg || !list.length) return;
+    optionRecords(picker, list, preferred.series || picker.value || starting.series);
+    const model = list.find(item => item.id === picker.value);
+    if (!model) return;
+    picker.closest('label').hidden = list.length === 1;
+    series = model.id;
+    name = key === 'aluminium-window-price-calculator' ? model.label + ' Aluminium Window' : productName || model.label;
+    casement = model.family === 'casement';
+    const configs = model.configurations || [];
+    optionRecords(cfg, configs.map((c, i) => ({id:configKey(c, i),label:c.label + (!c.mesh_count ? ' · no mesh' : '')})),
+      preferred.config || (preferred.tracks && preferred.glass_count ? [preferred.tracks, preferred.glass_count, preferred.mesh_count].join(':') : cfg.value));
+    const current = configs.find((c,i) => configKey(c,i) === cfg.value) || null;
+    configuration = current;
+    tracks = Number(current?.tracks ?? (casement ? 0 : starting.tracks));
+    fourTrackBudget = tracks === 4 && series === '4track_budget';
+    const familyOpening = field('opening');
+    const stack = field('stack_side');
+    cfg.disabled = !configs.length || casement;
+    cfg.closest('label').hidden = !!cfg.disabled;
+    if (familyOpening) {
+      familyOpening.disabled = !casement;
+      familyOpening.closest('label').hidden = !casement;
+      if (casement) optionRecords(familyOpening, model.openings || [], preferred.opening);
+    }
+    if (stack) {
+      stack.disabled = !fourTrackBudget;
+      stack.closest('label').hidden = !fourTrackBudget;
+      if (preferred.stackSide) stack.value = preferred.stackSide;
+    }
+    const openingChoice = casement ? (model.openings || []).find(o => o.id === familyOpening?.value) : null;
+    const extras = field('extras');
+    if (extras) { extras.value = 'none'; extras.disabled = true; extras.closest('label').hidden = true; }
+    optionRecords(field('glass'), openingChoice?.glasses || current?.glasses || model.glasses || [], preferred.glass);
+    const shownFinish = (openingChoice?.finishes || current?.finishes || model.finishes || []).map(f => ({
+      ...f, label:f.wood_grain ? f.label + ' (+5%)' : f.label
+    }));
+    optionRecords(field('finish'), shownFinish, preferred.finish);
+    const label = root.querySelector('[data-series-summary]');
+    if (label) label.textContent = model.label;
+  };
+  async function loadCatalogue() {
+    const reserved = root.dataset.cataloguePage;
+    if (!reserved) return false;
+    const controller = new AbortController();
+    const expiry = setTimeout(() => controller.abort(), 9000);
+    try {
+      const url = new URL('https://weos.allukraft.com/api/public/woodenmax/window-options');
+      url.searchParams.set('page', reserved);
+      const r = await fetch(url, {signal:controller.signal,headers:{Accept:'application/json'}});
+      if (!r.ok) return false;
+      const json = await r.json();
+      if (!Array.isArray(json.series) || !json.series.length) return false;
+      catalogue = json;
+      page = reserved;
+      key = reserved;
+      if (!field('wm_series')) {
+        const before = field('glass').closest('label');
+        const addSelect = (id, label) => {
+          if (field(id)) return field(id);
+          const group = document.createElement('label');
+          group.textContent = label;
+          const select = document.createElement('select');
+          select.name = id;
+          group.appendChild(select);
+          before.before(group);
+          return select;
+        };
+        addSelect('wm_series', 'Window series');
+        addSelect('wm_layout', 'Tracks / shutters / mesh');
+        addSelect('opening', 'Opening');
+        const ss = addSelect('stack_side', 'Stacking side (inside view)');
+        if (!ss.options.length) optionRecords(ss,[{id:'right',label:'Right stack'},{id:'left',label:'Left stack'}]);
+      }
+      configureCatalogue();
+      return true;
+    } catch {
+      return false;
+    } finally { clearTimeout(expiry); }
+  }
   const input = () => ({
     width: +field('width').value, height: +field('height').value, qty: +field('qty').value,
-    glass: field('glass').value, finish: field('finish').value, market: field('market').value,
-    ...(casement ? { opening: field('opening').value, extras: field('extras').value } : {}),
+    glass: field('glass').value, finish: field('finish').value, market: marketCountry || field('market').value,
+    ...(casement ? { opening: field('opening').value, extras: field('extras')?.value || 'none' } : {}),
+    ...(catalogue ? {series, ...(!casement && configuration ? {
+      tracks: configuration.tracks, glass_count: configuration.glass_count, mesh_count: configuration.mesh_count
+    } : {})} : {}),
     ...(fourTrackBudget ? {stackSide: field('stack_side')?.value === 'left' ? 'left' : 'right'} : {})
   });
   function syncButtonAndQuoteLink() {
     const valid = form.checkValidity();
-    add.disabled = !valid || waiting || !store();
+    add.disabled = !valid || waiting || !store() || (!!catalogue && !latest?.amountInr);
     const edit = store()?.get(store()?.getEditing());
     const quoted = latest?.amountInr != null;
     add.textContent = edit?.weosWindow?.page === key ? 'Update in My Estimate'
@@ -79,18 +180,48 @@
   async function showMarket(n) {
     const seq = ++marketSerial;
     foreignAmount.hidden = true;
-    const cc = field('market').value;
-    if (!(n > 0) || cc === 'IN' || typeof window.woodenMaxWindowMarketAmount !== 'function') return;
-    const display = await window.woodenMaxWindowMarketAmount(n, cc).catch(() => null);
-    if (seq !== marketSerial) return;
-    foreignAmount.textContent = display
-      ? display + ' indicative local-market amount. Final export terms on quote.'
-      : 'Local conversion unavailable. INR package total shown.';
+    const cc = marketCountry || field('market').value;
+    if (!(n > 0) || cc === 'IN') return;
+    if (catalogue) {
+      const shown = await window.woodenMaxWindowMarketQuote?.(n,cc).catch(() => null);
+      if (seq !== marketSerial) return;
+      if (latest && latest.amountInr === n) latest.localQuote = shown || null;
+      if (shown) amount.textContent = shown.formatted + ' · supply only';
+      foreignAmount.textContent = shown ? 'Market-adjusted budget. Delivery, duties and taxes excluded.'
+        : 'Supply only. Displayed in INR because local conversion is unavailable.';
+    } else {
+      const display = await window.woodenMaxWindowMarketAmount?.(n, cc).catch(() => null);
+      if (seq !== marketSerial) return;
+      foreignAmount.textContent = display ? display + ' indicative local-market amount. Final export terms on quote.'
+        : 'Local conversion unavailable. INR package total shown.';
+    }
     foreignAmount.hidden = false;
   }
   function setPrice(n) {
-    amount.textContent = n == null ? 'Price confirmation required' : `${format(n)} before GST`;
+    amount.textContent = n == null ? (catalogue ? '—' : 'Price confirmation required') : `${format(n)} before GST`;
     void showMarket(n);
+  }
+  function updatePresetCard(selection, amountInr, svgUrl) {
+    if (!catalogue) return;
+    sizes.forEach(button => {
+      if (typeof button.querySelector !== 'function') return;
+      const old = button.querySelector('.wm-size-result');
+      if (old) old.remove();
+      if (!selection || amountInr == null || !svgUrl) return;
+      const [w,h] = button.dataset.size.split(',').map(Number);
+      if (w !== selection.width || h !== selection.height) return;
+      const chip = document.createElement('span');
+      chip.className = 'wm-size-result';
+      const thumb = document.createElement('img');
+      thumb.src = svgUrl;
+      thumb.alt = '';
+      thumb.width = 48;
+      thumb.height = 40;
+      const price = document.createElement('span');
+      price.textContent = latest?.serviceScope === 'supply_only' ? (latest.localQuote?.formatted || format(amountInr)) + ' · supply only' : format(amountInr) + ' before GST';
+      chip.append(thumb, price);
+      button.appendChild(chip);
+    });
   }
   function fourTrackSpecs(selection) {
     return [
@@ -105,6 +236,7 @@
     const current = ++serial;
     latest = null;
     showSpecs([]);
+    updatePresetCard();
     waiting = false;
     setPrice(null);
     if (drawing) {
@@ -125,12 +257,12 @@
       active = controller;
       const timeout = setTimeout(() => controller.abort(), 8000);
       const selection = input();
-      const directGlass = (fourTrackBudget ? FOUR_TRACK_GLASS : casement ? CASEMENT_GLASS : GLASS).has(selection.glass);
-      const directFinish = FINISH.has(selection.finish);
+      const directGlass = catalogue ? !!selection.glass : (fourTrackBudget ? FOUR_TRACK_GLASS : casement ? CASEMENT_GLASS : GLASS).has(selection.glass);
+      const directFinish = catalogue ? !!selection.finish : FINISH.has(selection.finish);
       const visualOnly = !directGlass || !directFinish || (casement && selection.extras !== 'none');
       const { market, extras, stackSide, ...dataInput } = selection;
       const request = { ...dataInput, page, glass: directGlass ? selection.glass : '6mm_toughened',
-        finish: directFinish ? selection.finish : 'black', ...(fourTrackBudget ? {stack_side: stackSide} : {}) };
+        finish: directFinish ? selection.finish : 'black', ...(fourTrackBudget ? {stack_side: stackSide} : {}), ...(catalogue ? {market} : {}) };
       try {
         const response = await fetch('https://weos.allukraft.com/api/public/woodenmax/window-preview', {
           method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -145,9 +277,12 @@
             data.drawingBasis === 'layout_only')
           : casement
           ? (data.system === 'casement' && data.opening === selection.opening && data.glassShutters === 1 && data.meshShutters === 0)
-          : (data.trackCount === tracks && data.glassShutters === 2 && data.meshShutters === tracks - 2);
+          : (data.trackCount === tracks &&
+            data.glassShutters === (selection.glass_count ?? 2) &&
+            data.meshShutters === (selection.mesh_count ?? tracks - 2));
         if (data.product !== series || data.widthMm !== request.width || data.heightMm !== request.height ||
           data.quantity !== request.qty || !sameLayout ||
+          (catalogue && (data.market !== market || data.serviceScope !== (market === 'IN' ? 'supply_installation' : 'supply_only'))) ||
           typeof data.previewSvg !== 'string' || !data.previewSvg.includes('<svg')) throw Error('Mismatched preview');
         blobUrl = URL.createObjectURL(new Blob([data.previewSvg], { type: 'image/svg+xml' }));
         if (drawing) {
@@ -161,20 +296,38 @@
           ['verified','indicative'].includes(data.priceBasis);
         const n = isPriceForSelection ? data.priceBeforeGst?.lineTotal : null;
         latest = { amountInr: typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null,
-          basis: isPriceForSelection ? data.priceBasis : 'pending', svg: data.previewSvg, savedDrawing,
+          basis: isPriceForSelection ? data.priceBasis : 'pending', svg: data.previewSvg, savedDrawing, serviceScope:data.serviceScope,
           specs: fourTrackBudget ? fourTrackSpecs(selection) : Array.isArray(data.windowSpecs) ? data.windowSpecs.filter(row => isPriceForSelection ||
             (row && /^(profile series|track section|top \/ bottom track|side tracks|outer frame)$/i.test(row.label))) : [],
           notes: isPriceForSelection && Array.isArray(data.priceNotes) ? data.priceNotes : [] };
-        setPrice(latest.amountInr);
+        if (catalogue && market !== 'IN' && latest.amountInr != null) {
+          amount.textContent = format(latest.amountInr) + ' · supply only';
+          await showMarket(latest.amountInr);
+          if (current !== serial) return;
+        } else setPrice(latest.amountInr);
         showSpecs(latest.specs);
-        status.textContent = fourTrackBudget
+        updatePresetCard(selection,latest.amountInr,blobUrl);
+        if (latest.amountInr != null && requested) {
+          window.trackMatchedCalculatorView?.(series, name);
+          window.trackMatchedCalculatorCalculation?.({product_id:series, product_name:name,
+            total_cost:latest.amountInr, total_area:Math.round(selection.width * selection.height * selection.qty / 92903.04 * 100)/100,
+            layout:casement ? selection.opening : `${data.trackCount}:${data.glassShutters}:${data.meshShutters}`,
+            config_key:JSON.stringify([page, series, selection.width, selection.height, selection.qty, selection.glass,
+              selection.finish, selection.opening, selection.stackSide, data.trackCount, data.glassShutters, data.meshShutters])});
+        }
+        status.textContent = catalogue
+          ? (latest.amountInr ? 'Package price before GST. Change an option to update the drawing and amount.'
+            : 'No price for these dimensions. Adjust the size or choose a different layout.')
+          : fourTrackBudget
           ? (latest.amountInr ? '4-track budget amount. Exact clear opening, glass fit and price are confirmed on the project quote.'
             : 'CAD layout shown. Selected glass or finish needs a custom 4-track quote.')
           : latest.amountInr
           ? [latest.basis === 'indicative' ? 'WEOS budget estimate.' : 'WEOS package amount.', ...latest.notes].join(' ')
           : 'Base layout preview. The selected glass, finish or add-on still needs price confirmation.';
       } catch {
-        if (current === serial) status.textContent = 'Drawing or price unavailable. You can still save this configuration to My Estimate.';
+        if (current === serial) status.textContent = catalogue
+          ? 'Could not load the price for this size. Try a different size or retry.' :
+            'Drawing or price unavailable. You can still save this configuration to My Estimate.';
       } finally {
         clearTimeout(timeout);
         if (current === serial) { waiting = false; syncButtonAndQuoteLink(); }
@@ -183,8 +336,10 @@
   }
   function editFromStore() {
     const item = store()?.get(store()?.getEditing());
-    if (item?.weosWindow?.page !== key) return false;
+    const previousMain = !!catalogue && key === 'aluminium-window-price-calculator' && item?.pageUrl?.includes('/aluminium-window-price-calculator#');
+    if (item?.weosWindow?.page !== key && !previousMain) return false;
     const x = item.weosWindow.selection || {};
+    if (catalogue) configureCatalogue({...x, series:x.series || item.productId});
     if (fourTrackBudget && field('stack_side')) field('stack_side').value = x.stackSide === 'left' ? 'left' : 'right';
     ['width','height','qty','glass','finish','market','opening','extras'].forEach(k => { if (x[k] != null && field(k)) field(k).value = x[k]; });
     return true;
@@ -219,6 +374,7 @@
   form.addEventListener('submit', e => e.preventDefault());
   form.addEventListener('input', e => {
     if (e.target === field('market')) { syncButtonAndQuoteLink(); void showMarket(latest?.amountInr); return; }
+    if (catalogue && (e.target === field('wm_series') || e.target === field('wm_layout') || e.target === field('opening'))) configureCatalogue();
     requested = true;
     sizes.forEach(b => {
       const [w,h] = b.dataset.size.split(',').map(Number);
@@ -233,15 +389,15 @@
   }));
   add.addEventListener('click', () => {
     const s = store();
-    if (!s || waiting || !form.checkValidity()) return;
+    if (!s || waiting || !form.checkValidity() || (catalogue && !latest?.amountInr)) return;
     const sel = input(), price = latest?.amountInr ?? null;
     const activeEdit = s.get(s.getEditing());
     const edit = activeEdit?.weosWindow?.page === key;
     const productUrl = new URL('/products/aluminium-windows/' + key, location.origin).href + '#' +
       (root.closest('[id^="price-calculator-"]')?.id || root.id || 'price-calculator-seo-4track');
     const actualProductUrl = document.querySelector('link[rel="canonical"]')?.href;
-    const pageUrl = actualProductUrl && actualProductUrl.endsWith('/aluminium-window-price-calculator')
-      ? actualProductUrl + '#price-calculator-aluminium-windows' : productUrl;
+    const ownAnchor = root.closest('[id^="price-calculator-"]')?.id;
+    const pageUrl = actualProductUrl && ownAnchor ? actualProductUrl + '#' + ownAnchor : productUrl;
     const details = [
       {label:'Opening size',value:`${sel.width} × ${sel.height} mm`},
       {label:'Window layout',value:layoutLabel()},
@@ -250,6 +406,7 @@
       {label:'Glass',value:chosen('glass')},
       {label:'Exterior finish',value:chosen('finish')},
       ...(latest?.specs || []),
+      ...(latest?.serviceScope === 'supply_only' ? [{label:'Scope',value:'Export supply only · installation not included'}] : []),
       ...(fourTrackBudget && price != null ? [{label:'Estimate basis',value:'4-track budget amount. Drawing is for layout only. Confirm clear opening, glass fit and price before manufacture.'}] : []),
       {label:'Price status',value:price == null ? 'Confirmation required' : latest.basis === 'indicative' ? 'WEOS budget estimate' : 'WEOS package amount'},
       ...(latest?.notes || []).map(value => ({label:'Estimate note',value})),
@@ -260,7 +417,7 @@
       productId:series || key, calculatorId:key, pageUrl, area:`${sel.width} × ${sel.height} mm`,
       qty:sel.qty, exactAmount:price ?? 0, amount:price == null ? 'Price pending' : format(price),
       range:{min:price ?? 0,max:price ?? 0}, details,
-      weosWindow:{page:key,selection:sel,basis:price == null ? 'pending' : latest.basis, drawing:latest?.savedDrawing || ''}
+      weosWindow:{page:key,selection:sel,basis:price == null ? 'pending' : latest.basis, drawing:latest?.savedDrawing || '', serviceScope:latest?.serviceScope, localQuote:latest?.localQuote || null}
     };
     if (edit) { s.update(activeEdit.itemId,row); s.clearEditing(); } else s.add(row);
     syncButtonAndQuoteLink();
@@ -269,14 +426,35 @@
   });
   document.addEventListener('wm-weos-edit-window', () => { if (editFromStore()) schedule(); });
   migrateDrafts();
-  const editing = editFromStore();
-  syncButtonAndQuoteLink();
-  if (!editing && page && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      observer.disconnect();
-      if (!requested) schedule();
-    }, { rootMargin: '160px' });
-    observer.observe(root);
-  } else schedule();
+  function start() {
+    const editing = editFromStore();
+    syncButtonAndQuoteLink();
+    if (!editing && page && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer.disconnect();
+        window.trackMatchedCalculatorView?.(series, name);
+        if (!requested) schedule();
+      }, { rootMargin: '160px' });
+      observer.observe(root);
+    } else schedule();
+  }
+  if (root.dataset.cataloguePage) {
+    add.disabled = true;
+    status.textContent = 'Loading window series and prices…';
+    Promise.all([loadCatalogue(), window.woodenMaxWindowCountry?.() || Promise.resolve('IN')]).then(([loaded,country]) => {
+      if (loaded) {
+        marketCountry = country || 'IN';
+        const marketField = field('market');
+        if (marketField) { marketField.disabled = true; marketField.closest('label').hidden = true; }
+      }
+      if (root.dataset.keepLegacy) {
+        if (!loaded) return;
+        const previous = root.parentElement.querySelector('[data-wm-legacy-window]');
+        if (previous) { previous.hidden = true; root.parentElement.classList.add('wm-window-catalogue-active'); }
+        root.hidden = false;
+      }
+      start();
+    });
+  } else start();
 })();

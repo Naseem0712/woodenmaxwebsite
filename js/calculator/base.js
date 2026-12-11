@@ -397,9 +397,12 @@ class PriceCalculatorBase {
   }
   
   calculate() {
-    if (!document.getElementById(this.containerId)) {
-      return;
-    }
+    const container = document.getElementById(this.containerId);
+    if (!container) return;
+    // The base calculator owns analytics for its totals; the sticky observer
+    // should only track calculator implementations which don't have this hook.
+    const hasMultiSizeAnalytics = typeof window.wmUsesMultipleSizeRows === 'function' && window.wmUsesMultipleSizeRows();
+    if (!hasMultiSizeAnalytics) container.dataset.wmAnalyticsCalculationOwner = 'base';
     
     // Update area display first
     this.updateAreaDisplay();
@@ -488,14 +491,16 @@ class PriceCalculatorBase {
     this.displayResults(perWindowCost, perWindowPlus20, perWindowMinus20, subtotal, totalPlus20, totalMinus20, areaSqft);
     
     // Track calculation event
-    if (typeof trackCalculatorCalculation === 'function' && areaSqft > 0) {
+    if (!hasMultiSizeAnalytics && typeof trackCalculatorCalculation === 'function' && areaSqft > 0) {
       const selections = {
         glass: glassOption,
         coating: coatingOption,
         lock: lockOption,
         mesh: hasMesh
       };
-      trackCalculatorCalculation(subtotal, areaSqft, selections);
+      const inputValues = ['calc-width', 'calc-height', 'calc-unit'].map(id => document.getElementById(id)?.value || '');
+      const configKey = JSON.stringify([inputValues, numberOfWindows, selections, hasTopFixed]);
+      trackCalculatorCalculation(subtotal, areaSqft, selections, this.productId, configKey);
     }
   }
   
@@ -1116,6 +1121,7 @@ class PriceCalculatorBase {
     const validPerWindow = isNaN(amounts.perWindow) || amounts.perWindow <= 0 ? 0 : Math.round(amounts.perWindow);
     const validTotal = isNaN(amounts.total) || amounts.total <= 0 ? 0 : Math.round(amounts.total);
     
+    const requestToken = {};
     // Use shared email submitter utility
     if (window.EmailSubmitter) {
       window.EmailSubmitter.submit({
@@ -1125,7 +1131,7 @@ class PriceCalculatorBase {
         onSuccess: () => {
           if (typeof trackCalculatorFormSubmit === 'function') {
             const hasPrice = this.lastCalculatedAmounts && this.lastCalculatedAmounts.subtotal > 0;
-            trackCalculatorFormSubmit('quote_request', hasPrice);
+            trackCalculatorFormSubmit('quote_request', hasPrice, requestToken);
           }
           this.showSuccessMessage();
         },
@@ -1134,7 +1140,7 @@ class PriceCalculatorBase {
         }
       });
     } else {
-      this.submitEmailDirect(emailBody, userDetails);
+      this.submitEmailDirect(emailBody, userDetails, requestToken);
     }
   }
   
@@ -1144,7 +1150,7 @@ class PriceCalculatorBase {
    * Web3Forms call put an API key in page source and sent `from` as the
    * customer's own address, which fails SPF/DKIM/DMARC.
    */
-  submitEmailDirect(emailBody, userDetails) {
+  submitEmailDirect(emailBody, userDetails, requestToken = {}) {
     const workerEndpoint = window.EMAIL_WORKER_URL || 'https://jolly-field-be49.finilexnaseem.workers.dev';
 
     const formData = new FormData();
@@ -1161,7 +1167,7 @@ class PriceCalculatorBase {
         if (!ok || !data.success) throw new Error(data.error || data.message || 'Failed to send email');
         if (typeof trackCalculatorFormSubmit === 'function') {
           const hasPrice = this.lastCalculatedAmounts && this.lastCalculatedAmounts.subtotal > 0;
-          trackCalculatorFormSubmit('quote_request', hasPrice);
+          trackCalculatorFormSubmit('quote_request', hasPrice, requestToken);
         }
         this.showSuccessMessage();
       })

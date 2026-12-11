@@ -105,9 +105,24 @@
  return Math.round((r.min + r.max) / 2);
  }
 
+ function localWindowAmount (it) {
+ var w = it && it.weosWindow;
+ var q = w && w.serviceScope === 'supply_only' && w.localQuote;
+ return q && /^[A-Z]{3}$/.test(q.currency) && q.currency !== 'INR' &&
+   Number.isFinite(q.amount) && q.amount > 0 ? q : null;
+ }
+ function localWindowMoney (amount, currency) {
+ return new Intl.NumberFormat('en', {style:'currency',currency:currency}).format(amount);
+ }
+ function quoteLocalSummary (items) {
+ var rows = (items || []).map(localWindowAmount);
+ if (!rows.length || !rows[0] || rows.some(function (r) { return !r || r.currency !== rows[0].currency; })) return null;
+ return localWindowMoney(rows.reduce(function (n, row) { return n + row.amount; },0),rows[0].currency);
+ }
  function itemAmountLabel (it) {
- return it && it.weosWindow && it.weosWindow.basis === 'pending'
- ? 'Price pending' : fmtINR(itemExactAmount(it));
+ if (it && it.weosWindow && it.weosWindow.basis === 'pending') return 'Price pending';
+ var local = localWindowAmount(it);
+ return local ? localWindowMoney(local.amount,local.currency) : fmtINR(itemExactAmount(it));
  }
 
  function hasWeosWindow (items) {
@@ -1738,6 +1753,8 @@
  }
 
  function trackLiveCalcIfNeeded () {
+ var calc = getCalcContainer();
+ if (calc && (calc.dataset.wmAnalyticsCalculationOwner || calc.classList.contains('domal-live'))) return;
  var inr = readPriceInr();
  if (!inr || inr <= 0 || inr === lastTrackedLiveInr) return;
  lastTrackedLiveInr = inr;
@@ -2409,7 +2426,7 @@
  '<div class="cart-actions-bar">' +
  '<div class="cart-actions-summary">' +
  '<span class="cart-actions-summary-label">' + (hasWeosPending(cart) ? 'Priced items subtotal' : 'Subtotal') + ' · ' + cart.length + ' item' + (cart.length === 1 ? '' : 's') + '</span>' +
- '<span class="cart-actions-summary-value">' + fmtINR(subExact) + '</span>' +
+ '<span class="cart-actions-summary-value">' + (quoteLocalSummary(cart) || fmtINR(subExact)) + '</span>' +
  '</div>' +
  '<div class="cart-actions-grid">';
 
@@ -3131,6 +3148,11 @@
  });
  }
 
+ function estimateCalculatorSource (items) {
+ var matches = items.filter(function (it) { return !!it.weosWindow; }).length;
+ return matches === 0 ? 'legacy' : matches === items.length ? 'weos' : 'mixed';
+ }
+
  function sendLeadEmailReady (lead, items, intent, paymentMeta) {
  return new Promise(function (resolve) {
  if (!window.EmailSubmitter || typeof window.EmailSubmitter.submit !== 'function') {
@@ -3151,6 +3173,7 @@
  : 'Get-Exact-Price Enquiry · ' + (lead.name || 'Lead') + ' · ' + (lead.city || '—');
 
  var body = buildLeadEmailBody(lead, items, intent, paymentMeta);
+ var requestToken = {};
 
  window.EmailSubmitter.submit({
  subject: subject,
@@ -3169,8 +3192,8 @@
  ccEmail: leadCcEmail(lead),
  onSuccess: function () {
  try {
- if (typeof window.trackMobileLeadSubmit === 'function') {
- window.trackMobileLeadSubmit(intent, items.length);
+ if (intent === 'exact' && typeof window.trackMobileLeadSubmit === 'function') {
+ window.trackMobileLeadSubmit(intent, items.length, requestToken, estimateCalculatorSource(items));
  }
  } catch (e) { /* optional */ }
  resolve({ ok: true });
@@ -3299,7 +3322,7 @@
  function loadQuotePdfAssets () {
  if (window.PDFLib && window.AlluKraftQuotePdf) return Promise.resolve();
  if (!quotePdfAssets) {
- var version = '20261211-area-glass';
+ var version = '20261211-window-catalogue';
  quotePdfAssets = Promise.all(['vendor/pdf-lib-1.17.1.min.js', 'allukraft-quote-pdf.js'].map(function (path) {
  return new Promise(function (resolve, reject) {
  var script = document.createElement('script');
@@ -3322,7 +3345,7 @@
  return quotePdfAssets;
  }
 
- function openQuoteDownload (result) {
+ function openQuoteDownload (result, onDownload) {
  var url = URL.createObjectURL(new Blob([result.bytes], { type: 'application/pdf' }));
  var dialog = document.createElement('dialog');
  dialog.id = 'wmPdfReady';
@@ -3353,6 +3376,8 @@
  // Safari can open the PDF viewer instead of saving to Downloads.
  anchor.target = '_blank';
  anchor.rel = 'noopener';
+ // Count the visitor choosing Save PDF, not our popup or email side effect.
+ anchor.addEventListener('click', onDownload, {once:true});
  function release () {
  dialog.remove();
  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
@@ -3397,6 +3422,8 @@
  openingWidthMm: it.weosWindow && it.weosWindow.selection && it.weosWindow.selection.width,
  openingHeightMm: it.weosWindow && it.weosWindow.selection && it.weosWindow.selection.height,
  amount: itemExactAmount(it),
+ serviceScope: it.weosWindow && it.weosWindow.serviceScope,
+ localQuote: localWindowAmount(it),
  pending: !!(it.weosWindow && it.weosWindow.basis === 'pending'),
  drawing: it.weosWindow && it.weosWindow.drawing
  };
@@ -3408,13 +3435,13 @@
  }).then(function (result) {
  closeForm();
  closeSheet();
- openQuoteDownload(result);
+ openQuoteDownload(result, function () {
  try {
- if (typeof window.trackEstimatePdfDownload === 'function') window.trackEstimatePdfDownload(items.length, total);
- else if (typeof gtag === 'function') gtag('event', 'estimate_pdf_download',{
- event_category:'Project Estimate',estimate_item_count:items.length,total_amount:total,value:Math.round(total || 0)
- });
+ if (typeof window.trackEstimatePdfDownload === 'function') {
+ window.trackEstimatePdfDownload(items.length, total, estimateCalculatorSource(items));
+ }
  } catch (eTrack) { /* optional */ }
+ });
  // Keep the historical lead notification independent of the customer's PDF.
  sendLeadEmail(lead, items, 'export-pdf').then(function (result) {
  if (!result || (!result.ok && result.reason !== 'pending')) {
@@ -3832,7 +3859,7 @@
  function handleFormSubmit (e) {
  e.preventDefault();
  var form = e.target;
- if (!form.reportValidity()) return;
+ if (form._wmExactPending || !form.reportValidity()) return;
 
  var lead = collectLead(form);
  writeLead(lead);
@@ -3859,8 +3886,13 @@
  return;
  }
 
- sendLeadEmail(lead, items, intent).then(function (result) {
- if (submit) submit.classList.remove('is-loading');
+ form._wmExactPending = true;
+ if (submit) submit.disabled = true;
+ sendLeadEmail(lead, items, intent).catch(function () {
+ return {ok:false, reason:'Submit failed'};
+ }).then(function (result) {
+ form._wmExactPending = false;
+ if (submit) { submit.disabled = false; submit.classList.remove('is-loading'); }
  closeForm();
  showExactPriceInline(lead);
 

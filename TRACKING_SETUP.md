@@ -9,27 +9,15 @@
 - **Contact form:** Already had EmailSubmitter; sends full body with name, phone, email, city, product, message
 
 ### 2. Form Submission Counting (GA4)
-- **Contact form:** `generate_lead` + `form_submit` events on submit
-- **Calculator forms:** `generate_lead` + `calculator_form_submit` events on submit
-- **Where to see in GA4:** Reports → Engagement → Events → filter by `generate_lead` or `form_submit`
+- Use `generate_lead` for successful contact/quote enquiries. Do not add the calculator detail events as additional lead key events.
+- Calculator detail events: `calculator_quote_submit` for a successful legacy quote form and `calculator_mobile_submit` for a successful explicit exact-price enquiry.
+- Opening the PDF dialog or sending its automatic notification is not an enquiry conversion. The customer's first click on **Save PDF** emits only `calculator_pdf_download`. A paid-order email notification is not a calculator enquiry either.
+- See GA4 Reports → Engagement → Events or DebugView. The event parameter `calculator_source` distinguishes `legacy`, `weos`, or `mixed` where a project includes both.
 
-### 3. Calculator Event Tracking (Already Existed)
-- `calculator_view` – when user lands on calculator page
-- `calculator_size_change` – when size/dimensions are entered
-- `calculator_material_selection` – when glass/coating/lock/mesh selected
-- `calculator_calculation` – when price is calculated
-- `calculator_form_submit` – when quote form is submitted
-
-## GA4 Conversion Setup (Recommended)
-
-To track form submissions as **Conversions** in GA4:
-
-1. Go to **Google Analytics 4** → Admin → Events
-2. Find `generate_lead` in the event list
-3. Toggle **Mark as conversion** = ON
-4. Optional: Add custom conversion for `form_submit` too
-
-This lets you see conversion count in GA4 dashboard and use it in campaigns.
+### 3. Calculator Usage
+- `calculator_view` and `calculator_calculation` cover legacy and WEOS calculators. Re-rendering the same configuration does not count again; changing a valid configuration does.
+- `calculator_size_change` and `calculator_material_selection` are legacy diagnostics, debounced to reduce noise.
+- In GA4 Admin → Key events, keep `generate_lead` for the lead KPI. Do not count `calculator_pdf_download`, `calculator_mobile_submit` or `calculator_quote_submit` again as leads. Use an event-scoped custom dimension if reports need to break out `calculator_source`.
 
 ## Email Details in Inbox
 

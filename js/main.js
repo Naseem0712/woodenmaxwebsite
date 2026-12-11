@@ -360,22 +360,56 @@
   // is written back to the project estimate, and no browser geolocation is used.
   var windowMarketCurrencies = { AE:'AED', SA:'SAR', QA:'QAR', GB:'GBP', US:'USD',
     CA:'CAD', DE:'EUR', FR:'EUR', AU:'AUD', SG:'SGD' };
-  var windowMarketFx = null;
-  global.woodenMaxWindowMarketAmount = function (amountInr, country) {
-    var amount = Number(amountInr);
-    var cc = String(country || '').toUpperCase();
-    var currency = windowMarketCurrencies[cc];
-    if (!(amount > 0) || !isFinite(amount) || !currency) return Promise.resolve(null);
-    if (!windowMarketFx) windowMarketFx = fetchJson(FX_URL).then(function (fx) {
-      if (!fx || !fx.rates) { windowMarketFx = null; return null; }
-      return fx;
-    });
+  // Current legal tender identifiers from Unicode CLDR 48 currencyData.
+  // https://github.com/unicode-org/cldr-json/blob/main/LICENSE
+  Object.assign(windowMarketCurrencies, {"AC":"SHP","AD":"EUR","AE":"AED","AF":"AFN","AG":"XCD","AI":"XCD","AL":"ALL","AM":"AMD","AO":"AOA","AR":"ARS","AS":"USD","AT":"EUR","AU":"AUD","AW":"AWG","AX":"EUR","AZ":"AZN","BA":"BAM","BB":"BBD","BD":"BDT","BE":"EUR","BF":"XOF","BG":"EUR","BH":"BHD","BI":"BIF","BJ":"XOF","BL":"EUR","BM":"BMD","BN":"BND","BO":"BOB","BQ":"USD","BR":"BRL","BS":"BSD","BT":"BTN","BV":"NOK","BW":"BWP","BY":"BYN","BZ":"BZD","CA":"CAD","CC":"AUD","CD":"CDF","CF":"XAF","CG":"XAF","CH":"CHF","CI":"XOF","CK":"NZD","CL":"CLP","CM":"XAF","CN":"CNY","CO":"COP","CR":"CRC","CU":"CUP","CV":"CVE","CW":"XCG","CX":"AUD","CY":"EUR","CZ":"CZK","DE":"EUR","DG":"USD","DJ":"DJF","DK":"DKK","DM":"XCD","DO":"DOP","DZ":"DZD","EA":"EUR","EC":"USD","EE":"EUR","EG":"EGP","EH":"MAD","ER":"ERN","ES":"EUR","ET":"ETB","EU":"EUR","FI":"EUR","FJ":"FJD","FK":"FKP","FM":"USD","FO":"DKK","FR":"EUR","GA":"XAF","GB":"GBP","GD":"XCD","GE":"GEL","GF":"EUR","GG":"GBP","GH":"GHS","GI":"GIP","GL":"DKK","GM":"GMD","GN":"GNF","GP":"EUR","GQ":"XAF","GR":"EUR","GS":"GBP","GT":"GTQ","GU":"USD","GW":"XOF","GY":"GYD","HK":"HKD","HM":"AUD","HN":"HNL","HR":"EUR","HT":"HTG","HU":"HUF","IC":"EUR","ID":"IDR","IE":"EUR","IL":"ILS","IM":"GBP","IN":"INR","IO":"USD","IQ":"IQD","IR":"IRR","IS":"ISK","IT":"EUR","JE":"GBP","JM":"JMD","JO":"JOD","JP":"JPY","KE":"KES","KG":"KGS","KH":"KHR","KI":"AUD","KM":"KMF","KN":"XCD","KP":"KPW","KR":"KRW","KW":"KWD","KY":"KYD","KZ":"KZT","LA":"LAK","LB":"LBP","LC":"XCD","LI":"CHF","LK":"LKR","LR":"LRD","LS":"ZAR","LT":"EUR","LU":"EUR","LV":"EUR","LY":"LYD","MA":"MAD","MC":"EUR","MD":"MDL","ME":"EUR","MF":"EUR","MG":"MGA","MH":"USD","MK":"MKD","ML":"XOF","MM":"MMK","MN":"MNT","MO":"MOP","MP":"USD","MQ":"EUR","MR":"MRU","MS":"XCD","MT":"EUR","MU":"MUR","MV":"MVR","MW":"MWK","MX":"MXN","MY":"MYR","MZ":"MZN","NA":"NAD","NC":"XPF","NE":"XOF","NF":"AUD","NG":"NGN","NI":"NIO","NL":"EUR","NO":"NOK","NP":"NPR","NR":"AUD","NU":"NZD","NZ":"NZD","OM":"OMR","PA":"PAB","PE":"PEN","PF":"XPF","PG":"PGK","PH":"PHP","PK":"PKR","PL":"PLN","PM":"EUR","PN":"NZD","PR":"USD","PS":"ILS","PT":"EUR","PW":"USD","PY":"PYG","QA":"QAR","RE":"EUR","RO":"RON","RS":"RSD","RU":"RUB","RW":"RWF","SA":"SAR","SB":"SBD","SC":"SCR","SD":"SDG","SE":"SEK","SG":"SGD","SH":"SHP","SI":"EUR","SJ":"NOK","SK":"EUR","SL":"SLE","SM":"EUR","SN":"XOF","SO":"SOS","SR":"SRD","SS":"SSP","ST":"STN","SV":"USD","SX":"XCG","SY":"SYP","SZ":"SZL","TA":"GBP","TC":"USD","TD":"XAF","TF":"EUR","TG":"XOF","TH":"THB","TJ":"TJS","TK":"NZD","TL":"USD","TM":"TMT","TN":"TND","TO":"TOP","TR":"TRY","TT":"TTD","TV":"AUD","TW":"TWD","TZ":"TZS","UA":"UAH","UG":"UGX","UM":"USD","US":"USD","UY":"UYU","UZ":"UZS","VA":"EUR","VC":"XCD","VE":"VES","VG":"USD","VI":"USD","VN":"VND","VU":"VUV","WF":"XPF","WS":"WST","XK":"EUR","YE":"YER","YT":"EUR","ZA":"ZAR","ZM":"ZMW","ZW":"ZWG"});
+  var windowMarketFx = null, windowCountryLookup;
+  global.woodenMaxWindowCountry = function () {
+    if (pricingCountryOverride()) return Promise.resolve(pricingCountryOverride());
+    if (windowCountryLookup) return windowCountryLookup;
+    // Same-origin edge detection; retain only the country, not the trace or IP.
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 2200);
+    windowCountryLookup = fetch('/cdn-cgi/trace', {credentials:'omit',cache:'no-store',signal:controller.signal})
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (s) { return s.match(/(?:^|\n)loc=([A-Z]{2})(?:\r?\n|$)/)?.[1] || 'IN'; })
+      .then(function (cc) { return cc === 'XX' ? 'IN' : cc; })
+      .catch(function () { return 'IN'; })
+      .finally(function () { clearTimeout(timer); });
+    return windowCountryLookup;
+  };
+  global.woodenMaxWindowMarketQuote = function (amountInr, country) {
+    var amount = Number(amountInr), cc = String(country || '').toUpperCase();
+    if (!(amount > 0) || !isFinite(amount)) return Promise.resolve(null);
+    var currency = EUROZONE[cc] ? 'EUR' : windowMarketCurrencies[cc];
+    var cached = global.__wmPricing;
+    if (!currency && cached?.countryCode === cc && cached.currency) currency = cached.currency;
+    if (!currency || currency === 'INR') return Promise.resolve(null);
+    if (!windowMarketFx) {
+      var controller = new AbortController();
+      var expiry = setTimeout(function () { controller.abort(); }, 3000);
+      windowMarketFx = fetch(FX_URL,{credentials:'omit',signal:controller.signal})
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (fx) {
+          if (!fx || !fx.rates) { windowMarketFx = null; return null; }
+          return fx;
+        }).finally(function () { clearTimeout(expiry); });
+    }
     return windowMarketFx.then(function (fx) {
       var rate = fx && Number(fx.rates[currency]);
       if (!(rate > 0)) return null;
-      var adjusted = amount * rate * (1 + premiumForCountry(cc));
-      return new Intl.NumberFormat(localeFor(cc, currency), { style:'currency', currency:currency,
-        maximumFractionDigits:0, minimumFractionDigits:0 }).format(adjusted);
+      var multiplier = 1 + premiumForCountry(cc);
+      var fmt = new Intl.NumberFormat(localeFor(cc,currency),{style:'currency',currency:currency});
+      var digits = fmt.resolvedOptions().maximumFractionDigits;
+      var base = Math.pow(10,digits);
+      var adjusted = Math.round(amount * rate * multiplier * base) / base;
+      return {amount:adjusted,currency:currency,formatted:fmt.format(adjusted),market:cc,marketMultiplier:multiplier};
+    });
+  };
+  global.woodenMaxWindowMarketAmount = function (amountInr, country) {
+    return global.woodenMaxWindowMarketQuote(amountInr,country).then(function (result) {
+      return result ? result.formatted : null;
     });
   };
 
