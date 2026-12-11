@@ -15,6 +15,31 @@
   const sizes = [...root.querySelectorAll('[data-size]')];
   const form = root.querySelector('form');
   const status = root.querySelector('.domal-live-status');
+  let specPanel, specTable;
+  if (status && typeof status.insertAdjacentElement === 'function') {
+    specPanel = document.createElement('details');
+    specPanel.className = 'wm-track-selected-specs';
+    specPanel.open = true;
+    specPanel.hidden = true;
+    const heading = document.createElement('summary');
+    heading.textContent = 'Selected window specifications';
+    specTable = document.createElement('dl');
+    specPanel.append(heading, specTable);
+    status.insertAdjacentElement('afterend', specPanel);
+  }
+  function showSpecs(rows) {
+    if (!specTable) return;
+    specTable.replaceChildren();
+    rows.forEach(row => {
+      if (!row?.label || !row?.value) return;
+      const key = document.createElement('dt');
+      key.textContent = row.label;
+      const value = document.createElement('dd');
+      value.textContent = row.value;
+      specTable.append(key, value);
+    });
+    specPanel.hidden = specTable.childElementCount === 0;
+  }
   const drawing = root.querySelector('img');
   const field = name => form.elements.namedItem(name);
   const chosen = name => field(name).selectedOptions[0].textContent.split(' · ')[0];
@@ -39,7 +64,9 @@
     const valid = form.checkValidity();
     add.disabled = !valid || waiting || !store();
     const edit = store()?.get(store()?.getEditing());
-    add.textContent = edit?.weosWindow?.page === key ? 'Update in My Estimate' : 'Add to My Estimate';
+    const quoted = latest?.amountInr != null;
+    add.textContent = edit?.weosWindow?.page === key ? 'Update in My Estimate'
+      : page && !quoted && !waiting ? 'Save for a custom quote' : 'Add to My Estimate';
     const url = new URL(quote);
     if (valid) {
       const x = input();
@@ -69,6 +96,7 @@
     clearTimeout(timer);
     const current = ++serial;
     latest = null;
+    showSpecs([]);
     waiting = false;
     setPrice(null);
     if (drawing) {
@@ -123,14 +151,18 @@
           drawing.alt = `${casement ? openingLabel() : tracks + "-track"} layout drawing for ${request.width} × ${request.height} mm`;
           drawing.hidden = false;
         }
-        const isPriceForSelection = !visualOnly && data.glass === selection.glass && data.finish === selection.finish &&
+        const savedDrawing = fourTrackBudget ? '' : toSafeImage(data.previewSvg);
+        const isPriceForSelection = !visualOnly && (fourTrackBudget || !!savedDrawing) &&
+          data.glass === selection.glass && data.finish === selection.finish &&
           ['verified','indicative'].includes(data.priceBasis);
         const n = isPriceForSelection ? data.priceBeforeGst?.lineTotal : null;
         latest = { amountInr: typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null,
-          basis: isPriceForSelection ? data.priceBasis : 'pending', svg: data.previewSvg,
-          specs: Array.isArray(data.windowSpecs) ? data.windowSpecs : [],
+          basis: isPriceForSelection ? data.priceBasis : 'pending', svg: data.previewSvg, savedDrawing,
+          specs: Array.isArray(data.windowSpecs) ? data.windowSpecs.filter(row => isPriceForSelection ||
+            (row && /^(profile series|track section|top \/ bottom track|side tracks|outer frame)$/i.test(row.label))) : [],
           notes: isPriceForSelection && Array.isArray(data.priceNotes) ? data.priceNotes : [] };
         setPrice(latest.amountInr);
+        showSpecs(latest.specs);
         status.textContent = fourTrackBudget
           ? (latest.amountInr ? '4-track budget amount. Final layout, glass fit and price are confirmed on the project quote.'
             : 'Budget pricing unavailable for this size or selection. Save it for a custom 4-track quote.')
@@ -223,7 +255,7 @@
       productId:series || key, calculatorId:key, pageUrl, area:`${sel.width} × ${sel.height} mm`,
       qty:sel.qty, exactAmount:price ?? 0, amount:price == null ? 'Price pending' : format(price),
       range:{min:price ?? 0,max:price ?? 0}, details,
-      weosWindow:{page:key,selection:sel,basis:price == null ? 'pending' : latest.basis, drawing:toSafeImage(latest?.svg)}
+      weosWindow:{page:key,selection:sel,basis:price == null ? 'pending' : latest.basis, drawing:latest?.savedDrawing || ''}
     };
     if (edit) { s.update(activeEdit.itemId,row); s.clearEditing(); } else s.add(row);
     syncButtonAndQuoteLink();
