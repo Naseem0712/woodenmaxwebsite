@@ -1,0 +1,22 @@
+.minimul-luxury .villa-hero{padding-bottom:1.75rem}
+.minimul-luxury .minimul-facts{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.25rem;list-style:none}
+.minimul-luxury .minimul-facts li{border:1px solid #e4dfd3;border-radius:.45rem;background:rgba(255,255,255,.6);padding:.42rem .65rem;font-size:.875rem}
+.minimul-luxury #wm-standard-packages{margin-top:0}
+.minimul-luxury #product-quote-panel{margin-top:1.6rem}
+.minimul-luxury .minimul-more{margin:.85rem 0;padding:.65rem .85rem;border:1px solid #e4dfd3;border-radius:.55rem;background:#fff}
+.minimul-luxury .minimul-more summary{cursor:pointer;font-weight:650}
+.minimul-luxury .minimul-more .minimul-sizes{margin-top:.65rem}
+.minimul-luxury .minimul-related-quick a{color:#414f3f;text-underline-offset:3px}
+.minimul-luxury .wm-window-details-below{width:min(1120px,calc(100% - 2rem));margin:1.4rem auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.minimul-luxury .wm-window-details-below>section{margin:0!important;padding:.9rem 1rem!important;border:1px solid #e4dfd3;border-radius:.65rem;background:#fff!important;min-width:0}
+.minimul-luxury .wm-window-details-below>section>.container{width:100%;max-width:none;padding:0}
+.minimul-luxury .wm-window-details-below h2{font-size:1.34rem}
+.minimul-luxury .wm-window-details-below h3{margin:.55rem 0 .28rem}
+.minimul-luxury .wm-window-details-below a{color:#414f3f;text-underline-offset:3px}
+.minimul-luxury .wm-window-details-below #faqs{grid-column:1/-1}
+.minimul-luxury .related-windows{margin-top:1.5rem!important;padding:1.5rem 0!important;background:#f5f2e9!important;color:#242724!important;border-top:1px solid #e4dfd3}
+.minimul-luxury .related-windows :is(h2,h3,p,a){color:#354032!important}
+.minimul-luxury .related-windows ul{columns:2;column-gap:2rem}
+.minimul-luxury .villa-card h3{font-weight:650}
+@media(max-width:760px){.minimul-luxury .wm-window-details-below{grid-template-columns:minmax(0,1fr)}.minimul-luxury .related-windows ul{columns:1}}
+@media(max-width:390px){.minimul-luxury .villa-card-grid{gap:.55rem}.minimul-luxury .villa-card-content button{font-size:.82rem}.minimul-luxury .minimul-more .minimul-sizes{grid-template-columns:repeat(2,minmax(0,1fr))}}
