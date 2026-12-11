@@ -113,8 +113,33 @@
   }
   </script>
 
+<style>
+[data-minimul-page] .product-detail-hero[data-product-page-layout] > .container {display:block;max-width:1160px;width:calc(100% - 2rem);margin-inline:auto;padding-inline:0;}
+[data-minimul-page] .product-detail-hero .wm-product-pilot-intro{margin-bottom:1.25rem!important;}
+[data-minimul-page] .minimul-flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(1rem,3vw,2rem);}
+[data-minimul-page] .minimul-flow > *{min-width:0;margin:0;width:100%;}
+[data-minimul-page] .minimul-flow .product-main-image-container{width:100%;aspect-ratio:4/3;height:auto;min-height:0;background:#f3f0ea;}
+[data-minimul-page] .minimul-flow .product-main-image-container img{width:100%;height:100%;object-fit:contain;}
+[data-minimul-page] .minimul-flow .wm-window-side-stack{margin-top:1rem;}
+[data-minimul-page] .minimul-config-column{display:grid;gap:1rem;}
+[data-minimul-page] .minimul-flow .wm-window-calc-guide{width:100%;margin:0;padding:clamp(.9rem,2.2vw,1.4rem);box-sizing:border-box;}
+[data-minimul-page] #price-calculator-seo-slim-luxury{scroll-margin-top:7rem;}
+[data-minimul-page] .minimul-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;}
+[data-minimul-page] .minimul-fields label{display:grid;gap:.25rem;font-weight:600;font-size:.9rem;color:#253044;}
+[data-minimul-page] .minimul-fields .minimul-wide{grid-column:1/-1;}
+[data-minimul-page] .minimul-fields input,[data-minimul-page] .minimul-fields select{width:100%;min-width:0;min-height:44px;padding:.45rem .55rem;border:1px solid #aeb7c4;background:#fff;color:#172238;border-radius:.5rem;font:inherit;box-sizing:border-box;}
+[data-minimul-page] .minimul-note{margin:.65rem 0;line-height:1.45;font-size:.85rem;color:#475569;}
+[data-minimul-page] .minimul-result{display:block;margin-top:.85rem;padding:.65rem .7rem;border-radius:.5rem;background:#f4f1e9;color:#243046;font-weight:600;}
+[data-minimul-page] .minimul-button:not([hidden]){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.55rem .9rem;border:1px solid #b5a98f;border-radius:.55rem;color:#202938;background:#f7f3ea;text-decoration:none;font:inherit;font-weight:650;cursor:pointer;}
+[data-minimul-page] .wm-window-details-below {margin:0;padding:1rem 0 1.5rem;}
+[data-minimul-page] .wm-window-details-below > section{width:auto;max-width:1160px;margin-inline:auto;padding:1.1rem 1rem;}
+[data-minimul-page] .wm-window-details-below > section > .container{width:100%;max-width:none;margin:0;padding:0;}
+[data-minimul-page] .wm-window-details-below .section-title{margin:0 0 .5rem;}
+[data-minimul-page] .wm-window-details-below p{margin:0 0 .65rem;}
+@media(max-width:760px){[data-minimul-page] .minimul-flow{grid-template-columns:minmax(0,1fr);} [data-minimul-page] .minimul-config-column{grid-row:1;} [data-minimul-page] .minimul-fields input,[data-minimul-page] .minimul-fields select{font-size:16px;}}
+</style>
 </head>
-<body class="morning-seo-page page-window-pro" data-product-family="aluminium-window">
+<body class="morning-seo-page page-window-pro" data-product-family="aluminium-window" data-minimul-page>
   
 
   
@@ -160,7 +185,7 @@
             <p><strong>MINIMUL</strong> is a luxury aluminium sliding series with a <strong>14 mm interlock sightline</strong> and clean 90° male–female joints. Choose two or four glass shutters on two tracks, with compatible 5–13.5 mm non-DGU glass.</p>
             <p>Designed for villa living rooms and wide feature openings. Compare <a href="/products/aluminium-windows/system-sliding-window-price">standard system sliding windows</a> or see more <a href="/products/aluminium-windows/slimline-aluminium-window">slimline aluminium options</a>.</p>
           </div>
-          <a class="wm-calculator-finder" href="#price-calculator-seo-slim-luxury">MINIMUL Quote Options</a>
+          <a class="minimul-button" href="#price-calculator-seo-slim-luxury">Configure &amp; Get a Quote</a>
         </div>
         <aside style="padding:0 0 1.5rem;border-bottom:1px solid #e2e8f0;margin-bottom:1.5rem;" aria-label="On-page internal links">
       <p style="margin:0 0 0.5rem;font-size:0.9rem;color:#64748b;font-weight:600;">Explore next</p>
@@ -178,7 +203,7 @@
     </aside>
       </div>
 
-      <div class="product-detail-grid wm-product-pilot-flow">
+      <div class="minimul-flow">
         <div class="product-image-gallery wm-product-pilot-gallery">
           <div class="product-main-image-container">
             <img loading="eager" fetchpriority="high" id="product-main-image" src="/images/products/slim aluminium window/slim-aluminium-window-luxury-villa.webp" alt="slim aluminium window luxury villa" title="Slim aluminium window luxury villa design" width="1200" height="800" class="product-main-image" decoding="async">
@@ -213,16 +238,28 @@
             </div>
           </div>
         </div>
-        <div class="wm-product-pilot-calculator-column" id="window-price-calculator">
+        <div class="minimul-config-column" id="window-price-calculator">
           <section id="price-calculator-seo-slim-luxury" class="wm-window-calc-guide" aria-labelledby="minimul-quote">
-            <span class="section-label" style="display:inline-block;margin-bottom:.5rem;">Quote by configuration</span>
-            <h2 id="minimul-quote">Get a MINIMUL price for your opening</h2>
-            <p>Share the opening width × height, quantity, glass preference and project location. Tell us whether you want two or four glass shutters and a separate rolling mosquito screen.</p>
-            <div class="wm-window-order-cta__actions">
-              <a href="/contact?product=slim-aluminium-window-price-luxury" class="btn btn-primary">Request MINIMUL Quote</a>
-              <a href="https://wa.me/917895328080?text=Hi%20WoodenMax%2C%20I%27d%20like%20a%20quote%20for%20MINIMUL%20two-track%20sliding%20windows." class="btn btn-outline" rel="noopener" target="_blank">Ask on WhatsApp</a>
-            </div>
-            <p style="margin-top:1rem;">Supply and installation are available in Telangana and Delhi NCR. Elsewhere in India, projects below ₹15 lakh are supply only; larger projects are reviewed individually. International orders are supply only.</p>
+            <span class="section-label">2-track system · Custom configuration</span>
+            <h2 id="minimul-quote">Configure your MINIMUL window</h2>
+            <p>Enter your opening size to calculate area and prepare a quote request. All dimensions are opening dimensions, not glass cut sizes.</p>
+            <form id="minimul-form" aria-describedby="minimul-price-status">
+              <div class="minimul-fields">
+                <label>Size unit<select name="unit"><option value="mm">Millimetres (mm)</option><option value="ft">Feet (ft)</option></select></label>
+                <label>Quantity<input name="qty" type="number" value="1" min="1" step="1" required></label>
+                <label>Width<input name="width" type="number" min="1" step="any" inputmode="decimal" required placeholder="e.g. 2400"></label>
+                <label>Height<input name="height" type="number" min="1" max="3657.6" step="any" inputmode="decimal" required placeholder="e.g. 1800"></label>
+                <label>Glass shutters<select name="shutters"><option>2</option><option>4</option></select></label>
+                <label>Glass thickness (mm)<input name="glass" type="number" min="5" max="13.5" step="any" inputmode="decimal" value="8" required></label>
+                <label class="minimul-wide">Mosquito screen<select name="mesh"><option>No mesh</option><option>Separate rolling mesh</option></select></label>
+              </div>
+              <p class="minimul-note">5–13.5 mm glass only, no DGU. Max height 12 ft (3,657.6 mm); tall openings still need design review.</p>
+              <output class="minimul-result" id="minimul-area" aria-live="polite">Enter width and height to calculate opening area.</output>
+              <p class="minimul-note" id="minimul-price-status"><strong>Instant price not available yet.</strong> Send your selected configuration for a quote.</p>
+              <button type="submit" class="minimul-button" hidden>Send configuration on WhatsApp</button>
+              <noscript><p>JavaScript is required for area calculation. <a href="tel:+917895328080">Call +91 789-5328080</a> for a quote.</p></noscript>
+            </form>
+            <p class="minimul-note">Supply and installation in Telangana and Delhi NCR. Elsewhere in India, projects below ₹15 lakh are supply only; larger projects are reviewed separately. International orders are supply only.</p>
           </section>
           <section id="wm-standard-packages" class="wm-window-calc-guide" aria-labelledby="minimul-layouts">
             <h2 id="minimul-layouts">Choose your two-track layout</h2>
@@ -340,5 +377,60 @@
 <script src="/js/site-footer.js?v=20261211-copy-verified" defer></script>
   <script src="/js/product-image-gallery.js?v=20260801s1" defer></script>
   <script src="/js/product-page-pilot.js?v=20261114m1" defer></script>
+<script>
+(() => {
+  const form = document.getElementById('minimul-form');
+  if (!form) return;
+  const field = (name) => form.elements.namedItem(name);
+  const out = document.getElementById('minimul-area');
+  const w = field('width'), h = field('height'), qty = field('qty'), glass = field('glass'), unit = field('unit');
+  const digits = new Intl.NumberFormat('en-IN', {maximumFractionDigits:2});
+  let previous = unit.value;
+  const update = () => {
+    const ft = unit.value === 'ft', factor = ft ? 304.8 : 1;
+    h.max = ft ? '12' : '3657.6';
+    w.min = h.min = ft ? '0.01' : '1';
+    w.placeholder = ft ? 'e.g. 8' : 'e.g. 2400';
+    h.placeholder = ft ? 'e.g. 6' : 'e.g. 1800';
+    if (!w.value || !h.value || !qty.value) {
+      out.textContent = 'Enter width and height to calculate opening area.';
+      return;
+    }
+    if (!w.validity.valid || !h.validity.valid || !qty.validity.valid) {
+      out.textContent = h.validity.rangeOverflow ? 'Height must not exceed 12 ft (3,657.6 mm).' : 'Check the opening size and quantity.';
+      return;
+    }
+    const area = (w.valueAsNumber * factor / 304.8) * (h.valueAsNumber * factor / 304.8);
+    out.textContent = digits.format(area) + ' sq ft per window · ' + digits.format(area * qty.valueAsNumber) + ' sq ft total';
+  };
+  form.addEventListener('input', update);
+  unit.addEventListener('change', () => {
+    if (unit.value !== previous) {
+      const factor = unit.value === 'ft' ? 1 / 304.8 : 304.8;
+      for (const input of [w, h]) if (input.value) input.value = String(Number((input.valueAsNumber * factor).toFixed(unit.value === 'ft' ? 5 : 1)));
+      previous = unit.value;
+    }
+    update();
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    update();
+    if (!form.reportValidity()) return;
+    const message = [
+      'Hi WoodenMax, please quote MINIMUL sliding windows:',
+      'Opening: ' + w.value + ' × ' + h.value + ' ' + unit.value,
+      'Quantity: ' + qty.value,
+      'Layout: 2 tracks / ' + field('shutters').value + ' glass shutters',
+      'Glass: ' + glass.value + ' mm (non-DGU)',
+      'Screen: ' + field('mesh').value,
+      out.textContent,
+      'Project location: '
+    ].join('\n');
+    location.assign('https://wa.me/917895328080?text=' + encodeURIComponent(message));
+  });
+  form.querySelector('button[type="submit"]').hidden = false;
+  update();
+})();
+</script>
 </body>
 </html>
