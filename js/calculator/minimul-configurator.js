@@ -121,7 +121,7 @@
     save.disabled = !x || x.height > 3657.6;
     presets.forEach((button) => {
       const [fw,fh]=button.dataset.size.split(',').map(Number);
-      button.setAttribute('aria-pressed', String(!!x && Math.abs(x.width-fw*304.8)<.04 && Math.abs(x.height-fh*304.8)<.04));
+      button.setAttribute('aria-pressed', String(!!x && Math.abs(x.width-fw*304.8)<.04 && Math.abs(x.height-fh*304.8)<.04 && (!button.dataset.shutters || x.glassShutters===Number(button.dataset.shutters))));
     });
     if (!x || !(x.height > 0 && x.width > 0)) {
       preview.hidden = true;
@@ -189,7 +189,15 @@
     unit.value = previous = 'ft';
     w.value = a;
     h.value = b;
+    if (button.dataset.shutters) field('shutters').value = button.dataset.shutters;
     schedule();
+    if (button.hasAttribute('data-villa-card')) {
+      const panel = document.getElementById(panelId);
+      if (panel) {
+        panel.scrollIntoView({block:'start', behavior:'auto'});
+        w.focus({preventScroll:true});
+      }
+    }
   }));
   form.addEventListener('submit', (event) => {
     event.preventDefault();
