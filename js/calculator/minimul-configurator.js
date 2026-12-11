@@ -141,6 +141,7 @@
       setPrice('Custom glass needs a quote. Tell us the build-up and thickness (5–13.5 mm, no DGU).');
       return;
     }
+    save.disabled = true;
     setPrice('Checking the selected configuration…');
     queued = setTimeout(async () => {
       const controller = new AbortController();
@@ -173,7 +174,10 @@
         setPrice('Price by confirmed quote. Send your selected configuration for review.');
       } catch (error) {
         if (generation === serial) setPrice('Online budget unavailable. You can still save or send the exact configuration for a quote.');
-      } finally { clearTimeout(fiveSeconds); }
+      } finally {
+        clearTimeout(fiveSeconds);
+        if (generation === serial) save.disabled = false;
+      }
     }, 280);
   };
   form.addEventListener('input', (e) => { if (e.target !== unit) schedule(); });
