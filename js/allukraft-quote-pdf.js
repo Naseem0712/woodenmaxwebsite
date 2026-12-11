@@ -151,7 +151,7 @@
       var brandX = M;
       if (logo) {
         var mark = logo.scaleToFit(cover ? 104 : 49, cover ? 62 : 27);
-        page.drawImage(logo,{x:M,y:H-(cover ? 72 : 61),width:mark.width,height:mark.height});
+        page.drawImage(logo,{x:M,y:H-(cover ? 81 : 61),width:mark.width,height:mark.height});
         brandX += (cover ? 122 : 62);
       }
       await ink('ALLUKRAFT™', brandX, H-50, cover ? 22 : 15, strong);
@@ -199,8 +199,16 @@
     y -= 11;
     await paragraph('To: ' + (clean(customer.name) || 'Customer'), {bold:true});
     await paragraph([customer.role, customer.mobile, customer.email].map(clean).filter(Boolean).join('  |  '));
-    var location = [customer.address, customer.area, customer.city, customer.district, customer.state, customer.pincode]
-      .map(clean).filter(function (s, i, fields) { return s && fields.findIndex(function(t){ return t.toLowerCase() === s.toLowerCase(); }) === i; }).join(', ');
+    var pin = clean(customer.pincode);
+    var place = [customer.city, customer.district].map(function (value) {
+      var v = clean(value);
+      return /^\d{6}$/.test(pin) && v.endsWith('(' + pin + ')')
+        ? clean(v.slice(0, -8)) : v;
+    });
+    var location = [customer.address, customer.area, place[0], place[1], customer.state, pin]
+      .map(clean).filter(function (v, i, fields) {
+        return v && fields.findIndex(function (other) { return other.toLowerCase() === v.toLowerCase(); }) === i;
+      }).join(', ');
     if (location) await paragraph('Project / Site: ' + location);
     y -= 12;
     await paragraph('Thank you for your enquiry. This estimate covers the designs, specifications and prices selected for your project.');
@@ -213,7 +221,7 @@
       group.count++;
       group.names.add(clean(line.name) || 'Product');
       (line.details || []).forEach(function (d) {
-        if (/^(series|glass|finish|coating|roof|material|profile)$/i.test(clean(d.label)) && clean(d.value)) {
+        if (/^(series|glass|finish|exterior finish|coating|roof|material|profile)$/i.test(clean(d.label)) && clean(d.value)) {
           group.selections.add(clean(d.value));
         }
       });
@@ -231,37 +239,43 @@
       y -= 9;
     }
 
-    var subtotal = 0, hasPending = false;
+    var subtotal = 0, pendingItems = [], pricedCount = 0;
     for (var offset = 0; offset < lines.length; offset += 2) {
       await start('Design / Specifications / Value', false);
       for (var j = offset; j < Math.min(offset + 2, lines.length); j++) {
         var line = lines[j];
         var amt = paise(line.amount);
-        hasPending = hasPending || line.pending === true;
-        if (!line.pending) subtotal += amt;
+        if (line.pending) pendingItems.push(String(j + 1).padStart(2,'0'));
+        else { subtotal += amt; pricedCount++; }
         var rowX = M + 224;
         var specLines = [];
         var seen = new Set();
-        var defs = (line.details || []).filter(function (entry) {
-          var label = clean(entry.label).toLowerCase();
-          var value = clean(entry.value).toLowerCase();
-          if (/^(product|category)$/.test(label)) return false;
-          if (label === 'area' && value === clean(line.area).toLowerCase()) return false;
-          var key = label + ':' + value;
-          if (seen.has(key)) return false;
+        var opening = clean(line.area);
+        var hasOpening = false;
+        var notes = [];
+        (line.details || []).forEach(function (entry) {
+          var label = clean(entry.label);
+          var value = clean(entry.value);
+          var l = label.toLowerCase(), v = value.toLowerCase();
+          if (!value || /^(product|category)$/.test(l)) return;
+          if (/^(quantity|qty)$/.test(l) && v === clean(line.qty || '1').toLowerCase()) return;
+          if (/^(area|area \/ size|size|opening size)$/.test(l) && v === opening.toLowerCase()) {
+            if (hasOpening) return;
+            hasOpening = true;
+          }
+          var key = l + ':' + v;
+          if (seen.has(key)) return;
           seen.add(key);
-          return true;
+          if (l === 'estimate note') { notes.push(value); return; }
+          if (label && v.startsWith(l + ' · ')) value = clean(value.slice(label.length + 3));
+          specLines.push((label ? label + ': ' : '') + value);
         });
-        if (line.area) defs.unshift({label:'Area / Size', value:line.area});
-        defs.forEach(function (spec) {
-          var label = clean(spec.label);
-          var val = clean(spec.value);
-          if (val) specLines.push((label ? label + ': ' : '') + val);
-        });
-        if (!defs.length) specLines.push('See the selected calculator configuration for details.');
+        if (opening && !hasOpening) specLines.unshift('Area / Size: ' + opening);
+        if (notes.length) specLines.push((notes.length > 1 ? 'Estimate notes: ' : 'Estimate note: ') + notes.join(' '));
+        if (!specLines.length) specLines.push('See the selected calculator configuration for details.');
         var img = await drawingPng(line.drawing);
         var drawing = img ? await documentPdf.embedPng(img) : null;
-        var scaled = drawing ? drawing.scaleToFit(204, 171) : null;
+        var scaled = drawing ? drawing.scaleToFit(204, 195) : null;
         var title = String(j + 1).padStart(2,'0') + '   ' + (line.name || 'Product');
         var wrappedTitle = wrap(title, CW - 18, 11, strong);
         var specCount = specLines.reduce(function (n,v) { return n + wrap(v, CW - 232, 9, normal).length; }, 0);
@@ -278,7 +292,8 @@
         if (drawing) {
           page.drawImage(drawing,{x:M+8+(204-scaled.width)/2,y:y-scaled.height+5,width:scaled.width,height:scaled.height});
         } else {
-          await ink('Drawing not included for this configuration', M+8,y-8,8,normal,mute);
+          await ink(line.pending ? 'Drawing pending design confirmation' : 'Drawing not included for this configuration',
+            M+8,y-8,8,normal,mute);
         }
         var originalPage = page;
         for (var k = 0; k < specLines.length; k++) {
@@ -291,14 +306,22 @@
       }
     }
 
-    await need(108);
+    await need(pendingItems.length ? 126 : 86);
     var gst = Math.round(subtotal * .18), total = subtotal + gst;
     await paragraph('Totals', {bold:true,size:13});
-    await paragraph((hasPending ? 'Priced items subtotal: ' : 'Subtotal before GST: ') + money(subtotal/100));
-    await paragraph('GST (18%): ' + money(gst/100));
-    await paragraph(hasPending ? 'Project total: pending configuration prices'
-      : 'Grand total incl. GST, before applicable freight: ' + money(total/100), {bold:true});
-    if (hasPending) await paragraph('Items marked price pending are not included in the priced subtotal.', {size:9,muted:true});
+    if (pricedCount) {
+      await paragraph((pendingItems.length ? 'Priced items subtotal before GST: ' : 'Subtotal before GST: ') + money(subtotal/100));
+      await paragraph('GST (18%): ' + money(gst/100));
+      await paragraph(pendingItems.length
+        ? 'Total incl. GST (priced items only): ' + money(total/100)
+        : 'Grand total incl. GST, before applicable freight: ' + money(total/100), {bold:true});
+    }
+    if (pendingItems.length) {
+      await paragraph('Full project grand total: Pending', {bold:true});
+      await paragraph((pendingItems.length === 1 ? 'Item ' : 'Items ') + pendingItems.join(', ') +
+        (pendingItems.length === 1 ? ' needs' : ' need') +
+        ' a confirmed price. Pending items and any applicable freight are not included.', {size:9,muted:true});
+    }
 
     await start('Terms & Conditions', false);
     for (var t = 0; t < TERMS.length; t++) {
