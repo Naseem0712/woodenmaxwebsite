@@ -13,7 +13,7 @@ class El {
   setAttribute(k,v) { this[k] = v; }
   append(...els) { this.children.push(...els); }
 }
-function fixture(isGuide = false) {
+function fixture(isGuide = false, fourTrackBudget = false) {
   const fields = {
     width: new El('1524'), height: new El('1219.2'), qty: new El('2'), market: new El('IN'),
     glass: new El('6mm_toughened'), finish: new El('black')
@@ -29,8 +29,8 @@ function fixture(isGuide = false) {
   form.elements = { namedItem:k => fields[k] };
   form.checkValidity = () => Number(fields.width.value) > 0;
   const root = new El();
-  root.dataset = { page: isGuide ? undefined : 'domal-window-price',
-    series:'27mm_domal', tracks:isGuide ? '4':'2', quote:'https://wa.me/123?text=Fixture', productName:'Fixture Window' };
+  root.dataset = { page: fourTrackBudget ? '4-track-sliding-window-price' : isGuide ? undefined : 'domal-window-price',
+    series:fourTrackBudget ? '4track_budget' : '27mm_domal', tracks:(isGuide || fourTrackBudget) ? '4':'2', quote:'https://wa.me/123?text=Fixture', productName:'Fixture Window' };
   root.querySelector = k => selectors[k]; root.querySelectorAll = () => []; root.closest=()=>null; root.id='domal-weos-preview';
   const data = {};
   quoteStore.__useMemoryBackend();
@@ -45,6 +45,12 @@ function fixture(isGuide = false) {
     URL:Object.assign(URL,{createObjectURL:()=>'blob:fixture',revokeObjectURL(){}}),
     fetch:async (url,o)=>{
       const x=JSON.parse(o.body); requests.push(x);
+      if (fourTrackBudget) return {ok:true,json:async()=>({
+        product:'4track_budget',system:'sliding',widthMm:x.width,heightMm:x.height,quantity:x.qty,
+        trackCount:4,glassShutters:null,meshShutters:null,glass:x.glass,finish:x.finish,
+        priceBasis:'indicative',estimateMethod:'three_track_cost_reference',previewSvg:null,
+        priceBeforeGst:{lineTotal:x.glass==='8mm_toughened' ? 84114.70 : 80300.12}
+      })};
       return {ok:true,json:async()=>({product:'27mm_domal',widthMm:x.width,heightMm:x.height,quantity:x.qty,trackCount:2,glassShutters:2,meshShutters:0,glass:x.glass,finish:x.finish,priceBasis:'indicative',previewSvg:'<svg/>',priceBeforeGst:{lineTotal:2500.26}})};
     },
     Blob, AbortController, Intl, Event, TextEncoder, btoa,
@@ -86,4 +92,28 @@ test('four-track request saves a draft without calling the old 2/3-track preview
   const a=fixture(true); a.selectors['[data-add-estimate]'].handlers.click();
   const x=a.cart.list()[1];
   assert.match(JSON.stringify(x.details),/4-track/); assert.equal(x.weosWindow.basis,'pending'); assert.equal(a.requests.length,0);
+});
+
+test('4-track budget and approved glass upgrade never use a three-track drawing', async () => {
+  const a=fixture(false,true);
+  await tick();
+  assert.match(a.selectors['[data-package-amount]'].textContent,/80,300\.12/);
+  assert.equal(a.requests[0].page,'4-track-sliding-window-price');
+  a.fields.glass.value='8mm_toughened';
+  a.fields.glass.selectedOptions=[{textContent:'8 mm clear toughened'}];
+  a.form.handlers.input({target:a.fields.glass});
+  await tick();
+  a.selectors['[data-add-estimate]'].handlers.click();
+  const x=a.cart.list()[1];
+  assert.equal(x.exactAmount,84114.70);
+  assert.equal(x.weosWindow.drawing,'');
+  assert.match(JSON.stringify(x.details),/Estimate basis.*4-track budget.*confirmed/);
+  const calls=a.requests.length;
+  a.fields.glass.value='dgu_5_8_5';
+  a.fields.glass.selectedOptions=[{textContent:'DGU · custom quote'}];
+  a.form.handlers.input({target:a.fields.glass});
+  await tick();
+  a.selectors['[data-add-estimate]'].handlers.click();
+  assert.equal(a.requests.length,calls);
+  assert.equal(a.cart.list()[2].weosWindow.basis,'pending');
 });

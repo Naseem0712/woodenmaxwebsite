@@ -5,6 +5,7 @@
   const { page, series, tracks: fixedTracks, quote, productName } = root.dataset;
   const tracks = Number(fixedTracks || 4);
   const casement = root.dataset.family === 'casement';
+  const fourTrackBudget = tracks === 4 && page === '4-track-sliding-window-price';
   const key = page || '4-track-sliding-window-price';
   const name = productName || document.querySelector('h1').textContent.trim();
   const quoteLink = root.querySelector('[data-window-quote]');
@@ -25,6 +26,7 @@
   const layoutLabel = () => casement ? openingLabel() + (field('extras')?.value !== 'none' ? ' · ' + chosen('extras') : '') : layout;
   const CASEMENT_GLASS = new Set(['6mm_toughened','8mm_toughened']);
   const GLASS = new Set(['5mm_clear_toughened','6mm_toughened','8mm_toughened','10mm_toughened','lam_5_152_5','dgu_5_8_5']);
+  const FOUR_TRACK_GLASS = new Set(['6mm_toughened','8mm_toughened']);
   const FINISH = new Set(['black','white','oak']);
   let timer, active, serial = 0, marketSerial = 0, blobUrl, requested = false, latest = null, waiting = false;
 
@@ -79,9 +81,14 @@
       status.textContent = !form.checkValidity() ? 'Enter valid opening dimensions and quantity.' : casement ? 'Save your custom layout to My Estimate for a matching quotation.' : 'Add the actual four-track opening to My Estimate. Price and panel layout need a custom quote.';
       return;
     }
+    if (fourTrackBudget && (!FOUR_TRACK_GLASS.has(field('glass').value) || !FINISH.has(field('finish').value))) {
+      syncButtonAndQuoteLink();
+      status.textContent = 'Selected glass or finish needs a custom 4-track quote. You can still add it to My Estimate.';
+      return;
+    }
     waiting = true;
     syncButtonAndQuoteLink();
-    status.textContent = 'Updating window drawing and price…';
+    status.textContent = fourTrackBudget ? 'Updating 4-track budget estimate…' : 'Updating window drawing and price…';
     timer = setTimeout(async () => {
       const controller = new AbortController();
       active = controller;
@@ -101,16 +108,21 @@
         if (!response.ok) throw Error('Preview unavailable');
         const data = await response.json();
         if (current !== serial) return;
-        const sameLayout = casement
+        const sameLayout = fourTrackBudget
+          ? (data.system === 'sliding' && data.trackCount === 4 && data.estimateMethod === 'three_track_cost_reference' &&
+            data.glassShutters === null && data.meshShutters === null && data.previewSvg === null)
+          : casement
           ? (data.system === 'casement' && data.opening === selection.opening && data.glassShutters === 1 && data.meshShutters === 0)
           : (data.trackCount === tracks && data.glassShutters === 2 && data.meshShutters === tracks - 2);
         if (data.product !== series || data.widthMm !== request.width || data.heightMm !== request.height ||
           data.quantity !== request.qty || !sameLayout ||
-          typeof data.previewSvg !== 'string' || !data.previewSvg.includes('<svg')) throw Error('Mismatched preview');
-        blobUrl = URL.createObjectURL(new Blob([data.previewSvg], { type: 'image/svg+xml' }));
-        drawing.src = blobUrl;
-        drawing.alt = `${casement ? openingLabel() : tracks + "-track"} layout drawing for ${request.width} × ${request.height} mm`;
-        drawing.hidden = false;
+          (!fourTrackBudget && (typeof data.previewSvg !== 'string' || !data.previewSvg.includes('<svg')))) throw Error('Mismatched preview');
+        if (!fourTrackBudget) {
+          blobUrl = URL.createObjectURL(new Blob([data.previewSvg], { type: 'image/svg+xml' }));
+          drawing.src = blobUrl;
+          drawing.alt = `${casement ? openingLabel() : tracks + "-track"} layout drawing for ${request.width} × ${request.height} mm`;
+          drawing.hidden = false;
+        }
         const isPriceForSelection = !visualOnly && data.glass === selection.glass && data.finish === selection.finish &&
           ['verified','indicative'].includes(data.priceBasis);
         const n = isPriceForSelection ? data.priceBeforeGst?.lineTotal : null;
@@ -119,7 +131,10 @@
           specs: Array.isArray(data.windowSpecs) ? data.windowSpecs : [],
           notes: isPriceForSelection && Array.isArray(data.priceNotes) ? data.priceNotes : [] };
         setPrice(latest.amountInr);
-        status.textContent = latest.amountInr
+        status.textContent = fourTrackBudget
+          ? (latest.amountInr ? '4-track budget amount. Final layout, glass fit and price are confirmed on the project quote.'
+            : 'Budget pricing unavailable for this size or selection. Save it for a custom 4-track quote.')
+          : latest.amountInr
           ? [latest.basis === 'indicative' ? 'WEOS budget estimate.' : 'WEOS package amount.', ...latest.notes].join(' ')
           : 'Base layout preview. The selected glass, finish or add-on still needs price confirmation.';
       } catch {
@@ -198,6 +213,7 @@
       {label:'Glass',value:chosen('glass')},
       {label:'Exterior finish',value:chosen('finish')},
       ...(latest?.specs || []),
+      ...(fourTrackBudget && price != null ? [{label:'Estimate basis',value:'4-track budget amount. Final layout, glass fit and price to be confirmed.'}] : []),
       {label:'Price status',value:price == null ? 'Confirmation required' : latest.basis === 'indicative' ? 'WEOS budget estimate' : 'WEOS package amount'},
       ...(latest?.notes || []).map(value => ({label:'Estimate note',value})),
       ...(casement && price == null && latest?.svg ? [{label:'Drawing note',value:'Base layout only; selected glass or add-ons need confirmation.'}] : [])

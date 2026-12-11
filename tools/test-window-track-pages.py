@@ -29,7 +29,11 @@ for page, (series, tracks) in PAGES.items():
         assert not box.xpath('.//select[@name="tracks"]') and len(box.xpath('.//*[@data-size]')) >= 4, page
         assert len(box.xpath('.//*[@data-window-quote]')) == 1, page
     else:
-        assert not els and 'No 4-track online calculator' in source, page
+        box, = els
+        assert (box.get("data-page"), box.get("data-series"), int(box.get("data-tracks"))) == (page, "4track_budget", 4)
+        assert "3-track costing model as a budget reference only" in source
+        assert not box.xpath('.//select[@name="tracks"] | .//img')
+        assert box.xpath('.//select[@name="glass"]/option[@value="8mm_toughened"]')
     assert len(d.xpath('//main//table')) >= 4, page
     assert len(d.xpath('//main//h3')) >= 4, page
     assert len(d.xpath('//*[@data-add-estimate]')) == 1
