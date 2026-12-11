@@ -277,14 +277,17 @@
       y -= 9;
     }
 
-    var subtotal = 0, domesticSubtotal = 0, exportSubtotal = 0, pendingItems = [], pricedCount = 0;
+    var subtotal = 0, domesticSubtotal = 0, exportSubtotal = 0, customCount = 0, indicativeCount = 0, pricedCount = 0;
     for (var offset = 0; offset < lines.length; offset += 2) {
       await start('Design / Specifications / Value', false);
       for (var j = offset; j < Math.min(offset + 2, lines.length); j++) {
         var line = lines[j];
-        var amt = paise(displayCurrency === 'INR' ? line.amount : line.localQuote.amount);
-        if (line.pending) pendingItems.push(String(j + 1).padStart(2,'0'));
+        var estimate = line.pending && displayCurrency === 'INR' ? paise(line.estimateAmount) : 0;
+        var isCustom = !!line.pending && !(estimate > 0);
+        var amt = estimate || paise(displayCurrency === 'INR' ? line.amount : line.localQuote.amount);
+        if (isCustom) customCount++;
         else {
+          if (estimate > 0) indicativeCount++;
           subtotal += amt; pricedCount++;
           if (line.serviceScope === 'supply_only') exportSubtotal += amt;
           else domesticSubtotal += amt;
@@ -306,7 +309,8 @@
           var label = clean(entry.label);
           var value = clean(entry.value);
           var l = label.toLowerCase(), v = value.toLowerCase();
-          if (!value || /^(product|category)$/.test(l)) return;
+          if (!value || /^(product|category|price status|indicative budget \(before gst\))$/.test(l)) return;
+          if (l === 'profile series') value = value.replace(/\s*mm\s+serjes\s+domal/i, ' mm Domal');
           if (/^(quantity|qty)$/.test(l) && v === clean(line.qty || '1').toLowerCase()) return;
           if (measured && (/^(area|area per window|area \(per window\)|total area)$/.test(l) ||
               (/^(area \/ size|size|dimensions|opening size|window size)$/.test(l) && openingDimensions(value)))) return;
@@ -327,7 +331,7 @@
         var img = await drawingPng(line.drawing);
         var drawing = img ? await documentPdf.embedPng(img) : null;
         var scaled = drawing ? drawing.scaleToFit(204, 195) : null;
-        var title = String(j + 1).padStart(2,'0') + '   ' + (line.name || 'Product');
+        var title = 'Item ' + (j + 1) + '  |  ' + (line.name || 'Product');
         var wrappedTitle = wrap(title, CW - 18, 11, strong);
         var labelWidth = 94;
         function specWrap (spec) {
@@ -345,7 +349,8 @@
         await ink('SPECIFICATIONS',rowX,y-10,8,strong);
         y -= 32;
         await paragraph(title, {bold:true,size:11,x:M+8,width:CW-16});
-        var amountLabel = 'AMOUNT: ' + (line.pending ? 'Price pending' : money(amt/100,displayCurrency));
+        var amountLabel = isCustom ? 'CUSTOM QUOTATION'
+          : (estimate > 0 ? 'ESTIMATED AMOUNT: ' : 'AMOUNT: ') + money(amt/100,displayCurrency);
         await ink('QTY: ' + (line.qty || '1'), M+8,y,10,strong);
         await ink(amountLabel, W-M-8-sizeOf(amountLabel,11,strong),y,11,strong);
         y -= 14;
@@ -354,7 +359,7 @@
         if (drawing) {
           page.drawImage(drawing,{x:M+8+(204-scaled.width)/2,y:y-scaled.height+5,width:scaled.width,height:scaled.height});
         } else {
-          await ink(line.pending ? 'Drawing pending design confirmation' : 'Drawing not included for this configuration',
+          await ink('Drawing not included for this configuration',
             M+8,y-8,8,normal,mute);
         }
         var originalPage = page;
@@ -375,7 +380,7 @@
       }
     }
 
-    await need(pendingItems.length ? 126 : 86);
+    await need(customCount || indicativeCount ? 126 : 86);
     var gst = Math.round(domesticSubtotal * .18), total = subtotal + gst;
     await paragraph('Totals', {bold:true,size:13});
     if (pricedCount && allExport) {
@@ -386,17 +391,17 @@
       await paragraph('Export supply subtotal, before delivery and duties: ' + money(exportSubtotal/100), {bold:true});
       await paragraph('Domestic and export scopes are shown separately.', {size:9,muted:true});
     } else if (pricedCount) {
-      await paragraph((pendingItems.length ? 'Priced items subtotal before GST: ' : 'Subtotal before GST: ') + money(subtotal/100));
+      await paragraph((customCount ? 'Subtotal for listed amounts before GST: ' : 'Subtotal before GST: ') + money(subtotal/100));
       await paragraph('GST (18%): ' + money(gst/100));
-      await paragraph(pendingItems.length
-        ? 'Total incl. GST (priced items only): ' + money(total/100)
-        : 'Grand total incl. GST, before applicable freight: ' + money(total/100), {bold:true});
+      await paragraph((customCount ? 'Estimate incl. GST for items with listed amounts: '
+        : indicativeCount ? 'Project estimate incl. GST, before freight: '
+        : 'Grand total incl. GST, before applicable freight: ') + money(total/100), {bold:true});
     }
-    if (pendingItems.length) {
-      await paragraph('Full project grand total: Pending', {bold:true});
-      await paragraph((pendingItems.length === 1 ? 'Item ' : 'Items ') + pendingItems.join(', ') +
-        (pendingItems.length === 1 ? ' needs' : ' need') +
-        ' a confirmed price. Pending items and any applicable freight are not included.', {size:9,muted:true});
+    if (indicativeCount) {
+      await paragraph('Amounts marked Estimated are for planning. Final dimensions, specification and pricing are confirmed before order.', {size:9,muted:true});
+    }
+    if (customCount) {
+      await paragraph('Items marked Custom quotation will be priced separately after specification review.', {size:9,muted:true});
     }
 
     await start('Terms & Conditions', false);

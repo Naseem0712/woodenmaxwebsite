@@ -119,8 +119,24 @@
  if (!rows.length || !rows[0] || rows.some(function (r) { return !r || r.currency !== rows[0].currency; })) return null;
  return localWindowMoney(rows.reduce(function (n, row) { return n + row.amount; },0),rows[0].currency);
  }
+ function itemIndicativeAmount (it) {
+ var w = it && it.weosWindow;
+ if (!w || w.basis !== 'pending' || it.productId !== 'minimul') return 0;
+ var amount = Number(w.estimateBeforeGst);
+ if (Number.isFinite(amount) && amount > 0) return amount;
+ // Existing saved estimates used a labelled, formatted INR budget. Only read that
+ // specific field; never turn the value into an exact amount or enable booking.
+ var row = (it.details || []).find(function (entry) { return /^indicative budget \(before gst\)$/i.test(String(entry.label || '').trim()); });
+ var match = row && /^(?:INR|₹)\s*([0-9,]+(?:\.\d{1,2})?)(?=\s|$)/i.exec(String(row.value || '').trim());
+ amount = match ? Number(match[1].replace(/,/g,'')) : 0;
+ return Number.isFinite(amount) && amount > 0 ? amount : 0;
+ }
+ function windowEstimateMoney (amount) { return localWindowMoney(amount, 'INR'); }
  function itemAmountLabel (it) {
- if (it && it.weosWindow && it.weosWindow.basis === 'pending') return 'Price pending';
+ if (it && it.weosWindow && it.weosWindow.basis === 'pending') {
+   var estimate = itemIndicativeAmount(it);
+   return estimate > 0 ? windowEstimateMoney(estimate) + ' · Estimate' : 'Custom quotation';
+ }
  var local = localWindowAmount(it);
  return local ? localWindowMoney(local.amount,local.currency) : fmtINR(itemExactAmount(it));
  }
@@ -154,7 +170,8 @@
  }
 
  function displayProductName (it) {
- return resolveCartProductName(it);
+ return it && it.weosWindow && it.productId === 'minimul'
+   ? 'MINIMUL 14 mm Luxury Sliding Window' : resolveCartProductName(it);
  }
 
  function specsToDetailRows (specs) {
@@ -2425,8 +2442,8 @@
  var html =
  '<div class="cart-actions-bar">' +
  '<div class="cart-actions-summary">' +
- '<span class="cart-actions-summary-label">' + (hasWeosPending(cart) ? 'Priced items subtotal' : 'Subtotal') + ' · ' + cart.length + ' item' + (cart.length === 1 ? '' : 's') + '</span>' +
- '<span class="cart-actions-summary-value">' + (quoteLocalSummary(cart) || fmtINR(subExact)) + '</span>' +
+ '<span class="cart-actions-summary-label">' + (hasWeosPending(cart) ? 'Estimate subtotal' : 'Subtotal') + ' · ' + cart.length + ' item' + (cart.length === 1 ? '' : 's') + '</span>' +
+ '<span class="cart-actions-summary-value">' + (quoteLocalSummary(cart) || fmtINR(subExact + cart.reduce(function (n, it) { return n + itemIndicativeAmount(it); }, 0))) + '</span>' +
  '</div>' +
  '<div class="cart-actions-grid">';
 
@@ -2502,7 +2519,7 @@
 
  var html = '<div class="cart-items-heading">' + UI.savedHeading + '</div>';
  cart.forEach(function (it) {
- var details = it.details || (it.specs || []).map(function (s) {
+ var details = it.details ? customerQuoteDetails(it) : (it.specs || []).map(function (s) {
  var p = String(s).split(':');
  return { label: (p[0] || '').trim(), value: (p.slice(1).join(':') || '').trim() };
  });
@@ -2511,7 +2528,7 @@
  '<div class="cart-item-title">' + escapeHtml(displayProductName(it)) + '</div>' +
  (it.category ? '<span class="cart-item-cat">' + escapeHtml(it.category) + '</span>' : '') +
  '</div>' +
- '<div class="cart-item-amount">' + escapeHtml(it.amount) + '</div>' +
+ '<div class="cart-item-amount">' + escapeHtml(it.weosWindow ? itemAmountLabel(it) : it.amount) + '</div>' +
  (it.area ? '<div class="cart-item-area"><strong>' + (it.category === 'Glass Railing' ? 'Run length:' : 'Area / size:') + '</strong> ' + escapeHtml(it.area) + '</div>' : '') +
  '<dl class="cart-item-details">' +
  details.slice(0, 20).map(function (d) {
@@ -2530,7 +2547,9 @@
  var total = cartGrandTotal(cart);
  var subExact = total.exact;
  var freeTransport = subExact >= 1500000;
- var gstMid = Math.round(subExact * 0.18);
+ var gstMid = hasWeosWindow(cart) ?
+ Math.round((subExact + cart.reduce(function (n,it) { return n + itemIndicativeAmount(it); },0)) * 18) / 100
+ : Math.round(subExact * 0.18);
  var allMirror = isCartAllMirror(cart);
  var mixed = isCartMixed(cart);
 
@@ -2554,7 +2573,7 @@
  '</p>' +
  '</div>';
 
- html += '<p class="cart-foot-note">' +
+ if (!hasWeosWindow(cart)) html += '<p class="cart-foot-note">' +
  (mixed
  ? '<strong>Mixed estimate:</strong> only ₹1,000 booking online — site assessment &amp; BOQ for all items. '
  : (allMirror
@@ -2564,7 +2583,7 @@
  '<a href="/policies/gst-transport-policy" target="_blank" rel="noopener">Policy →</a></p>';
 
  if (hasWeosWindow(cart)) {
- html += '<p class="cart-foot-note">WEOS window amounts are budget estimates. Confirm the window specifications and price before booking.</p>';
+ html += '<p class="cart-foot-note">This is a project estimate. Final pricing follows specification and site review.</p>';
  } else {
  html += buildBookSlotFooterHtml();
  }
@@ -2928,12 +2947,22 @@
  * to load.
  */
  function customerQuoteDetails (it) {
- return (it.details || []).filter(function (row) {
+ var rows = (it.details || []).filter(function (row) {
  // These fields are generated by the WoodenMax preview API, not written by the customer.
  // Explicitly manual, separately labelled customer notes survive export unchanged.
  return !it.weosWindow || row.source === 'manual' ||
- !/^(estimate notes?|drawing note|price status)$/i.test(String(row.label || '').trim());
+ !/^(estimate notes?|drawing note|price status|indicative budget \(before gst\))$/i.test(String(row.label || '').trim());
  });
+ if (it.productId === 'minimul' && it.weosWindow) {
+   var seen = new Set(rows.map(function (row) { return String(row.label || '').trim().toLowerCase(); }));
+   [
+     {label:'Profile series',value:'MINIMUL · 14 mm centre sightline'},
+     {label:'Joinery',value:'90° male–female frame and shutter joints'},
+     {label:'Running rail',value:'SS304 bottom rail'},
+     {label:'Seals',value:'EPDM track gasket and shutter brush seals'}
+   ].forEach(function (row) { if (!seen.has(row.label.toLowerCase())) rows.push(row); });
+ }
+ return rows;
  }
 
  function quoteEmailItemRows (it) {
@@ -3023,7 +3052,7 @@
  { label: 'Transportation', value: freeTransport
  ? 'at no charge (≥ ₹15 L within 1,000 km of Hyderabad)'
  : 'Extra at actuals (order < ₹15 L or > 1,000 km)' },
- { label: 'Grand total (incl. GST)', value: pending ? 'Awaiting pending prices' : fmtINR(grandExact) }
+ { label: 'Grand total (incl. GST)', value: pending ? 'Custom items quoted separately' : fmtINR(grandExact) }
  ]
  });
 
@@ -3322,7 +3351,7 @@
  function loadQuotePdfAssets () {
  if (window.PDFLib && window.AlluKraftQuotePdf) return Promise.resolve();
  if (!quotePdfAssets) {
- var version = '20261211-window-catalogue';
+ var version = '20261212-mixed-quote';
  quotePdfAssets = Promise.all(['vendor/pdf-lib-1.17.1.min.js', 'allukraft-quote-pdf.js'].map(function (path) {
  return new Promise(function (resolve, reject) {
  var script = document.createElement('script');
@@ -3422,6 +3451,7 @@
  openingWidthMm: it.weosWindow && it.weosWindow.selection && it.weosWindow.selection.width,
  openingHeightMm: it.weosWindow && it.weosWindow.selection && it.weosWindow.selection.height,
  amount: itemExactAmount(it),
+ estimateAmount: itemIndicativeAmount(it),
  serviceScope: it.weosWindow && it.weosWindow.serviceScope,
  localQuote: localWindowAmount(it),
  pending: !!(it.weosWindow && it.weosWindow.basis === 'pending'),

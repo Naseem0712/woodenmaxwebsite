@@ -161,11 +161,12 @@
         render(x, current.svg, current.installation);
         current.specs = Array.isArray(d.specifications) ? d.specifications.filter(v=>v && typeof v.label==='string' && typeof v.value==='string' && /^(frame|joint|track|shutter|glass|mesh|finish|hardware|interlock|opening)/i.test(v.label) && !/[₹]|rate|cost|amount|price|subtotal/i.test(v.label+' '+v.value)).slice(0,8) : [];
         if (d.status === 'budget') {
+          current.estimateBeforeGst = Number(d.priceBeforeGst?.amount) || 0;
           current.price = fmt(d.priceBeforeGst);
           const taxed = fmt(d.priceWithGst);
           if (current.price) {
-            setPrice('Budget only: '+current.price+' before GST'+(taxed?' · '+taxed+' including GST':'')+
-              '. Indicative, non-payable. Final price needs confirmation.');
+            setPrice('Estimated window price: '+current.price+' before GST'+(taxed?' · '+taxed+' including GST':'')+
+              '. For planning; final quotation follows specification and site review.');
             return;
           }
         }
@@ -216,21 +217,24 @@
     const x = size(), store = window.WoodenMaxQuoteStore;
     if (!x || !store || x.height > 3657.6) return;
     const latest = current?.key===fingerprint(x)?current:null;
-    const label = 'MINIMUL luxury sliding window · Budget / quote pending';
+    const label = 'MINIMUL 14 mm Luxury Sliding Window';
     const details = [
       {label:'Opening size',value:x.width+' × '+x.height+' mm'},
       {label:'Window layout',value:'2 tracks / '+x.glassShutters+' glass shutters'},
       {label:'Quantity',value:String(x.qty)}, {label:'Glass',value:glassLabel()}, {label:'Mesh',value:meshLabel(x)},
       {label:'Fixing depth',value:fixingSpec(x, latest?.installation)}, {label:'Floor track',value:recessedSill},
-      {label:'Price status',value:'Final quote pending · Not payable'},
-      ...(latest?.price ? [{label:'Indicative budget (before GST)',value:latest.price+' · excluded from payable totals'}] : []),
-      ...(latest?.specs || [])
+      {label:'Profile series',value:'MINIMUL · 14 mm centre sightline'},
+      {label:'Joinery',value:'90° male–female frame and shutter joints'},
+      {label:'Running rail',value:'SS304 bottom rail'},
+      {label:'Seals',value:'EPDM track gasket and shutter brush seals'},
+      ...(latest?.specs || []).filter(row => /^finish$/i.test(row.label))
     ];
     const row = {
       productName:label,savedProductName:label,productType:'Aluminium Windows',category:'Aluminium Windows',
       productId:'minimul',calculatorId:'minimul',pageUrl:route+'#'+panelId,
-      area:x.width+' × '+x.height+' mm',qty:x.qty,exactAmount:0,amount:'Price pending',range:{min:0,max:0},
-      details,weosWindow:{page:sourcePage, selection:x,basis:'pending',drawing:savedImageUrl(latest?.svg || sketch(x))}
+      area:x.width+' × '+x.height+' mm',qty:x.qty,exactAmount:0,amount:latest?.price ? latest.price + ' · Estimate' : 'Custom quotation',range:{min:0,max:0},
+      details,weosWindow:{page:sourcePage, selection:x,basis:'pending',
+        estimateBeforeGst:latest?.estimateBeforeGst || null,drawing:savedImageUrl(latest?.svg || sketch(x))}
     };
     const active = store.getEditing && store.get(store.getEditing());
     if (active?.productId === 'minimul') {
@@ -238,7 +242,7 @@
       store.clearEditing();
       save.textContent = 'Add to My Estimate';
     } else store.add(row);
-    note.textContent = 'Saved in My Estimate for print/export. Budget is not included in payable totals.';
+    note.textContent = 'Added to My Estimate. You can add another size or download the project PDF.';
     window.WoodenMaxQuote?.openCart();
   });
   const restore = () => {
