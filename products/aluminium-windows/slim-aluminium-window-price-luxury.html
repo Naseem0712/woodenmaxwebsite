@@ -141,6 +141,15 @@
 [data-minimul-page] .wm-window-details-below > section > .container{width:100%;max-width:none;margin:0;padding:0;}
 [data-minimul-page] .wm-window-details-below .section-title{margin:0 0 .5rem;}
 [data-minimul-page] .wm-window-details-below p{margin:0 0 .65rem;}
+.minimul-sizes,.minimul-actions{display:grid;gap:.45rem;grid-template-columns:repeat(2,minmax(0,1fr));}
+[data-minimul-page] .minimul-sizes{grid-template-columns:repeat(5,minmax(0,1fr));}
+[data-minimul-page] .minimul-size{width:100%;min-width:0;min-height:42px;padding:.28rem .12rem;border:1px solid #b5a98f;border-radius:.42rem;background:#fff;color:#253044;font:inherit;font-size:.84rem;cursor:pointer;}
+[data-minimul-page] .minimul-size[aria-pressed="true"]{background:#eee8db;border-color:#675b45;font-weight:700;}
+[data-minimul-page] .minimul-size sup{font-weight:700;}
+[data-minimul-page] .minimul-preview{margin:.5rem 0 0;}
+[data-minimul-page] .minimul-preview img:not([hidden]){display:block;width:100%;height:auto;aspect-ratio:520/300;object-fit:contain;border:1px solid #e1dbd0;border-radius:.5rem;background:#f8f7f3;}
+[data-minimul-page] .minimul-actions .minimul-button{width:100%;box-sizing:border-box;}
+@media(max-width:460px){.minimul-actions{grid-template-columns:minmax(0,1fr);} }
 @media(max-width:760px){[data-minimul-page] .minimul-flow{grid-template-columns:minmax(0,1fr);} [data-minimul-page] .minimul-flow > .product-image-gallery{grid-area:2/1!important;} [data-minimul-page] .minimul-flow > .minimul-config-column{grid-area:1/1;} [data-minimul-page] .minimul-fields input,[data-minimul-page] .minimul-fields select{font-size:16px;}}
 </style>
 </head>
@@ -185,7 +194,7 @@
           <span class="section-label" style="display: inline-block; margin-bottom: 0.5rem;">MINIMUL · 14 mm interlock sightline</span>
         </div>
         <div class="wm-product-pilot-identity">
-          <h1 class="seo-page-h1" style="font-family: 'Playfair Display', 'Cormorant Garamond', serif; font-size: clamp(1.75rem, 3vw, 2.5rem); margin: 0 0 0.5rem; color: #0F172A;">MINIMUL Slim Aluminium Sliding Windows</h1>
+          <h1 class="seo-page-h1" style="font-family: 'Playfair Display', 'Cormorant Garamond', serif; font-size: clamp(1.75rem, 3vw, 2.5rem); margin: 0 0 0.5rem; color: #0F172A;">MINIMUL Slim Aluminium Sliding Windows for Large Openings</h1>
           <div class="seo-hero-prose" style="color:#475569;font-size:1.05rem;line-height:1.65;margin:0;max-width:720px;">
             <p><strong>MINIMUL</strong> is a luxury aluminium sliding series with a <strong>14 mm interlock sightline</strong> and clean 90° male–female joints. Choose two or four glass shutters on two tracks, with compatible 5–13.5 mm non-DGU glass.</p>
             <p>Designed for villa living rooms and wide feature openings. Compare <a href="/products/aluminium-windows/system-sliding-window-price">standard system sliding windows</a> or see more <a href="/products/aluminium-windows/slimline-aluminium-window">slimline aluminium options</a>.</p>
@@ -226,6 +235,7 @@
           </div>
 
           <div class="wm-window-side-stack">
+            <section class="wm-window-calc-guide" aria-labelledby="minimul-preview-heading"><h2 id="minimul-preview-heading">Two-track sliding preview</h2><figure class="minimul-preview"><img id="minimul-preview" alt="MINIMUL configured sliding window layout" width="520" height="300" hidden><figcaption class="minimul-note" id="minimul-preview-caption">Layout illustration only. Not a fabrication drawing.</figcaption></figure></section>
             <div class="wm-window-calc-guide">
               <h2>MINIMUL specifications</h2>
               <dl style="line-height:1.55;margin:0;">
@@ -244,34 +254,41 @@
           </div>
         </div>
         <div class="minimul-config-column" id="window-price-calculator">
-          <section id="price-calculator-seo-slim-luxury" class="wm-window-calc-guide" aria-labelledby="minimul-quote">
+          <section id="price-calculator-seo-slim-luxury" data-estimate-only class="wm-window-calc-guide" aria-labelledby="minimul-quote">
             <span class="section-label">2-track system · Custom configuration</span>
-            <h2 id="minimul-quote">Configure your MINIMUL window</h2>
-            <p>Enter your opening size to calculate area and prepare a quote request. All dimensions are opening dimensions, not glass cut sizes.</p>
+            <h2 id="minimul-quote">Configure and preview your MINIMUL window</h2>
+            <p>Use a suggested size or enter your exact opening. The preview shows shutter layout, not manufacturing cut sizes.</p>
             <form id="minimul-form" aria-describedby="minimul-price-status">
               <div class="minimul-fields">
-                <label>Size unit<select name="unit"><option value="mm">Millimetres (mm)</option><option value="ft">Feet (ft)</option></select></label>
+                <label>Size unit<select name="unit"><option value="mm">Millimetres (mm)</option><option value="ft" selected>Feet (ft)</option></select></label>
                 <label>Quantity<input name="qty" type="number" value="1" min="1" step="1" required></label>
-                <label>Width<input name="width" type="number" min="1" step="any" inputmode="decimal" required placeholder="e.g. 2400"></label>
-                <label>Height<input name="height" type="number" min="1" max="3657.6" step="any" inputmode="decimal" required placeholder="e.g. 1800"></label>
+                <label>Width<input name="width" type="number" value="8" min="0.01" step="any" inputmode="decimal" required placeholder="e.g. 2400"></label>
+                <label>Height<input name="height" type="number" value="8" min="0.01" step="any" inputmode="decimal" required placeholder="e.g. 1800"></label>
                 <label>Glass shutters<select name="shutters"><option>2</option><option>4</option></select></label>
-                <label>Glass thickness (mm)<input name="glass" type="number" min="5" max="13.5" step="any" inputmode="decimal" value="8" required></label>
+                <label>Glass<select name="glass">
+                  <option value="5mm_clear_toughened">5 mm clear toughened</option><option value="6mm_toughened">6 mm clear toughened</option><option value="8mm_toughened">8 mm clear toughened</option>
+                  <option value="10mm_toughened" selected>10 mm clear toughened</option><option value="10mm_grey_toughened">10 mm grey toughened</option><option value="10mm_brown_toughened">10 mm brown toughened</option>
+                  <option value="12mm_toughened">12 mm clear toughened</option><option value="lam_5_152_5">11.52 mm laminated</option><option value="lam_5_152_6">12.52 mm laminated</option>
+                  <option value="custom">Other non-DGU glass (quote)</option>
+                </select></label>
                 <label class="minimul-wide">Mosquito screen<select name="mesh"><option>No mesh</option><option>Separate rolling mesh</option></select></label>
               </div>
-              <p class="minimul-note">5–13.5 mm glass only, no DGU. Max height 12 ft (3,657.6 mm); tall openings still need design review.</p>
+              <p class="minimul-note">5–13.5 mm glass specification, no DGU. Up to 12 ft standard height, subject to site checks. A 14 ft height is an engineering enquiry, not a standard order. Rolling mesh is a separate full-opening screen.</p>
               <output class="minimul-result" id="minimul-area" aria-live="polite">Enter width and height to calculate opening area.</output>
-              <p class="minimul-note" id="minimul-price-status"><strong>Instant price not available yet.</strong> Send your selected configuration for a quote.</p>
-              <button type="submit" class="minimul-button" hidden>Send configuration on WhatsApp</button>
+              <p class="minimul-note" id="minimul-price-status" role="status">Checking the selected configuration.</p>
+              <p class="minimul-note" id="minimul-estimate-note" role="status"></p>
+              <div class="minimul-actions">
+                <button type="button" id="minimul-save" class="minimul-button" hidden>Add to My Estimate</button>
+                <button type="submit" class="minimul-button" hidden>Send configuration on WhatsApp</button>
+              </div>
               <noscript><p>JavaScript is required for area calculation. <a href="tel:+917895328080">Call +91 789-5328080</a> for a quote.</p></noscript>
             </form>
             <p class="minimul-note">Supply and installation in Telangana and Delhi NCR. Elsewhere in India, projects below ₹15 lakh are supply only; larger projects are reviewed separately. International orders are supply only.</p>
           </section>
           <section id="wm-standard-packages" class="wm-window-calc-guide" aria-labelledby="minimul-layouts">
-            <h2 id="minimul-layouts">Choose your two-track layout</h2>
-            <ul>
-              <li><strong>Two glass shutters:</strong> a simple layout for living-room and feature windows.</li>
-              <li><strong>Four glass shutters:</strong> for wider openings while keeping the same two tracks.</li>
-            </ul>
+            <h2 id="minimul-layouts">Large opening sizes</h2>
+            <p class="minimul-note">Choose width × height in feet. A 14 ft height requires an engineering review.</p>
+            <div class="minimul-sizes"><button class="minimul-size" type="button" data-size="8,8" aria-pressed="true">8 × 8</button><button class="minimul-size" type="button" data-size="10,8" aria-pressed="false">10 × 8</button><button class="minimul-size" type="button" data-size="12,8" aria-pressed="false">12 × 8</button><button class="minimul-size" type="button" data-size="14,8" aria-pressed="false">14 × 8</button><button class="minimul-size" type="button" data-size="16,8" aria-pressed="false">16 × 8</button><button class="minimul-size" type="button" data-size="8,10" aria-pressed="false">8 × 10</button><button class="minimul-size" type="button" data-size="10,10" aria-pressed="false">10 × 10</button><button class="minimul-size" type="button" data-size="12,10" aria-pressed="false">12 × 10</button><button class="minimul-size" type="button" data-size="14,10" aria-pressed="false">14 × 10</button><button class="minimul-size" type="button" data-size="16,10" aria-pressed="false">16 × 10</button><button class="minimul-size" type="button" data-size="8,12" aria-pressed="false">8 × 12</button><button class="minimul-size" type="button" data-size="10,12" aria-pressed="false">10 × 12</button><button class="minimul-size" type="button" data-size="12,12" aria-pressed="false">12 × 12</button><button class="minimul-size" type="button" data-size="14,12" aria-pressed="false">14 × 12</button><button class="minimul-size" type="button" data-size="16,12" aria-pressed="false">16 × 12</button><button class="minimul-size" type="button" data-size="8,14" aria-pressed="false" aria-label="8 by 14 ft, engineering review">8 × 14<sup>*</sup></button><button class="minimul-size" type="button" data-size="10,14" aria-pressed="false" aria-label="10 by 14 ft, engineering review">10 × 14<sup>*</sup></button><button class="minimul-size" type="button" data-size="12,14" aria-pressed="false" aria-label="12 by 14 ft, engineering review">12 × 14<sup>*</sup></button><button class="minimul-size" type="button" data-size="14,14" aria-pressed="false" aria-label="14 by 14 ft, engineering review">14 × 14<sup>*</sup></button><button class="minimul-size" type="button" data-size="16,14" aria-pressed="false" aria-label="16 by 14 ft, engineering review">16 × 14<sup>*</sup></button></div>
           </section>
         </div>
       </div>
@@ -388,53 +405,195 @@
   if (!form) return;
   const field = (name) => form.elements.namedItem(name);
   const out = document.getElementById('minimul-area');
+  const status = document.getElementById('minimul-price-status');
+  const note = document.getElementById('minimul-estimate-note');
+  const save = document.getElementById('minimul-save');
+  const preview = document.getElementById('minimul-preview');
+  const caption = document.getElementById('minimul-preview-caption');
+  const presets = Array.from(document.querySelectorAll('.minimul-size'));
   const w = field('width'), h = field('height'), qty = field('qty'), glass = field('glass'), unit = field('unit');
   const digits = new Intl.NumberFormat('en-IN', {maximumFractionDigits:2});
-  let previous = unit.value;
-  const update = () => {
-    const ft = unit.value === 'ft', factor = ft ? 304.8 : 1;
-    h.max = ft ? '12' : '3657.6';
-    w.min = h.min = ft ? '0.01' : '1';
-    w.placeholder = ft ? 'e.g. 8' : 'e.g. 2400';
-    h.placeholder = ft ? 'e.g. 6' : 'e.g. 1800';
-    if (!w.value || !h.value || !qty.value) {
-      out.textContent = 'Enter width and height to calculate opening area.';
-      return;
-    }
-    if (!w.validity.valid || !h.validity.valid || !qty.validity.valid) {
-      out.textContent = h.validity.rangeOverflow ? 'Height must not exceed 12 ft (3,657.6 mm).' : 'Check the opening size and quantity.';
-      return;
-    }
-    const area = (w.valueAsNumber * factor / 304.8) * (h.valueAsNumber * factor / 304.8);
-    out.textContent = digits.format(area) + ' sq ft per window · ' + digits.format(area * qty.valueAsNumber) + ' sq ft total';
+  let previous = unit.value, queued, current, prior, serial = 0;
+  const size = () => {
+    if (!form.checkValidity()) return null;
+    const factor = unit.value === 'ft' ? 304.8 : 1;
+    return {
+      width: Number((w.valueAsNumber * factor).toFixed(3)),
+      height: Number((h.valueAsNumber * factor).toFixed(3)),
+      qty: qty.valueAsNumber, glass: glass.value, colour:'black',
+      glassShutters: Number(field('shutters').value), rollingMesh: field('mesh').value !== 'No mesh',
+      market:'IN'
+    };
   };
-  form.addEventListener('input', update);
+  const glassLabel = () => glass.selectedOptions[0].label;
+  const meshLabel = (x) => x.rollingMesh ? 'Separate full-opening rolling mesh' : 'No mesh';
+  const fmt = (p) => {
+    const n = Number(p?.amount);
+    const currency = String(p?.currency || 'INR');
+    if (!(n > 0)) return '';
+    try { return new Intl.NumberFormat('en-IN',{style:'currency',currency,maximumFractionDigits:2}).format(n); } catch { return ''; }
+  };
+  const imageUrl = (svg) => 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  const savedImageUrl = (svg) => {
+    if (svg.length > 65000) return '';
+    return 'data:image/svg+xml;base64,' + btoa(String.fromCharCode(...new TextEncoder().encode(svg)));
+  };
+  const sketch = (x) => {
+    const k = Math.min(420 / x.width, 208 / x.height);
+    const ww = x.width*k, hh = x.height*k, xx = 260-ww/2, yy = 130-hh/2, panel = ww / x.glassShutters;
+    const bars = Array.from({length:x.glassShutters-1},(_,i)=>{
+      const px = xx+(i+1)*panel;
+      return '<path d="M'+px+' '+(yy+4)+'v'+(hh-8)+'" stroke="#232c35" stroke-width="2"/>';
+    }).join('');
+    const net = x.rollingMesh ? '<rect x="'+xx+'" y="'+yy+'" width="'+ww+'" height="'+hh+'" fill="url(#mesh)"/>' : '';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300"><defs><pattern id="mesh" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7V0h7" fill="none" stroke="#455e65" opacity=".45" stroke-width=".5"/></pattern></defs><rect width="520" height="300" fill="#f8f7f3"/><rect x="'+xx+'" y="'+yy+'" width="'+ww+'" height="'+hh+'" fill="#e6edf0" stroke="#232c35" stroke-width="5"/>'+net+bars+'<text x="260" y="271" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#233043">'+x.width+' × '+x.height+' mm · '+x.glassShutters+' shutters</text></svg>';
+  };
+  const render = (x, svg) => {
+    preview.src = imageUrl(svg);
+    preview.hidden = false;
+    caption.textContent = 'Layout illustration only, not a fabrication drawing.' + (x.rollingMesh ? ' Separate rolling screen sized to the full opening.' : '');
+  };
+  const fingerprint = (x) => JSON.stringify(x);
+  const setPrice = (m) => {status.textContent = m;};
+  const schedule = () => {
+    h.min = w.min = unit.value === 'ft' ? '0.01' : '1';
+    clearTimeout(queued);
+    prior?.abort();
+    current = null;
+    note.textContent = '';
+    const generation = ++serial;
+    const x = size();
+    save.disabled = !x || x.height > 3657.6;
+    presets.forEach((button) => {
+      const [fw,fh]=button.dataset.size.split(',').map(Number);
+      button.setAttribute('aria-pressed', String(!!x && Math.abs(x.width-fw*304.8)<.04 && Math.abs(x.height-fh*304.8)<.04));
+    });
+    if (!x || !(x.height > 0 && x.width > 0)) {
+      preview.hidden = true;
+      out.textContent = 'Enter width, height and quantity to calculate opening area.';
+      setPrice('Enter a valid opening size.');
+      return;
+    }
+    const area = x.width*x.height/(304.8*304.8);
+    out.textContent = digits.format(area) + ' sq ft per window · ' + digits.format(area*x.qty) + ' sq ft total';
+    current = {key:fingerprint(x), svg:sketch(x), price:'', specs:[]};
+    render(x, current.svg);
+    if (x.height > 3657.6) {
+      setPrice('Engineering review required. Above 12 ft is not a standard MINIMUL configuration. Send the size for review; no price or checkout is available.');
+      return;
+    }
+    if (x.glass === 'custom') {
+      setPrice('Custom glass needs a quote. Tell us the build-up and thickness (5–13.5 mm, no DGU).');
+      return;
+    }
+    setPrice('Checking the selected configuration…');
+    queued = setTimeout(async () => {
+      const controller = new AbortController();
+      prior = controller;
+      const fiveSeconds = setTimeout(() => controller.abort(), 7500);
+      let res;
+      try {
+        res = await fetch('https://weos.allukraft.com/api/public/woodenmax/minimul-preview', {
+          method:'POST',headers:{'Content-Type':'application/json'}, body:JSON.stringify(x),signal:controller.signal
+        });
+        if (!res.ok) throw new Error('preview unavailable');
+        const d = await res.json();
+        if (generation !== serial) return;
+        if (typeof d.svg === 'string' && d.svg.length < 65000 && /^\s*<svg[\s>]/.test(d.svg)) {
+          current.svg = d.svg;
+          render(x, current.svg);
+        }
+        current.specs = Array.isArray(d.specifications) ? d.specifications.filter(v=>v && typeof v.label==='string' && typeof v.value==='string' && /^(frame|joint|track|shutter|glass|mesh|finish|hardware|interlock|opening)/i.test(v.label) && !/[₹]|rate|cost|amount|price|subtotal/i.test(v.label+' '+v.value)).slice(0,8) : [];
+        if (d.status === 'budget') {
+          current.price = fmt(d.priceBeforeGst);
+          const taxed = fmt(d.priceWithGst);
+          if (current.price) {
+            setPrice('Budget only: '+current.price+' before GST'+(taxed?' · '+taxed+' including GST':'')+
+              '. Indicative, non-payable. Final price needs confirmation.');
+            return;
+          }
+        }
+        setPrice('Price by confirmed quote. Send your selected configuration for review.');
+      } catch (error) {
+        if (generation === serial) setPrice('Online budget unavailable. You can still save or send the exact configuration for a quote.');
+      } finally { clearTimeout(fiveSeconds); }
+    }, 280);
+  };
+  form.addEventListener('input', (e) => { if (e.target !== unit) schedule(); });
   unit.addEventListener('change', () => {
     if (unit.value !== previous) {
       const factor = unit.value === 'ft' ? 1 / 304.8 : 304.8;
-      for (const input of [w, h]) if (input.value) input.value = String(Number((input.valueAsNumber * factor).toFixed(unit.value === 'ft' ? 5 : 1)));
+      for (const input of [w,h]) if (input.value) input.value = String(Number((input.valueAsNumber * factor).toFixed(3)));
       previous = unit.value;
     }
-    update();
+    schedule();
   });
+  presets.forEach(button=>button.addEventListener('click',()=>{
+    const [a,b] = button.dataset.size.split(',');
+    unit.value = previous = 'ft';
+    w.value = a;
+    h.value = b;
+    schedule();
+  }));
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    update();
     if (!form.reportValidity()) return;
-    const message = [
-      'Hi WoodenMax, please quote MINIMUL sliding windows:',
-      'Opening: ' + w.value + ' × ' + h.value + ' ' + unit.value,
-      'Quantity: ' + qty.value,
-      'Layout: 2 tracks / ' + field('shutters').value + ' glass shutters',
-      'Glass: ' + glass.value + ' mm (non-DGU)',
-      'Screen: ' + field('mesh').value,
-      out.textContent,
-      'Project location: '
-    ].join('\n');
-    location.assign('https://wa.me/917895328080?text=' + encodeURIComponent(message));
+    const x = size();
+    if (!x) return;
+    const msg = ['Hi WoodenMax, please quote MINIMUL sliding windows:',
+      'Opening: '+x.width+' × '+x.height+' mm',
+      'Quantity: '+x.qty,'Layout: 2 tracks / '+x.glassShutters+' glass shutters',
+      'Glass: '+glassLabel(), 'Screen: '+meshLabel(x),out.textContent,
+      ...(x.height>3657.6?['Engineering review required: height above 12 ft.']:[]),'Project location: '].join('\n');
+    location.assign('https://wa.me/917895328080?text=' + encodeURIComponent(msg));
   });
+  save.addEventListener('click',()=>{
+    const x = size(), store = window.WoodenMaxQuoteStore;
+    if (!x || !store || x.height > 3657.6) return;
+    const latest = current?.key===fingerprint(x)?current:null;
+    const label = 'MINIMUL luxury sliding window · Budget / quote pending';
+    const details = [
+      {label:'Opening size',value:x.width+' × '+x.height+' mm'},
+      {label:'Window layout',value:'2 tracks / '+x.glassShutters+' glass shutters'},
+      {label:'Quantity',value:String(x.qty)}, {label:'Glass',value:glassLabel()}, {label:'Mesh',value:meshLabel(x)},
+      {label:'Price status',value:'Final quote pending · Not payable'},
+      ...(latest?.price ? [{label:'Indicative budget (before GST)',value:latest.price+' · excluded from payable totals'}] : []),
+      ...(latest?.specs || [])
+    ];
+    const page = document.querySelector('link[rel="canonical"]').href;
+    const row = {
+      productName:label,savedProductName:label,productType:'Aluminium Windows',category:'Aluminium Windows',
+      productId:'minimul',calculatorId:'minimul',pageUrl:page+'#price-calculator-seo-slim-luxury',
+      area:x.width+' × '+x.height+' mm',qty:x.qty,exactAmount:0,amount:'Price pending',range:{min:0,max:0},
+      details,weosWindow:{page:'slim-aluminium-window-price-luxury', selection:x,basis:'pending',drawing:savedImageUrl(latest?.svg || sketch(x))}
+    };
+    const active = store.getEditing && store.get(store.getEditing());
+    if (active?.productId === 'minimul') {
+      store.update(active.itemId,row);
+      store.clearEditing();
+      save.textContent = 'Add to My Estimate';
+    } else store.add(row);
+    note.textContent = 'Saved in My Estimate for print/export. Budget is not included in payable totals.';
+    window.WoodenMaxQuote?.openCart();
+  });
+  const restore = () => {
+    const store = window.WoodenMaxQuoteStore;
+    const active = store && store.get(store.getEditing());
+    const x = active?.productId === 'minimul' ? active.weosWindow?.selection : null;
+    if (!x) return;
+    unit.value = previous = 'mm';
+    w.value = x.width; h.value = x.height; qty.value = x.qty;
+    glass.value = x.glass;
+    field('shutters').value = String(x.glassShutters);
+    field('mesh').value = x.rollingMesh ? 'Separate rolling mesh' : 'No mesh';
+    save.textContent = 'Update My Estimate';
+    schedule();
+  };
+  document.addEventListener('wm-weos-edit-window', restore);
+  document.addEventListener('DOMContentLoaded', restore, {once:true});
   form.querySelector('button[type="submit"]').hidden = false;
-  update();
+  save.hidden = false;
+  schedule();
 })();
 </script>
 </body>
