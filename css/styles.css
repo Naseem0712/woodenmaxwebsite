@@ -3238,3 +3238,66 @@ footer {
   }
 }
 
+
+/* Warm Ivory: WoodenMax home and shared window-product template.
+   Preserve gallery assets, calculator UI, navigation and document structure. */
+.wm-warm-home, .wm-track-page {
+  --wm-paper: #f3f0e9;
+  --wm-greige: #dcd9d4;
+  --wm-stone: #c4c1bc;
+  --wm-ink: #1c1817;
+  --wm-muted: #635b50;
+  --wm-accent: #a39278;
+  background-color: var(--wm-paper);
+}
+.wm-warm-home .slide-overlay {
+  background: linear-gradient(115deg, rgba(243,240,233,.94), rgba(243,240,233,.8) 55%, rgba(243,240,233,.3));
+}
+.wm-warm-home .slide-title,
+.wm-warm-home .section-title,
+.wm-track-page .wm-track-hero h1,
+.wm-track-page .wm-track-section h2 {
+  color: var(--wm-ink);
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.wm-warm-home :is(.slide-subtitle,.section-label,.founder-strip-eyebrow,.founder-strip-link),
+.wm-track-page .wm-track-tag { color: var(--wm-muted); }
+.wm-warm-home :is(.about-section,.category-section,.featured-section,.founder-strip) {
+  background: var(--wm-paper);
+  border-color: var(--wm-stone);
+  padding-block: clamp(2.5rem, 5.5vw, 5rem);
+}
+.wm-warm-home #calculators,
+.wm-warm-home .home-alum-20-guides,
+.wm-warm-home .home-mirror-guides {
+  background: var(--wm-paper) !important;
+  border-color: var(--wm-stone) !important;
+}
+.wm-warm-home .stats-section {
+  background: var(--wm-greige);
+  border-color: var(--wm-stone);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.wm-warm-home .stat-value { color: var(--wm-ink); }
+.wm-warm-home .stat-label { color: var(--wm-muted); }
+.wm-warm-home :is(.product-card-inner,.category-card) {
+  border-color: var(--wm-stone);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.wm-warm-home .product-card-inner { background: #faf8f3; }
+.wm-track-page .wm-track-shell > .wm-track-hero,
+.wm-track-page .wm-track-shell > .wm-track-section {
+  background: #faf8f3;
+  border-color: var(--wm-stone);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.wm-track-page .wm-track-shell > .wm-track-hero { background: var(--wm-paper); }
+.wm-track-page .wm-master-details :is(thead th,tr:nth-child(even) td) {
+  background: var(--wm-greige);
+  color: var(--wm-ink);
+}
