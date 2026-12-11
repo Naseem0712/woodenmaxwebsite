@@ -429,7 +429,15 @@
   };
   const glassLabel = () => glass.selectedOptions[0].label;
   const meshLabel = (x) => x.rollingMesh ? 'Separate full-opening rolling mesh' : 'No mesh';
-  const fixingSpec = (x) => x.height > 3657.6 ? 'Fixing depth needs engineering review.' : x.height >= 1524 ? 'Standard reinforced set: 175 mm (76 mm track + 99 mm interlock). Confirm on site.' : 'Slim interlock configuration: confirm fixing depth on site.';
+  const fixingSpec = (x, data) => {
+    if (x.height > 3657.6) return 'Fixing depth needs engineering review.';
+    if (x.height < 1524) return 'Slim interlock configuration: confirm fixing depth on site.';
+    const a = Number(data?.trackDepthMm), b = Number(data?.interlockDepthMm), c = Number(data?.fixingDepthMm);
+    if ([a,b,c].every(n => Number.isFinite(n) && n > 0) && Math.abs(a+b-c) <= .02) {
+      return 'Standard reinforced set: '+digits.format(c)+' mm ('+digits.format(a)+' mm track + '+digits.format(b)+' mm interlock). Confirm on site.';
+    }
+    return 'Standard reinforced set: 175 mm (76 mm track + 99 mm interlock). Confirm on site.';
+  };
   const recessedSill = 'Bottom track recessed in finished floor; confirm recess and drainage on site.';
   const fmt = (p) => {
     const n = Number(p?.amount);
@@ -496,10 +504,10 @@
       '<rect width="520" height="300" fill="#fbfbf8"/>'+outer+panels.map(p=>p.shape).join('')+mesh+
       panels.map(p=>p.symbol).join('')+sill+hd+ht+plan+'</svg>';
   };
-  const render = (x, svg) => {
+  const render = (x, svg, installation) => {
     preview.src = imageUrl(svg);
     preview.hidden = false;
-    caption.textContent = 'Layout illustration only, not a fabrication drawing.' + (x.rollingMesh ? ' Separate rolling screen sized to the full opening.' : '') + ' ' + fixingSpec(x);
+    caption.textContent = 'Layout illustration only, not a fabrication drawing.' + (x.rollingMesh ? ' Separate rolling screen sized to the full opening.' : '') + ' ' + fixingSpec(x, installation);
   };
   const fingerprint = (x) => JSON.stringify(x);
   const setPrice = (m) => {status.textContent = m;};
@@ -547,10 +555,11 @@
         if (!res.ok) throw new Error('preview unavailable');
         const d = await res.json();
         if (generation !== serial) return;
+        current.installation = d.installationGeometry;
         if (typeof d.svg === 'string' && d.svg.length < 65000 && /^\s*<svg[\s>]/.test(d.svg)) {
           current.svg = d.svg;
-          render(x, current.svg);
         }
+        render(x, current.svg, current.installation);
         current.specs = Array.isArray(d.specifications) ? d.specifications.filter(v=>v && typeof v.label==='string' && typeof v.value==='string' && /^(frame|joint|track|shutter|glass|mesh|finish|hardware|interlock|opening)/i.test(v.label) && !/[₹]|rate|cost|amount|price|subtotal/i.test(v.label+' '+v.value)).slice(0,8) : [];
         if (d.status === 'budget') {
           current.price = fmt(d.priceBeforeGst);
@@ -592,7 +601,7 @@
       'Opening: '+x.width+' × '+x.height+' mm',
       'Quantity: '+x.qty,'Layout: 2 tracks / '+x.glassShutters+' glass shutters',
       'Glass: '+glassLabel(), 'Screen: '+meshLabel(x),out.textContent,
-      'Fixing: '+fixingSpec(x),recessedSill,
+      'Fixing: '+fixingSpec(x, current?.installation),recessedSill,
       ...(x.height>3657.6?['Engineering review required: height above 12 ft.']:[]),'Project location: '].join('\n');
     location.assign('https://wa.me/917895328080?text=' + encodeURIComponent(msg));
   });
@@ -605,7 +614,7 @@
       {label:'Opening size',value:x.width+' × '+x.height+' mm'},
       {label:'Window layout',value:'2 tracks / '+x.glassShutters+' glass shutters'},
       {label:'Quantity',value:String(x.qty)}, {label:'Glass',value:glassLabel()}, {label:'Mesh',value:meshLabel(x)},
-      {label:'Fixing depth',value:fixingSpec(x)}, {label:'Floor track',value:recessedSill},
+      {label:'Fixing depth',value:fixingSpec(x, latest?.installation)}, {label:'Floor track',value:recessedSill},
       {label:'Price status',value:'Final quote pending · Not payable'},
       ...(latest?.price ? [{label:'Indicative budget (before GST)',value:latest.price+' · excluded from payable totals'}] : []),
       ...(latest?.specs || [])
