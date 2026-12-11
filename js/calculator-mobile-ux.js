@@ -3325,12 +3325,28 @@
  function openQuoteDownload (result) {
  var url = URL.createObjectURL(new Blob([result.bytes], { type: 'application/pdf' }));
  var dialog = document.createElement('dialog');
+ dialog.id = 'wmPdfReady';
  dialog.setAttribute('aria-labelledby', 'wmPdfReadyTitle');
- dialog.style.cssText = 'box-sizing:border-box;width:min(90vw,440px);padding:24px;border:1px solid #cbd5e1;border-radius:16px;color:#0f172a;background:white;text-align:left;z-index:10002;';
- dialog.innerHTML = '<h2 id="wmPdfReadyTitle" style="margin:0 0 8px;font-size:21px">Your quote is ready</h2>' +
- '<p style="margin:0 0 19px">Save the AlluKraft™ quotation with all items in this estimate.</p>' +
- '<a data-pdf-download style="display:inline-block;margin:0 12px 12px 0;padding:10px 16px;background:#0f172a;border-radius:8px;color:#fff;font-weight:700">Save PDF</a>' +
- '<button type="button" style="padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:#0f172a">Close</button>';
+ dialog.setAttribute('aria-describedby', 'wmPdfReadyDescription');
+ // Own the centering and spacing; page-level dialog and h2 styles must not move this modal.
+ dialog.style.cssText = 'position:fixed;inset:0;margin:auto;box-sizing:border-box;width:calc(100% - 32px);' +
+ 'min-width:0;max-width:336px;height:max-content;max-height:calc(100% - 32px);padding:15px;' +
+ 'border:1px solid #dbe3ed;border-radius:14px;color:#13243a;background:#fff;text-align:left;z-index:10002;' +
+ 'overflow:auto;box-shadow:0 16px 48px rgba(15,35,58,.2);font:normal 14px/1.35 system-ui,-apple-system,sans-serif;';
+ dialog.innerHTML = '<style>#wmPdfReady::backdrop{background:rgba(15,35,58,.32)}' +
+ '#wmPdfReady :is(a,button):focus-visible{outline:2px solid #1362aa;outline-offset:2px}' +
+ '#wmPdfReady [data-pdf-download]:hover{background:#214568!important}' +
+ '#wmPdfReady [data-close-pdf]:hover{background:#eaf1f7!important}</style>' +
+ '<div style="display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:10px;align-items:start;">' +
+ '<span aria-hidden="true" style="display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#ebf2fb;color:#174c79;">' +
+ '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 15l2 2 4-5"/></svg></span>' +
+ '<div><h2 id="wmPdfReadyTitle" style="margin:0 0 3px;color:#13243a;font:700 16px/1.25 system-ui,-apple-system,sans-serif;">Your quote is ready</h2>' +
+ '<p id="wmPdfReadyDescription" style="margin:0;color:#4b5c70;font:400 13px/1.35 system-ui,-apple-system,sans-serif;">AlluKraft™ quotation · A4 PDF</p></div>' +
+ '<button type="button" data-close-pdf aria-label="Close" style="display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:7px;background:#f3f6fa;color:#314359;cursor:pointer;">' +
+ '<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>' +
+ '<a data-pdf-download style="display:flex;justify-content:center;align-items:center;gap:8px;box-sizing:border-box;min-height:42px;margin-top:13px;padding:8px 12px;' +
+ 'background:#152d49;border-radius:8px;color:#fff;text-decoration:none;font:700 14px/1.2 system-ui,-apple-system,sans-serif;">' +
+ '<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>Save PDF</a>';
  var anchor = dialog.querySelector('[data-pdf-download]');
  anchor.href = url;
  anchor.download = result.filename;
@@ -3342,19 +3358,17 @@
  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
  }
  dialog.addEventListener('close', release, {once:true});
- dialog.querySelector('button').addEventListener('click', function () {
+ dialog.querySelector('[data-close-pdf]').addEventListener('click', function () {
  if (typeof dialog.close === 'function' && dialog.open) dialog.close();
  else release();
  });
  document.body.appendChild(dialog);
  if (typeof dialog.showModal === 'function') dialog.showModal();
  else {
- dialog.style.position = 'fixed';
- dialog.style.top = '20%';
  dialog.setAttribute('open', '');
  dialog.setAttribute('role', 'dialog');
  }
- anchor.focus();
+ anchor.focus({preventScroll:true});
  }
 
  function downloadProjectQuote (lead, items, submit) {
