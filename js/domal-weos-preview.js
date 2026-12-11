@@ -14,7 +14,7 @@
   const add = root.querySelector('[data-add-estimate]');
   const amount = root.querySelector('[data-package-amount]');
   const foreignAmount = root.querySelector('[data-market-amount]');
-  const sizes = [...root.querySelectorAll('[data-size]')];
+  let sizes = [...root.querySelectorAll('[data-size]')];
   const form = root.querySelector('form');
   const status = root.querySelector('.domal-live-status');
   let specPanel, specTable;
@@ -79,6 +79,7 @@
     const model = list.find(item => item.id === picker.value);
     if (!model) return;
     picker.closest('label').hidden = list.length === 1;
+    const priorSeries = series;
     series = model.id;
     name = key === 'aluminium-window-price-calculator' ? model.label + ' Aluminium Window' : productName || model.label;
     casement = model.family === 'casement';
@@ -106,7 +107,11 @@
     const openingChoice = casement ? (model.openings || []).find(o => o.id === familyOpening?.value) : null;
     const extras = field('extras');
     if (extras) { extras.value = 'none'; extras.disabled = true; extras.closest('label').hidden = true; }
-    optionRecords(field('glass'), openingChoice?.glasses || current?.glasses || model.glasses || [], preferred.glass);
+    const limitGlass = openingChoice?.glasses || current?.glasses || model.glasses || [];
+    const largeSeries = series === '35mm_gulf' || series === '40mm_prestige';
+    optionRecords(field('glass'), limitGlass, preferred.glass ??
+      ((priorSeries !== series || !root.dataset.presetSeries) && largeSeries && limitGlass.some(g => g.id === '8mm_toughened') ? '8mm_toughened' : undefined));
+    configurePresetSizes(largeSeries);
     const shownFinish = (openingChoice?.finishes || current?.finishes || model.finishes || []).map(f => ({
       ...f, label:f.wood_grain ? f.label + ' (+5%)' : f.label
     }));
@@ -114,6 +119,37 @@
     const label = root.querySelector('[data-series-summary]');
     if (label) label.textContent = model.label;
   };
+  function wireSize(button) {
+    button.addEventListener('click', () => {
+      const [w,h] = button.dataset.size.split(',');
+      field('width').value = w; field('height').value = h;
+      field('width').dispatchEvent(new Event('input', { bubbles:true }));
+    });
+  }
+  function configurePresetSizes(largeSeries) {
+    if (root.dataset.presetSeries === series) return;
+    root.dataset.presetSeries = series;
+    let fieldset = sizes[0]?.closest?.('fieldset');
+    if (!fieldset) {
+      fieldset = document.createElement('fieldset');
+      const l = document.createElement('legend');
+      l.textContent = 'Popular sizes (width × height)';
+      fieldset.append(l);
+      form.prepend(fieldset);
+    }
+    sizes.forEach(b => b.remove());
+    const pairs = [[4,4],[5,4],[5,5],[6,5],[6,6]];
+    if (largeSeries) pairs.push([6,8],[8,8],[10,10]);
+    sizes = pairs.map(([w,h]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.size = [w,h].map(v => Math.round(v*304.8*100)/100).join(',');
+      b.textContent = `${w} × ${h} ft`;
+      b.setAttribute('aria-pressed', String(b.dataset.size === [field('width').value,field('height').value].join(',')));
+      wireSize(b);
+      fieldset.append(b);
+      return b;
+    });
+  }
   async function loadCatalogue() {
     const reserved = root.dataset.cataloguePage;
     if (!reserved) return false;
@@ -199,7 +235,12 @@
   }
   function setPrice(n) {
     amount.textContent = n == null ? (catalogue ? '—' : 'Price confirmation required') : `${format(n)} before GST`;
-    void showMarket(n);
+    if (catalogue && n > 0 && (marketCountry || field('market').value) === 'IN') {
+      const paise = Math.round(n*100);
+      const gst = Math.round(paise*.18);
+      foreignAmount.textContent = 'GST @ 18%: ' + format(gst/100) + ' · Total incl. GST: ' + format((paise+gst)/100) + ' · delivery separate';
+      foreignAmount.hidden = false;
+    } else void showMarket(n);
   }
   function updatePresetCard(selection, amountInr, svgUrl) {
     if (!catalogue) return;
@@ -382,11 +423,7 @@
     });
     schedule();
   });
-  sizes.forEach(b => b.addEventListener('click', () => {
-    const [w,h] = b.dataset.size.split(',');
-    field('width').value = w; field('height').value = h;
-    field('width').dispatchEvent(new Event('input', { bubbles: true }));
-  }));
+  sizes.forEach(wireSize);
   add.addEventListener('click', () => {
     const s = store();
     if (!s || waiting || !form.checkValidity() || (catalogue && !latest?.amountInr)) return;

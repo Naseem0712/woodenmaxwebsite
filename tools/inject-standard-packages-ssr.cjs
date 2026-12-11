@@ -375,6 +375,7 @@ function injectJob(html, job, absFile) {
   const job2 = resolveCalcJob(out, absFile);
   if (!job2) return { html, changed: false, reason: 'no job after strip' };
   const sectionHtml = api.buildSectionHtml(job2.product, job2.packages, {
+    pageUrl: pageUrlFromHtml(out, absFile),
     sectionId: job2.sectionId,
     heading: job2.heading,
     sub: job2.sub,

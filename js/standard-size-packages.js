@@ -965,7 +965,7 @@
     }
     showPkgToast('ok', '<strong>Added to Project Estimate.</strong> ' + escapeHtml(pkg.title) + ' \u2014 ' + escapeHtml(fmtINR(pkg.amount)));
     if (thenBook && root.WoodenMaxQuote && typeof root.WoodenMaxQuote.openBookOrder === 'function') {
-      root.WoodenMaxQuote.openBookOrder('booking');
+      if (!windowPackagePage()) root.WoodenMaxQuote.openBookOrder('booking');
     }
     return created;
   }
@@ -1090,11 +1090,22 @@
     setTimeout(function () { calcEl.classList.remove('wm-std-pkg-calc-flash'); }, 1400);
   }
 
+  function windowPackagePage (pageUrl) {
+    if (pageUrl) {
+      try { return /^\/products\/aluminium-windows\//.test(new URL(pageUrl,'https://woodenmax.in/').pathname); }
+      catch (_) { /* no usable path */ }
+    }
+    return typeof location !== 'undefined' && /^\/products\/aluminium-windows\//.test(location.pathname);
+  }
+
   function buildPackageJsonLd(product, packages, sectionId, pageUrl) {
     var BOOKING = 1000;
     var cap = (packages || []).slice(0, 24);
     var hash = '#' + (sectionId || 'wm-standard-packages');
     var itemList = cap.map(function (pkg, i) {
+      if (windowPackagePage(pageUrl)) return {
+        '@type':'ListItem', position:i+1, item:{'@type':'Thing',name:pkg.title,url:(pageUrl || '')+hash}
+      };
       var fab = Math.max(1, Math.round(pkg.amount));
       return {
         '@type': 'ListItem',
@@ -1141,7 +1152,7 @@
     document.head.appendChild(script);
   }
 
-  function cardHtml(pkg, i) {
+  function cardHtml(pkg, i, quoteOnly) {
     return (
       '<article class="wm-std-pkg-card" data-pkg-index="' + i + '"' +
         (pkg.kind ? ' data-pkg-kind="' + escapeHtml(pkg.kind) + '"' : '') +
@@ -1155,14 +1166,16 @@
           '<h3 class="wm-std-pkg-title">' + escapeHtml(pkg.title) + '</h3>' +
           '<p class="wm-std-pkg-specs">' + escapeHtml(pkg.specs) + '</p>' +
         '</div>' +
-        '<p class="wm-std-pkg-booking-price" data-booking-price="1000"><span class="wm-std-pkg-booking-label">Online booking</span> \u20b91,000</p>' +
+        (quoteOnly ? '' : '<p class="wm-std-pkg-booking-price" data-booking-price="1000"><span class="wm-std-pkg-booking-label">Online booking</span> \u20b91,000</p>') +
         '<p class="wm-std-pkg-price" data-package-price data-price="' + escapeHtml(Math.round(pkg.amount)) + '" data-amount="' + escapeHtml(Math.round(pkg.amount)) + '">' +
           '<span class="wm-std-pkg-price-label">Est. fabrication</span> ' + escapeHtml(fmtINR(pkg.amount)) +
         '</p>' +
-        '<p class="wm-std-pkg-note">Booking deposit charged online \u00b7 Fabrication estimate before GST \u00b7 Balance after site visit</p>' +
+        '<p class="wm-std-pkg-note">' + (quoteOnly
+          ? 'Whole-window fabrication estimate before GST · Freight shown separately'
+          : 'Booking deposit charged online · Fabrication estimate before GST · Balance after site visit') + '</p>' +
         '<div class="wm-std-pkg-actions">' +
           '<button type="button" class="wm-std-pkg-btn wm-std-pkg-btn--quote" data-action="pkg-quote">Add to Quotations</button>' +
-          '<button type="button" class="wm-std-pkg-btn wm-std-pkg-btn--buy" data-action="pkg-buy" data-booking-inr="1000">Book Now \u2014 \u20b91,000</button>' +
+          (quoteOnly ? '' : '<button type="button" class="wm-std-pkg-btn wm-std-pkg-btn--buy" data-action="pkg-buy" data-booking-inr="1000">Book Now \u2014 \u20b91,000</button>') +
           '<button type="button" class="wm-std-pkg-btn wm-std-pkg-btn--custom" data-action="pkg-custom">Try Custom Size</button>' +
         '</div>' +
       '</article>'
@@ -1178,7 +1191,8 @@
     var scrollCls = packages.length > 12 ? ' wm-std-pkg--scroll-grid' : '';
     var productAttr = product && product.id ? ' data-product-id="' + escapeHtml(product.id) + '"' : '';
     var revision = opts.pricingRevision ? ' data-pricing-revision="' + escapeHtml(opts.pricingRevision) + '"' : '';
-    var gridHtml = packages.map(cardHtml).join('');
+    var quoteOnly = windowPackagePage(opts.pageUrl);
+    var gridHtml = packages.map(function(pkg,i){ return cardHtml(pkg,i,quoteOnly); }).join('');
     return (
       '<section id="' + escapeHtml(sectionId) + '" class="wm-std-pkg wm-std-pkg--premium' + scrollCls + '"' +
         productAttr +
