@@ -242,7 +242,9 @@
                 <dt><strong>Frame and shutters</strong></dt>
                 <dd style="margin:0 0 .55rem;">90° male–female joints; separate horizontal and vertical track profiles.</dd>
                 <dt><strong>Track system</strong></dt>
-                <dd style="margin:0 0 .55rem;">Two tracks with a separate SS304 bottom rail.</dd>
+                <dd style="margin:0 0 .55rem;">Two tracks with a separate SS304 bottom running rail. The bottom track is recessed into the finished floor, with drainage and the recess detail checked on site.</dd>
+                <dt><strong>Fixing depth</strong></dt>
+                <dd style="margin:0 0 .55rem;">Allow the full track depth plus the full reinforcement interlock depth: 175 mm for the standard reinforced profile set (76 mm + 99 mm). Confirm final fixing and floor recess with your installer.</dd>
                 <dt><strong>Glass and height</strong></dt>
                 <dd style="margin:0 0 .55rem;">5–13.5 mm compatible glazing, no DGU. Maximum height 12 ft, subject to design review.</dd>
                 <dt><strong>Seals and hardware</strong></dt>
@@ -427,6 +429,8 @@
   };
   const glassLabel = () => glass.selectedOptions[0].label;
   const meshLabel = (x) => x.rollingMesh ? 'Separate full-opening rolling mesh' : 'No mesh';
+  const fixingSpec = (x) => x.height > 3657.6 ? 'Fixing depth needs engineering review.' : x.height >= 1524 ? 'Standard reinforced set: 175 mm (76 mm track + 99 mm interlock). Confirm on site.' : 'Slim interlock configuration: confirm fixing depth on site.';
+  const recessedSill = 'Bottom track recessed in finished floor; confirm recess and drainage on site.';
   const fmt = (p) => {
     const n = Number(p?.amount);
     const currency = String(p?.currency || 'INR');
@@ -439,19 +443,63 @@
     return 'data:image/svg+xml;base64,' + btoa(String.fromCharCode(...new TextEncoder().encode(svg)));
   };
   const sketch = (x) => {
-    const k = Math.min(420 / x.width, 208 / x.height);
-    const ww = x.width*k, hh = x.height*k, xx = 260-ww/2, yy = 130-hh/2, panel = ww / x.glassShutters;
-    const bars = Array.from({length:x.glassShutters-1},(_,i)=>{
-      const px = xx+(i+1)*panel;
-      return '<path d="M'+px+' '+(yy+4)+'v'+(hh-8)+'" stroke="#232c35" stroke-width="2"/>';
+    const k = Math.min(412 / x.width, 179 / x.height);
+    const ww = x.width*k, hh = x.height*k, left = 278-ww/2, top = 125-hh/2;
+    const right = left+ww, bottom = top+hh, count = x.glassShutters;
+    const stile = Math.min(4, ww/(count*6), hh/7);
+    const span = ww/count;
+    const n = (v) => Number(v.toFixed(2));
+    const rect = (l,t,w,h,fill='none', stroke='#34434b', sw='.78') =>
+      '<rect x="'+n(l)+'" y="'+n(t)+'" width="'+n(Math.max(.02,w))+'" height="'+n(Math.max(.02,h))+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+    const line = (x1,y1,x2,y2,ink='#435761',sw='.7',extra='') =>
+      '<line x1="'+n(x1)+'" y1="'+n(y1)+'" x2="'+n(x2)+'" y2="'+n(y2)+'" stroke="'+ink+'" stroke-width="'+sw+'" '+extra+'/>';
+    const label = (x,y,t,fx='',size=10,ink='#33464f') =>
+      '<text x="'+n(x)+'" y="'+n(y)+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="'+size+'" fill="'+ink+'" '+fx+'>'+t+'</text>';
+    const rail = Math.min(2.4,span/15,hh/5);
+    const glassFill = '#edf4f5', panelInk = '#32454e', dimInk = '#5e6e75';
+    const panels = Array.from({length:count}, (_,i)=>{
+      // Keep the visual meeting detail fine at every preset; these offsets
+      // are illustration strokes, not physical interlock cut dimensions.
+      const x0 = left+i*span+(i===0?rail:-(i%2?stile*.32:stile*.7));
+      const x1 = left+(i+1)*span-(i===count-1?rail:-(i%2?stile*.7:stile*.32));
+      const y = top+rail+(i%2)*.38, y1 = bottom-rail-(i%2)*.38;
+      const shape = rect(x0,y,x1-x0,y1-y,'#f8faf8',panelInk,'.72') +
+        rect(x0+stile,y+stile,x1-x0-stile*2,y1-y-stile*2,glassFill,'#67818c','.48');
+      const handle = Math.min(7, hh/7), cy = (y+y1)/2;
+      const hx = i<count/2?x0+stile*.48:x1-stile*.48;
+      const cx = (x0+x1)/2, dir = count===2?(i===0?1:-1):(i<count/2?-1:1);
+      const arrow = hh>36 && span>47 ? line(cx-dir*8,cy,cx+dir*8,cy,'#718891','.58','marker-end="url(#motion)"') : '';
+      const hardware = handle>1.8?line(hx,cy-handle/2,hx,cy+handle/2,'#43535b','.83','stroke-linecap="round"'):'';
+      const id = hh > 44 && span > 58 ? label(cx,cy+17,'A'+(count-i),'',8,'#385e79') : '';
+      return {shape, symbol:arrow+hardware+id};
+    });
+    const outer = rect(left,top,ww,hh,'#fff','#253139','.98');
+    const sill = line(left,bottom-rail*.86,right,bottom-rail*.86,'#405863','.67');
+    const mesh = x.rollingMesh ? rect(left+rail,top+rail,ww-rail*2,hh-rail*2,'url(#mesh)','#647a83','.48') : '';
+    const dy = bottom+13, dx = left-19;
+    const hd = line(left,bottom+2,left,dy+4,dimInk,'.52') + line(right,bottom+2,right,dy+4,dimInk,'.52') +
+      line(left,dy,right,dy,dimInk,'.62','marker-start="url(#dim)" marker-end="url(#dim)"') +
+      label((left+right)/2,dy+14,x.width+' mm');
+    const ht = line(left-2,top,dx-4,top,dimInk,'.52')+line(left-2,bottom,dx-4,bottom,dimInk,'.52')+
+      line(dx,top,dx,bottom,dimInk,'.62','marker-start="url(#dim)" marker-end="url(#dim)"')+
+      label(dx-6,(top+bottom)/2,x.height+' mm','transform="rotate(-90 '+n(dx-6)+' '+n((top+bottom)/2)+')"');
+    const py = 267, pl = 97, pr = 459, pw = pr-pl, pspan=pw/count;
+    const runs = Array.from({length:count},(_,i)=>{
+      const l=pl+i*pspan, r=pl+(i+1)*pspan, lane=count===2?i:i%2;
+      return line(l-(i?1.6:0),py+lane*4,r+(i<count-1?1.6:0),py+lane*4,panelInk,'.86');
     }).join('');
-    const net = x.rollingMesh ? '<rect x="'+xx+'" y="'+yy+'" width="'+ww+'" height="'+hh+'" fill="url(#mesh)"/>' : '';
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300"><defs><pattern id="mesh" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7V0h7" fill="none" stroke="#455e65" opacity=".45" stroke-width=".5"/></pattern></defs><rect width="520" height="300" fill="#f8f7f3"/><rect x="'+xx+'" y="'+yy+'" width="'+ww+'" height="'+hh+'" fill="#e6edf0" stroke="#232c35" stroke-width="5"/>'+net+bars+'<text x="260" y="271" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#233043">'+x.width+' × '+x.height+' mm · '+x.glassShutters+' shutters</text></svg>';
+    const plan = label(278,254,'TWO-TRACK PLAN · SCHEMATIC', '', 8) +
+      rect(pl,py-3,pw,10,'none','#6c7c81','.51') + runs +
+      (x.rollingMesh?line(pl,py+11,pr,py+11,'#71848d','.63','stroke-dasharray="2 3"'):'');
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" role="img" aria-label="MINIMUL square-joint sliding window schematic">' +
+      '<defs><marker id="dim" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 .4L5 3 0 5.6" fill="none" stroke="#5e6e75" stroke-width=".75"/></marker><marker id="motion" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L5 3 0 5" fill="none" stroke="#718891" stroke-width=".8"/></marker><pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6V0h6" fill="none" stroke="#597681" opacity=".34" stroke-width=".42"/></pattern></defs>' +
+      '<rect width="520" height="300" fill="#fbfbf8"/>'+outer+panels.map(p=>p.shape).join('')+mesh+
+      panels.map(p=>p.symbol).join('')+sill+hd+ht+plan+'</svg>';
   };
   const render = (x, svg) => {
     preview.src = imageUrl(svg);
     preview.hidden = false;
-    caption.textContent = 'Layout illustration only, not a fabrication drawing.' + (x.rollingMesh ? ' Separate rolling screen sized to the full opening.' : '');
+    caption.textContent = 'Layout illustration only, not a fabrication drawing.' + (x.rollingMesh ? ' Separate rolling screen sized to the full opening.' : '') + ' ' + fixingSpec(x);
   };
   const fingerprint = (x) => JSON.stringify(x);
   const setPrice = (m) => {status.textContent = m;};
@@ -544,6 +592,7 @@
       'Opening: '+x.width+' × '+x.height+' mm',
       'Quantity: '+x.qty,'Layout: 2 tracks / '+x.glassShutters+' glass shutters',
       'Glass: '+glassLabel(), 'Screen: '+meshLabel(x),out.textContent,
+      'Fixing: '+fixingSpec(x),recessedSill,
       ...(x.height>3657.6?['Engineering review required: height above 12 ft.']:[]),'Project location: '].join('\n');
     location.assign('https://wa.me/917895328080?text=' + encodeURIComponent(msg));
   });
@@ -556,6 +605,7 @@
       {label:'Opening size',value:x.width+' × '+x.height+' mm'},
       {label:'Window layout',value:'2 tracks / '+x.glassShutters+' glass shutters'},
       {label:'Quantity',value:String(x.qty)}, {label:'Glass',value:glassLabel()}, {label:'Mesh',value:meshLabel(x)},
+      {label:'Fixing depth',value:fixingSpec(x)}, {label:'Floor track',value:recessedSill},
       {label:'Price status',value:'Final quote pending · Not payable'},
       ...(latest?.price ? [{label:'Indicative budget (before GST)',value:latest.price+' · excluded from payable totals'}] : []),
       ...(latest?.specs || [])
