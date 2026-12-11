@@ -111,7 +111,7 @@
     const largeSeries = series === '35mm_gulf' || series === '40mm_prestige';
     optionRecords(field('glass'), limitGlass, preferred.glass ??
       ((priorSeries !== series || !root.dataset.presetSeries) && largeSeries && limitGlass.some(g => g.id === '8mm_toughened') ? '8mm_toughened' : undefined));
-    configurePresetSizes(largeSeries);
+    configurePresetSizes(largeSeries, model.label);
     const shownFinish = (openingChoice?.finishes || current?.finishes || model.finishes || []).map(f => ({
       ...f, label:f.wood_grain ? f.label + ' (+5%)' : f.label
     }));
@@ -126,25 +126,34 @@
       field('width').dispatchEvent(new Event('input', { bubbles:true }));
     });
   }
-  function configurePresetSizes(largeSeries) {
-    if (root.dataset.presetSeries === series) return;
+  function configurePresetSizes(largeSeries, seriesLabel) {
+    const bedroom = !casement && (series === '29mm_premium' || series === '25mm_prestige');
+    const balcony = !casement && (largeSeries || fourTrackBudget);
+    const room = bedroom ? 'Bedroom Slim Sliding Window' : balcony ? 'Balcony Sliding Window' : '';
+    const layout = casement ? openingLabel() : configuration
+      ? `${tracks}-track · ${configuration.mesh_count ? 'with mesh' : 'without mesh'}` : '';
+    const signature = [series, room, layout].join('|');
+    if (root.dataset.presetSignature === signature) return;
+    root.dataset.presetSignature = signature;
     root.dataset.presetSeries = series;
     let fieldset = sizes[0]?.closest?.('fieldset');
     if (!fieldset) {
       fieldset = document.createElement('fieldset');
-      const l = document.createElement('legend');
-      l.textContent = 'Popular sizes (width × height)';
-      fieldset.append(l);
+      fieldset.append(document.createElement('legend'));
       form.prepend(fieldset);
     }
+    const legend = fieldset.querySelector('legend');
+    if (legend) legend.textContent = room ? room + ' sizes (width × height)' : 'Popular sizes (width × height)';
     sizes.forEach(b => b.remove());
-    const pairs = [[4,4],[5,4],[5,5],[6,5],[6,6]];
-    if (largeSeries) pairs.push([6,8],[8,8],[10,10]);
+    const pairs = balcony
+      ? [[6,8],[8,8],[10,10],[6,6],[6,5],[5,5],[5,4],[4,4]]
+      : [[4,4],[5,4],[5,5],[6,5],[6,6]];
+    const title = room || (casement ? 'Aluminium Casement Window' : 'Aluminium Sliding Window');
     sizes = pairs.map(([w,h]) => {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.size = [w,h].map(v => Math.round(v*304.8*100)/100).join(',');
-      b.textContent = `${w} × ${h} ft`;
-      b.setAttribute('aria-pressed', String(b.dataset.size === [field('width').value,field('height').value].join(',')));
+      b.textContent = [`${w} × ${h} ft ${title}`, seriesLabel, layout].filter(Boolean).join(' · ');
+      b.setAttribute('aria-pressed', String(b.dataset.size === [+field('width').value,+field('height').value].join(',')));
       wireSize(b);
       fieldset.append(b);
       return b;
