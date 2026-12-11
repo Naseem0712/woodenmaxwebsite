@@ -109,3 +109,68 @@
 .wm-size-result { margin-top:.25rem; display:flex; gap:.3rem; align-items:center; font-size:.76rem; }
 .domal-live .wm-size-result img:not([hidden]) { width:48px; height:40px; object-fit:contain; margin:0; border-radius:.2rem; background:#fff; }
 [data-catalogue-page] [data-size] { min-height:42px; }
+
+/* Warm Ivory product actions: AlluKraft glass treatment, with clear states. */
+:is(.wm-track-shell,.domal-live) :is(.wm-track-primary,.wm-calculator-finder,fieldset button,.wm-track-estimate li button) {
+  background: #f3f0e9 !important;
+  background: color-mix(in srgb, #fff 18%, #f3f0e9) !important;
+  color: #1c1817 !important;
+  border: 1px solid #a39278 !important;
+  border-radius: 7px;
+  box-shadow: none !important;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.35;
+  min-height: 44px;
+  padding: .55rem .8rem;
+  text-decoration: none;
+}
+:is(.wm-track-shell,.domal-live) :is(.wm-track-primary,.wm-calculator-finder,fieldset button,.wm-track-estimate li button):hover:not(:disabled,[aria-disabled="true"],[aria-pressed="true"]) {
+  background: #ebe7df !important;
+}
+.domal-live fieldset button[aria-pressed="true"] {
+  background: #dcd9d4 !important;
+  box-shadow: inset 0 -2px #635b50 !important;
+}
+:is(.wm-track-shell,.domal-live) :is(.wm-track-primary,.wm-calculator-finder,fieldset button):focus-visible {
+  outline: 2px solid #1c1817;
+  outline-offset: 2px;
+}
+:is(.wm-track-shell,.domal-live) :is(.wm-track-primary,fieldset button):is(:disabled,[aria-disabled="true"]) {
+  color: #635b50 !important;
+  opacity: .65;
+  cursor: not-allowed;
+}
+body:has(.domal-live) .wm-global-quote-cart {
+  background: #f3f0e9 !important;
+  color: #1c1817 !important;
+  border: 1px solid #a39278;
+  box-shadow: 0 4px 12px rgba(28,24,23,.12);
+}
+body:has(.domal-live) .wm-global-quote-cart :is(.wm-global-quote-cart-label,.wm-global-quote-cart-count) { color: #1c1817; }
+body:has(.domal-live) .wm-global-quote-cart-count { background: #dcd9d4; }
+.wm-installation-scope {
+  margin: .7rem 0;
+  padding: .65rem .75rem;
+  border-inline-start: 2px solid #a39278;
+  background: #f3f0e9;
+  color: #3f362c;
+  font-size: .88rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .wm-track-table { min-width: 0; max-width: 100%; }
+  .wm-track-table table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .wm-track-table :is(th,td) {
+    padding: .5rem .5rem;
+    font-size: .86rem;
+    line-height: 1.45;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .wm-track-table table:has(tr:first-child > :nth-child(2):last-child) :is(th,td):first-child { width: 34%; }
+}
