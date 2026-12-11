@@ -3351,7 +3351,7 @@
  function loadQuotePdfAssets () {
  if (window.PDFLib && window.AlluKraftQuotePdf) return Promise.resolve();
  if (!quotePdfAssets) {
- var version = '20261212-mixed-quote';
+ var version = '20261212-mixed-r3';
  quotePdfAssets = Promise.all(['vendor/pdf-lib-1.17.1.min.js', 'allukraft-quote-pdf.js'].map(function (path) {
  return new Promise(function (resolve, reject) {
  var script = document.createElement('script');
