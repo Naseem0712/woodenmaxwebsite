@@ -47,8 +47,9 @@ function fixture(isGuide = false, fourTrackBudget = false) {
       const x=JSON.parse(o.body); requests.push(x);
       if (fourTrackBudget) return {ok:true,json:async()=>({
         product:'4track_budget',system:'sliding',widthMm:x.width,heightMm:x.height,quantity:x.qty,
-        trackCount:4,glassShutters:null,meshShutters:null,glass:x.glass,finish:x.finish,
-        priceBasis:'indicative',estimateMethod:'three_track_cost_reference',previewSvg:null,
+        trackCount:4,glassShutters:4,meshShutters:0,glass:x.glass,finish:x.finish,
+        priceBasis:'indicative',estimateMethod:'three_track_cost_reference',stackSide:x.stack_side,
+        drawingBasis:'layout_only',previewSvg:`<svg data-weos-dimension-style="cad-arrows-v1" data-stack="${x.stack_side}"><text>PLAN</text></svg>`,
         priceBeforeGst:{lineTotal:x.glass==='8mm_toughened' ? 84114.70 : 80300.12}
       })};
       return {ok:true,json:async()=>({product:'27mm_domal',widthMm:x.width,heightMm:x.height,quantity:x.qty,trackCount:2,glassShutters:2,meshShutters:0,glass:x.glass,finish:x.finish,priceBasis:'indicative',previewSvg:'<svg/>',priceBeforeGst:{lineTotal:2500.26}})};
@@ -108,20 +109,21 @@ test('4-track budget and glass upgrade carry the independent four-shutter drawin
   const x=a.cart.list()[1];
   assert.equal(x.exactAmount,84114.70);
   const svg=Buffer.from(x.weosWindow.drawing.split(',')[1],'base64').toString();
-  assert.equal((svg.match(/aria-label="Glass shutter /g) || []).length,4);
-  assert.equal((svg.match(/open position/g) || []).length,4);
-  assert.match(svg,/OPEN PLAN · STACK LEFT/);
-  assert.match(svg,/~75% clear/);
+  assert.match(svg,/cad-arrows-v1/);
+  assert.match(svg,/data-stack="left"/);
+  assert.match(JSON.stringify(x.details),/75% of width/);
   assert.equal(x.weosWindow.selection.stackSide,'left');
-  assert.equal(a.requests.at(-1).stackSide,undefined);
-  assert.match(JSON.stringify(x.details),/Estimate basis.*4-track budget.*confirmed/);
+  assert.equal(a.requests.at(-1).stack_side,'left');
+  assert.match(JSON.stringify(x.details),/Estimate basis.*4-track budget.*layout only/);
   const calls=a.requests.length;
   a.fields.glass.value='dgu_5_8_5';
   a.fields.glass.selectedOptions=[{textContent:'DGU · custom quote'}];
   a.form.handlers.input({target:a.fields.glass});
   await tick();
   a.selectors['[data-add-estimate]'].handlers.click();
-  assert.equal(a.requests.length,calls);
+  assert.equal(a.requests.length,calls+1);
+  assert.equal(a.requests.at(-1).glass,'6mm_toughened');
+  assert.equal(a.cart.list()[2].exactAmount,0);
   assert.equal(a.cart.list()[2].weosWindow.basis,'pending');
   assert.match(a.cart.list()[2].weosWindow.drawing,/^data:image\/svg/);
 });

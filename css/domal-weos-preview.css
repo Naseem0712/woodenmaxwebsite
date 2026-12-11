@@ -70,3 +70,31 @@
 .wm-track-selected-specs dl { margin: .5rem 0 0; display: grid; grid-template-columns: minmax(7rem, .45fr) minmax(0, 1fr); gap: .3rem .6rem; font-size: .875rem; }
 .wm-track-selected-specs dt { font-weight: 650; }
 .wm-track-selected-specs dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Keep the real photo in its own row. The shared gallery was placing figure captions beside it. */
+.wm-track-hero.wm-track-original-gallery .wm-product-pilot-gallery .product-main-image-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 0 !important;
+  height: auto;
+  aspect-ratio: auto;
+  padding: clamp(.55rem, 1.5vw, 1.15rem);
+  background: #edf1f5;
+}
+.wm-track-hero.wm-track-original-gallery .wm-product-pilot-gallery .product-main-image-container > img.product-main-image {
+  flex: 0 0 auto;
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
+  margin: 0 auto;
+}
+.wm-track-hero.wm-track-original-gallery .wm-product-pilot-gallery .product-main-image-container > figcaption {
+  position: static;
+  width: 100%;
+  padding: .15rem .1rem 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.wm-track-hero.wm-track-original-gallery .wm-product-pilot-gallery .product-main-image-container::after { display: none; }
